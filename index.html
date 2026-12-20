@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lapis" />
+    <meta name="theme-color" content="#03050a" />
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'self' blob:;" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/app-icon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/app-icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/app-icon-180.png" />
+    <title>Lapis</title>
+    <link rel="stylesheet" href="/abyssal/wordmark.css?v=14" />
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: var(--pgy-resume-paint-color, #03050a);
+        overscroll-behavior: none;
+      }
+    </style>
+    <script>
+      window.__pgyBootTimes = { head: Math.round(performance.now()) };
+      window.__pgyAccessReady = Promise.resolve(true);
+      try {
+        var pgyStandaloneMode = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone === true;
+        if (pgyStandaloneMode) document.documentElement.classList.add('pgy-standalone');
+      } catch (_) {}
+      window.__pgyReleaseLaunchCover = function () {
+        document.documentElement.classList.remove('pgy-launching');
+        var c = document.getElementById('launch-cover');
+        if (c) c.remove();
+      };
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get('shell');
+          var raw = localStorage.getItem('fall-app');
+          var st = raw ? JSON.parse(raw).state : null;
+          var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+            || window.navigator.standalone === true;
+          var shell = (q === 'classic' || q === 'v1') ? 'classic_v1'
+            : (q === 'abyssal' || q === 'v2' || q === 'lapis') ? 'abyssal_v2'
+            : ((st && st.uiShellMode) || 'abyssal_v2');
+          var root = document.documentElement;
+          root.dataset.uiShell = shell;
+          if (shell === 'abyssal_v2') {
+            root.dataset.pgyShell = 'abyssal_v2';
+            root.style.colorScheme = 'dark';
+            root.style.setProperty('--pgy-resume-paint-color', '#03050a');
+            root.style.backgroundColor = '#03050a';
+            if (document.body) document.body.style.backgroundColor = '#03050a';
+            var abyssalTheme = document.querySelector('meta[name="theme-color"]');
+            if (abyssalTheme) abyssalTheme.setAttribute('content', '#03050a');
+            if (standalone) {
+              var abyssalStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+              if (abyssalStatus) abyssalStatus.setAttribute('content', 'black-translucent');
+            }
+            document.title = 'Lapis';
+          } else {
+            var night = st && st.darkMode === 'dark';
+            var bg = night ? '#242424' : '#F8FAFB';
+            root.classList.toggle('dark', !!night);
+            root.style.colorScheme = night ? 'dark' : 'light';
+            root.style.setProperty('--pgy-resume-paint-color', bg);
+            root.style.backgroundColor = bg;
+            if (document.body) document.body.style.backgroundColor = bg;
+            var mt = document.querySelector('meta[name="theme-color"]');
+            if (mt) mt.setAttribute('content', bg);
+            if (standalone) {
+              var classicStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+              if (classicStatus) classicStatus.setAttribute('content', night ? 'black' : 'default');
+            }
+            document.title = 'Lapis';
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://registry.npmmirror.com" crossorigin />
+    <script>
+      (function () {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = '/fonts-mirror.css';
+        link.media = 'print';
+        link.onload = function () {
+          link.media = 'all';
+          if (!document.fonts || !document.fonts.load) return;
+          var requests = [
+            ['400 14px "Inter"', 'Lapis companion'],
+            ['400 14px "Noto Serif SC"', '手账内容'],
+            ['400 14px "LXGW WenKai"', '手账中文'],
+            ['italic 300 24px "Cormorant Garamond"', 'Diary'],
+            ['400 12px "DM Mono"', '0123456789']
+          ];
+          Promise.all(requests.map(function (request) {
+            return document.fonts.load(request[0], request[1]);
+          })).then(function (faces) {
+            if (faces.every(function (loaded) { return loaded.length > 0; })) {
+              document.documentElement.classList.add('webfonts-ready');
+            }
+          }).catch(function () {});
+        };
+        link.onerror = function () { link.remove(); };
+        document.head.appendChild(link);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="pgy-resume-underlay" aria-hidden="true"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

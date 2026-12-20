@@ -1,0 +1,955 @@
+/* ══ 一三三〇批·动效丰富化与交互动效 ══
+   背景：八〇〇批动效系统的装饰动效几乎全是「明灭/呼吸」一族（用户反馈：只会一闪一闪，单调）。
+   本批给全站补上另外两族动效词汇——「旋转/摆动」与「弹性形变」，并让动效参与交互：
+   开关拨动、两击删除待确认、保存/完成落定、漫游状态徽标都有对应的动效反馈。
+   纪律（与八〇〇批同一套，勿回退）：
+   ① 全部装饰动效受 html.motion-off 总闸管（用户开关 ∨ 系统 prefers-reduced-motion，App.tsx 合并挂类）；
+   ② 关闸后交互仍有底层 transition 反馈（开关圆点照样滑动、颜色照样变），只撤掉"花活"；
+   ③ 只动 transform/opacity（含独立 scale/rotate 属性）走合成器，零布局抖动；
+   ④ 新环境元素封顶（背景转子≤1、漫游卡种子≤3）、pointer-events-none、aria-hidden；
+   ⑤ 加载转圈/正在输入等功能反馈永不进闸（八〇〇批⑥语义原样）。
+   放独立文件不并入 index.css：与并行窗（一三〇〇主页正在改 index.css）错车，动效词汇也自成一册好维护。 */
+
+/* ── 词汇一：旋转/摆动（循环装饰） ── */
+
+/* 罗盘摆动：顶栏「漫游中」的 🧭 像真罗盘找北一样左右摆——比呼吸明灭更有"在路上"的叙事 */
+@keyframes compass-sway {
+  0%, 100% { rotate: -13deg; }
+  45% { rotate: 15deg; }
+  70% { rotate: 6deg; }
+}
+.animate-compass-sway {
+  display: inline-block;
+  animation: compass-sway 3.4s ease-in-out infinite;
+  will-change: rotate;
+}
+
+/* 环境转子：一枚极淡的软四芒星在背景缓慢自转（45秒一圈——站远能感到"在转"，凑近不抢戏） */
+@keyframes rotor-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+.ambient-rotor {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  color: var(--color-accent, #c8a470);
+  opacity: 0.055;
+  animation: rotor-spin 45s linear infinite;
+  will-change: rotate;
+  pointer-events: none;
+}
+.dark .ambient-rotor { opacity: 0.075; }
+
+/* ── 词汇二：漫游进行卡片内种子微景（八〇〇批主动缓做件，本批评估后落地） ──
+   八〇〇批当时顾虑视觉过载而缓做；现评估：卡内原本只有一颗呼吸星＝正是用户点名的"只会闪"，
+   3 颗小种子从卡底翻滚着缓缓飘起消散（平移+旋转复合），是"旅程进行中"的具象化，不加一句文案。
+   挂载由 RoamingPage 的 motionEffects 判断（关闸整段不渲染，真省性能，同八〇〇批环境层口径）。 */
+.roam-micro-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.roam-live-seed {
+  position: absolute;
+  bottom: -14px;
+  color: var(--color-roam-main, #e8935c);
+  opacity: 0;
+  animation: roam-seed-rise 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes roam-seed-rise {
+  0% { transform: translate(0, 0) rotate(-14deg); opacity: 0; }
+  12% { opacity: 0.32; }
+  55% { transform: translate(15px, -48px) rotate(42deg); opacity: 0.24; }
+  100% { transform: translate(27px, -92px) rotate(104deg); opacity: 0; }
+}
+
+/* 漫游四芒星的涟漪光环：一圈细环从星心向外扩散消散（把"闪"换成"扩散"的动势）。
+   基础态 opacity:0 = 关闸时彻底不可见，不留一圈冻住的环。 */
+.roam-star-halo {
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-roam-main, #e8935c);
+  opacity: 0;
+  transform: scale(0.5);
+  animation: halo-ring 3s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes halo-ring {
+  0% { transform: scale(0.45); opacity: 0.5; }
+  70%, 100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* ── 词汇三：弹性形变（一次性交互反馈） ── */
+
+/* 开关拨动：圆点压扁→回弹（squash & stretch）。用独立 scale 属性做动画，
+   不碰 transform 里的滑动位移——滑动仍由 ui-toggle 既有 transition 承担，两者叠加互不打架。
+   data-flip 由 ToggleSwitch 在拨动后挂 ~320ms，动画播完自动摘除。 */
+@keyframes knob-pop {
+  0% { scale: 1 1; }
+  35% { scale: 1.22 0.78; }
+  70% { scale: 0.92 1.06; }
+  100% { scale: 1 1; }
+}
+.ui-toggle[data-flip] .ui-toggle__thumb {
+  animation: knob-pop 300ms cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+
+/* 两击删除·待确认：图标先"摇头"示警（rotate 独立属性），再接呼吸脉动等第二击确认 */
+@keyframes wiggle-once {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -11deg; }
+  45% { rotate: 9deg; }
+  70% { rotate: -5deg; }
+}
+@keyframes armed-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.twotap-armed-icon {
+  animation: wiggle-once 0.42s ease, armed-pulse 2s ease-in-out 0.42s infinite;
+  will-change: rotate, opacity;
+}
+
+/* 状态落定弹跳：保存成功 ✓ / 已完成徽标出现时轻轻弹一下（overshoot 回落） */
+@keyframes pop-in {
+  0% { scale: 0.55; opacity: 0; }
+  62% { scale: 1.09; opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+}
+.animate-pop-in {
+  display: inline-block;
+  animation: pop-in 260ms cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  will-change: scale, opacity;
+}
+
+/* ── 一三三〇批总闸（与八〇〇批 index.css 总闸同语义，新词汇全数进闸） ──
+   关闸后：循环装饰全停且无可见残留；交互一次性"花活"撤掉，但既有 transition 反馈
+   （圆点滑动/颜色变化）原样保留——功能确认感不丢。
+   加载转圈(animate-spin)/正在输入(typing-dot)刻意不在本表（八〇〇批⑥：功能反馈永不进闸）。 */
+html.motion-off .animate-compass-sway,
+html.motion-off .ambient-rotor,
+html.motion-off .roam-live-seed,
+html.motion-off .roam-star-halo,
+html.motion-off .ui-toggle[data-flip] .ui-toggle__thumb,
+html.motion-off .twotap-armed-icon,
+html.motion-off .animate-pop-in {
+  animation: none !important;
+}
+/* 环境新元素：JS 层不挂载是第一道（AmbientMotionLayer/RoamingPage 关闸不渲染），这里是双保险 */
+html.motion-off .ambient-rotor,
+html.motion-off .roam-micro-scene { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ambient-rotor,
+  .roam-micro-scene { display: none; }
+}
+
+/* ══ 一四六〇批·空间页动效增补（一三三〇遗留清单的空间半段） ══
+   背景：一三三〇给全站补了「旋转/摆动」「弹性形变」词汇，但空间页自己的元素仍是静态——
+   进桌面格子全员瞬间到位，文件夹/添加App框/改名/模板确认四个本地弹窗零入场感。
+   本批补三个一次性入场词：格子落座、弹窗浮现、文件夹图标列队。零循环、零常驻定时器。
+   纪律同一三三〇：只动 transform/opacity；全部进 html.motion-off 总闸（用户开关∨系统减少动态，
+   App.tsx 合并挂类），关闸=瞬时到位、基础态原样可见。
+   fill 一律用 backwards：动画播完计算样式归零，不在格子上残留 transform
+   （拖拽/无级缩放/iOS backdrop-filter 采样都少一个变量；先例：animate-page-enter 以
+   transform 包整页磨砂卡全站在用，本批不带 will-change，比它更保守）。 */
+
+/* 格子落座：错峰延迟由 JSX 内联（40ms/档，封顶 12 档）。
+   二五〇〇批：translateY 落座改纯 opacity 淡现——空间格子(glass-v4)自带 backdrop-filter，
+   iOS 上入场帧带 transform 会把整格磨砂打回实底闪一下（用户0813），错峰淡现保住节奏感。 */
+@keyframes space-tile-settle {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.space-tile-enter { animation: space-tile-settle 0.38s cubic-bezier(0.22, 0.9, 0.36, 1) backwards; }
+
+/* 弹窗浮现：二五〇〇批同口径去 scale（纸面是磨砂卡，iOS 过冲帧闪实底）；幕布单独淡入。 */
+@keyframes space-sheet-pop {
+  0% { opacity: 0; }
+  60% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.space-sheet-pop { animation: space-sheet-pop 0.26s cubic-bezier(0.34, 1.3, 0.5, 1) backwards; }
+@keyframes space-veil-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.space-veil-in { animation: space-veil-fade 0.2s ease-out backwards; }
+
+/* 许愿池：水面、审批卡与弹层的轻量动效；只改 opacity/transform，不抢交互焦点。 */
+@keyframes wish-card-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.wish-card-enter { animation: wish-card-enter .34s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes wish-sheet-pop {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.wish-sheet-pop { animation: wish-sheet-pop .28s cubic-bezier(.34,1.25,.5,1) backwards; }
+@keyframes wish-water-breathe {
+  0%, 100% { transform: translate3d(0,0,0) scale(1); opacity: .7; }
+  50% { transform: translate3d(0,-4px,0) scale(1.015); opacity: .95; }
+}
+.wish-water-breathe { animation: wish-water-breathe 4.8s ease-in-out infinite; }
+html.motion-off .wish-card-enter,
+html.motion-off .wish-sheet-pop,
+html.motion-off .wish-water-breathe { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .wish-card-enter, .wish-sheet-pop, .wish-water-breathe { animation: none !important; }
+}
+
+/* 文件夹图标列队：打开文件夹后 App 图标逐个弹现（复用 pop-in 关键帧；延迟内联 18ms/档，封顶 11 档）。
+   不复用 .animate-pop-in 类——它自带 display:inline-block，会拍扁图标按钮的 flex 竖排布局。 */
+.space-chip-pop { animation: pop-in 0.24s cubic-bezier(0.34, 1.4, 0.5, 1) backwards; }
+
+/* 一四六〇总闸：并入 motion-off 语义。全是一次性入场动效，关闸后 animation:none=瞬时到位零残留。 */
+html.motion-off .space-tile-enter,
+html.motion-off .space-sheet-pop,
+html.motion-off .space-veil-in,
+html.motion-off .space-chip-pop {
+  animation: none !important;
+}
+
+/* ══ 四七四〇批·全App微交互一期：按压反馈统一基线 + 弹窗入场淡现（任务板N11） ══
+   背景（用户12:04直令「动态交互太单一，基本没有动态享受」，本批为一期）：
+   盘点实测全站 1156 枚按钮只有 195 枚带按压反馈——83% 的按钮按下去毫无响应，这正是
+   「没有动态享受」的最大病根；60 处 modal-sheet 弹窗纸面仅 4 处有入场动画，其余 56 处
+   开合瞬间砸脸。一期只做两记基线杠杆，不逐个组件精修（那是二期往后的活，分期清单
+   见回执 4740 条）。调研口径（2026 微交互基线）：按压确认要即时（≤100ms）、入场用
+   缓出 200~300ms、全站同一运动语言、只动 opacity/transform 族走合成器。
+   两条本地铁律叠在调研之上：
+   · 按压走 opacity 变暗而非形变——二五〇〇批防闪立法：iOS 上入场/按压帧带形变会打坏
+     backdrop-filter 取样（磨砂闪实底），磨砂类全站无法穷举，唯 opacity 无条件安全；
+     index.css 的 space-card:active { opacity:0.82 } 与 iOS 原生按压变暗同宗同语义。
+   · 基线只填空白，绝不顶掉手工调校：限定词全包进 :where()（零特异性贡献），自带任何
+     tailwind active:* 反馈的按钮（195 处缩放/背景色家族）被 [class*="active:"] 从匹配层
+     直接排除；.no-press 为后窗留的显式豁免口。 */
+
+/* ① 按压变暗基线。释放回弹 0.2s 缓出、按下 0.05s 近即时（原生 iOS 的不对称节奏）。
+   基座 transition 特意用裸元素选择器（特异性 0-0-1）：任何 tailwind transition-* 工具类
+   （0-1-0）都天然压过它，既有过渡习惯零改写；顺带让 disabled:opacity-* 的禁用切换
+   也有了柔和渐变。按压反馈=功能性状态确认，与开关圆点滑动同族（一三三〇纪律②），
+   刻意不进 motion-off 闸——关闸撤花活，不撤确认感。 */
+button,
+[role="button"] {
+  transition: opacity 0.2s ease-out;
+}
+button:where(:not(:disabled):not(.no-press):not([class*="active:"])):active,
+[role="button"]:where(:not([aria-disabled="true"]):not(.no-press):not([class*="active:"])):active {
+  opacity: 0.75;
+  transition-duration: 0.05s;
+}
+
+/* ② 弹窗入场淡现基线：modal-sheet 纸面统一 0.22s 缓出淡入（纯 opacity，二五〇〇批
+   磨砂纸面入场纪律的同一条法）。:where() 保持 0-1-0 特异性，匹配层排除自带入场词
+   的纸面——space-sheet-pop 四处（modal-sheet 同元素共存，实测本批：不排除会被本段
+   更靠后的规则顶掉、把一四六〇契约词汇架空）与 animate-* 家族，谁都不被覆盖。
+   backwards 同一四六〇口径：播完计算样式归零，磨砂采样不留变量。 */
+@keyframes modal-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.modal-sheet:where(:not(.space-sheet-pop):not([class*="animate-"])) {
+  animation: modal-in 0.22s cubic-bezier(0.22, 0.9, 0.36, 1) backwards;
+}
+
+/* 四七四〇总闸：入场淡现是装饰性花活，进闸（连带四处自带 animate-fade-in 的纸面一并
+   静默，方向更合规）；按压变暗是功能确认，刻意不进（见①）。 */
+html.motion-off .modal-sheet {
+  animation: none !important;
+}
+
+/* ══ 四九九〇批·N11二期：主五页签切换淡现 ══
+   现状勘察：子页早有 0.25s 淡入（index.css animate-page-enter，App.tsx SubPageRouter 全站
+   在用），而最高频的主五页签（主页/漫游/聊天/空间/设置）keep-alive 经 display 切换=硬切
+   零过渡——抛光顺序装反了。本词借 display:none→block 天然重启 CSS 动画的特性，
+   App.tsx 五行包装纯加类零 JS 改动。
+   参数讲究：复用 page-enter 关键帧（同族词汇不另造——一四六〇图标列队词复用 pop-in
+   的同一条规矩；纯 opacity，磨砂子树上跑 opacity 入场是子页验证过的安全先例）；
+   0816 真机回验再把主标签淡现收短到 0.09s；仍有柔和落位，但不再让切页像在等动画结束；
+   backwards 同全册口径。装饰性动效，进 motion-off 闸（与四七四〇按压基线的功能性
+   不进闸相对成对，闸门语义分层见四七四〇段注）。 */
+.main-tab-enter {
+  animation: page-enter 0.09s ease-out backwards;
+}
+html.motion-off .main-tab-enter {
+  animation: none !important;
+}
+
+/* 许愿池背景：桌面使用横向构图，手机切换到竖屏构图并取消 fixed，
+   避免 iOS 滚动时重采样整张大图。 */
+.wishing-well-bg {
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+.wishing-well-bg-desktop {
+  background-image: linear-gradient(180deg, rgba(8, 16, 42, .58), rgba(11, 18, 39, .94)), url('/wishing-well-bg.png');
+}
+.wishing-well-bg-mobile { display: none; }
+
+/* 许愿池首屏不是设置卡，而是一段“走到井边”的仪式场景。结构只用少量 CSS 图层，
+   手机不加载额外大图；循环动效限在水面和五颗光点，避免整页合成。 */
+.wish-ritual-stage {
+  position: relative;
+  min-height: 758px;
+  overflow: hidden;
+  border: 1px solid rgba(211, 230, 255, .16);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(123, 180, 255, .18), transparent 28%),
+    linear-gradient(180deg, rgba(7, 14, 38, .18) 0%, rgba(8, 17, 42, .52) 60%, rgba(10, 18, 39, .92) 100%);
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 30px 90px -50px rgba(0,0,0,.9);
+  isolation: isolate;
+}
+.wish-ritual-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 35%, rgba(8,15,37,.28) 55%, rgba(8,15,37,.88) 100%);
+  pointer-events: none;
+}
+.wish-ritual-topbar {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 0;
+}
+.wish-round-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 999px;
+  color: rgba(241,247,255,.76);
+  background: rgba(7,15,37,.32);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color .18s ease, transform .12s ease;
+}
+.wish-round-button:active { transform: scale(.91); background: rgba(184,216,255,.18); }
+.wish-ritual-copy { position: relative; z-index: 3; padding: 22px 24px 0; text-align: center; }
+.wish-ritual-kicker { display: flex; align-items: center; justify-content: center; gap: 10px; color: rgba(211,230,255,.5); font: 9px/1 var(--font-display, sans-serif); letter-spacing: .27em; text-transform: uppercase; }
+.wish-ritual-kicker span { width: 26px; height: 1px; background: linear-gradient(90deg, transparent, rgba(194,220,255,.46)); }
+.wish-ritual-kicker span:last-child { transform: scaleX(-1); }
+.wish-ritual-copy h1 { margin: 10px 0 0; color: #f0f6ff; font: 400 34px/1.1 var(--font-display, serif); letter-spacing: .13em; text-shadow: 0 3px 24px rgba(92,156,255,.34); }
+.wish-ritual-copy p { margin: 8px auto 0; max-width: 310px; color: rgba(226,238,255,.58); font: 11px/1.7 serif; letter-spacing: .04em; }
+.wish-well-scene { position: relative; height: 286px; margin-top: 2px; pointer-events: none; }
+.wish-well-halo {
+  position: absolute;
+  left: 50%; top: 25px;
+  width: 250px; height: 250px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(158,205,255,.25) 0%, rgba(129,172,255,.08) 42%, transparent 70%);
+  filter: blur(3px);
+}
+.wish-well-pillars { position: absolute; left: 50%; top: 60px; width: 216px; height: 128px; transform: translateX(-50%); }
+.wish-well-pillars i { position: absolute; top: 8px; bottom: 0; width: 15px; border: 1px solid rgba(213,230,255,.26); border-radius: 9px 9px 3px 3px; background: linear-gradient(90deg, rgba(44,65,104,.9), rgba(155,183,223,.42) 48%, rgba(31,49,84,.95)); box-shadow: inset 1px 0 rgba(255,255,255,.2), 0 10px 25px rgba(0,0,0,.35); }
+.wish-well-pillars i:first-child { left: 9px; transform: rotate(-2deg); }
+.wish-well-pillars i:last-child { right: 9px; transform: rotate(2deg); }
+.wish-well-canopy { position: absolute; left: 50%; top: 56px; width: 226px; height: 32px; transform: translateX(-50%); border: 1px solid rgba(218,232,255,.28); border-radius: 50% 50% 12px 12px / 70% 70% 20px 20px; background: linear-gradient(180deg, rgba(116,146,194,.74), rgba(24,42,77,.96)); box-shadow: inset 0 2px rgba(255,255,255,.14), 0 10px 30px rgba(0,0,0,.45); }
+.wish-well-canopy::before { content: ''; position: absolute; left: 16px; right: 16px; bottom: 5px; height: 1px; background: linear-gradient(90deg, transparent, rgba(215,232,255,.42), transparent); }
+.wish-well-canopy span { position: absolute; left: 50%; top: 7px; transform: translateX(-50%); color: rgba(226,240,255,.72); font-size: 12px; text-shadow: 0 0 15px #b9d8ff; }
+.wish-well-basin { position: absolute; left: 50%; top: 156px; width: 244px; height: 112px; transform: translateX(-50%); }
+.wish-well-rim { position: absolute; inset: 0 0 auto; height: 68px; border: 1px solid rgba(209,229,255,.3); border-radius: 50%; background: linear-gradient(180deg, rgba(171,195,227,.5), rgba(38,58,94,.95) 45%, rgba(19,33,65,.98)); box-shadow: inset 0 5px 8px rgba(255,255,255,.13), 0 24px 45px rgba(0,0,0,.48); }
+.wish-well-rim::after { content: ''; position: absolute; inset: 10px 14px 13px; border-radius: 50%; background: radial-gradient(ellipse, rgba(198,232,255,.78) 0%, rgba(88,162,225,.78) 24%, rgba(24,81,143,.9) 55%, rgba(6,23,58,.98) 76%); border: 1px solid rgba(207,237,255,.38); box-shadow: inset 0 0 30px rgba(109,197,255,.55), 0 0 35px rgba(91,174,255,.25); }
+.wish-water-core { position: absolute; z-index: 2; left: 50%; top: 15px; display: grid; width: 174px; height: 42px; transform: translateX(-50%); place-items: center; border-radius: 50%; color: rgba(235,248,255,.9); text-shadow: 0 0 14px #d9f3ff; }
+.wish-water-core > svg { z-index: 2; filter: drop-shadow(0 0 8px rgba(184,231,255,.9)); animation: wish-water-breathe 2.8s ease-in-out infinite; }
+.wish-well-stem { position: absolute; left: 32px; right: 32px; top: 52px; height: 50px; border-radius: 0 0 44% 44%; background: linear-gradient(90deg, rgba(22,38,72,.98), rgba(84,111,153,.86) 50%, rgba(20,35,68,.98)); clip-path: polygon(4% 0,96% 0,88% 100%,12% 100%); box-shadow: 0 25px 34px rgba(0,0,0,.48); }
+.wish-mote { position: absolute; z-index: 3; display: block; width: 4px; height: 4px; border-radius: 50%; background: #d8efff; box-shadow: 0 0 10px 3px rgba(166,217,255,.55); animation: wish-mote-float 4.6s ease-in-out infinite; }
+.wish-mote-1 { left: 19%; top: 54px; }
+.wish-mote-2 { left: 29%; top: 142px; animation-delay: -1.4s; }
+.wish-mote-3 { right: 19%; top: 90px; animation-delay: -2.8s; }
+.wish-mote-4 { right: 28%; top: 180px; animation-delay: -.7s; }
+.wish-mote-5 { left: 50%; top: 34px; animation-delay: -3.4s; }
+@keyframes wish-mote-float { 0%,100% { transform: translate3d(0,5px,0) scale(.75); opacity: .3; } 45% { transform: translate3d(3px,-8px,0) scale(1.25); opacity: 1; } }
+.wish-orbit-status { position: relative; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -7px 14px 0; }
+.wish-orbit-status > div { min-width: 0; padding: 9px 10px; border: 1px solid rgba(255,255,255,.11); border-radius: 14px; background: rgba(8,17,42,.5); text-align: center; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.wish-orbit-status span { display: block; color: rgba(225,237,255,.42); font-size: 9px; letter-spacing: .12em; }
+.wish-orbit-status b { display: block; overflow: hidden; margin-top: 3px; color: rgba(232,241,255,.65); font-size: 10px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.wish-orbit-status .is-ready { border-color: rgba(156,220,255,.28); background: rgba(89,157,219,.14); box-shadow: inset 0 0 22px rgba(117,197,255,.08); }
+.wish-orbit-status .is-ready b { color: rgba(215,241,255,.92); }
+.wish-ritual-console { position: relative; z-index: 6; margin: 10px 12px 12px; padding: 14px; border: 1px solid rgba(218,232,255,.15); border-radius: 22px; background: linear-gradient(180deg, rgba(17,30,65,.72), rgba(9,18,43,.9)); box-shadow: inset 0 1px rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.26); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.wish-autonomy-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wish-autonomy-row small { display: block; color: rgba(185,213,249,.38); font-size: 8px; letter-spacing: .18em; }
+.wish-autonomy-row strong { display: block; margin-top: 3px; color: rgba(239,246,255,.82); font: 13px/1.35 serif; font-weight: 400; }
+.wish-autonomy-row em { display: block; margin-top: 4px; color: rgba(211,230,255,.42); font-size: 8.5px; font-style: normal; line-height: 1.45; }
+.wish-switch { position: relative; flex: 0 0 auto; width: 48px; height: 27px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; background: rgba(255,255,255,.1); transition: background-color .3s, box-shadow .3s; }
+.wish-switch span { position: absolute; left: 3px; top: 3px; width: 19px; height: 19px; border-radius: 50%; background: rgba(244,248,255,.86); box-shadow: 0 3px 8px rgba(0,0,0,.28); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.wish-switch.is-on { background: rgba(116,193,238,.54); box-shadow: 0 0 20px rgba(116,193,238,.2); }
+.wish-switch.is-on span { transform: translateX(21px); background: #fff; }
+.wish-currency-row { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 7px; margin-top: 12px; padding: 8px 9px; border: 1px solid rgba(239,210,139,.12); border-radius: 13px; background: rgba(232,190,91,.045); }
+.wish-currency-row > span { display: flex; align-items: center; gap: 5px; color: rgba(255,228,164,.62); font-size: 10px; }
+.wish-currency-row b { color: #ffe9b1; font: 16px/1 var(--font-display, serif); font-weight: 500; }
+.wish-currency-row button { padding: 4px 7px; border: 1px solid rgba(255,232,179,.13); border-radius: 8px; color: rgba(255,235,190,.62); background: rgba(255,255,255,.04); font-size: 9px; }
+.wish-draw-cost-row { display: grid; grid-template-columns: 1fr auto minmax(105px,auto) auto; align-items: center; gap: 6px; margin-top: 7px; padding: 7px 9px; border: 1px solid rgba(174,214,255,.1); border-radius: 13px; background: rgba(124,184,235,.04); }
+.wish-draw-cost-row > span { color: rgba(218,235,255,.5); font-size: 9px; }
+.wish-draw-cost-row > button { display: grid; width: 23px; height: 23px; place-items: center; border: 1px solid rgba(202,229,255,.13); border-radius: 7px; color: rgba(224,240,255,.62); background: rgba(255,255,255,.035); font-size: 12px; }
+.wish-draw-cost-row label { display: flex; align-items: center; justify-content: flex-end; gap: 4px; color: rgba(219,236,255,.5); font-size: 8px; }
+.wish-draw-cost-row input { width: 42px; border: 0; border-bottom: 1px solid rgba(192,224,255,.18); color: rgba(238,247,255,.9); background: transparent; font: 13px/1.3 var(--font-display, serif); text-align: center; outline: none; }
+.wish-draw-cost-row em { font-style: normal; white-space: nowrap; }
+.wish-ritual-actions { display: grid; grid-template-columns: 1.3fr .9fr; gap: 8px; margin-top: 10px; }
+.wish-ritual-actions button { min-height: 46px; border-radius: 14px; transition: transform .12s ease, filter .18s ease, opacity .18s ease; }
+.wish-ritual-actions button:active { transform: scale(.97); }
+.wish-ritual-actions button:disabled { opacity: .38; }
+.wish-cast-button { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 7px; padding: 8px 10px; color: #10284a; background: linear-gradient(135deg, rgba(220,243,255,.96), rgba(133,202,244,.9)); box-shadow: 0 8px 25px rgba(87,166,225,.18); font-size: 10px; font-weight: 600; text-align: left; }
+.wish-cast-button > svg { grid-row: 1 / 3; }
+.wish-cast-button small { color: rgba(16,40,74,.58); font-size: 8px; font-weight: 500; }
+.wish-draw-button { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 6px; padding: 8px 10px; border: 1px solid rgba(185,221,255,.24); color: rgba(231,244,255,.86); background: linear-gradient(180deg, rgba(127,186,232,.15), rgba(255,255,255,.055)); font-size: 10px; text-align: left; }
+.wish-draw-button > svg { grid-row: 1 / 3; }
+.wish-draw-button small { color: rgba(213,233,251,.43); font-size: 8px; }
+.wish-paid-draw-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 36px; margin-top: 8px; border: 1px solid rgba(255,226,158,.18); border-radius: 12px; color: rgba(255,237,193,.78); background: linear-gradient(180deg, rgba(226,181,77,.1), rgba(255,255,255,.035)); font-size: 9.5px; transition: transform .12s ease, opacity .18s ease; }
+.wish-paid-draw-button small { color: rgba(255,238,197,.38); font-size: 8px; }
+.wish-paid-draw-button:active { transform: scale(.98); }
+.wish-paid-draw-button:disabled { opacity: .35; }
+.wish-rule-toggle { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; margin-top: 10px; color: rgba(217,232,252,.38); font-size: 9px; letter-spacing: .05em; }
+.wish-rule-toggle svg { transition: transform .2s ease; }
+.wish-rule-sheet { margin-top: 8px; padding: 10px 11px; border: 1px solid rgba(255,255,255,.09); border-radius: 12px; color: rgba(226,237,252,.56); background: rgba(2,8,24,.22); font-size: 9.5px; line-height: 1.65; }
+.wish-pool-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 5px 3px 0; }
+.wish-pool-heading span { color: rgba(196,218,248,.38); font: 8px/1 var(--font-display, sans-serif); letter-spacing: .2em; }
+.wish-pool-heading h2 { margin: 5px 0 0; color: rgba(242,247,255,.9); font: 22px/1.1 serif; font-weight: 400; letter-spacing: .08em; }
+.wish-pool-heading p { margin-top: 4px; color: rgba(218,231,249,.4); font-size: 9px; }
+.wish-pool-heading > button { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; padding: 8px 11px; border: 1px solid rgba(182,220,255,.2); border-radius: 999px; color: rgba(225,242,255,.82); background: rgba(119,181,229,.1); font-size: 9px; }
+.wish-approval-pricing { padding: 9px 10px; border: 1px solid rgba(226,236,255,.09); border-radius: 13px; background: rgba(1,8,25,.16); }
+.wish-approval-kind { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; }
+.wish-approval-kind > span { color: rgba(232,240,255,.45); font-size: 9.5px; }
+.wish-approval-kind button { padding: 5px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; color: rgba(233,241,255,.4); background: rgba(255,255,255,.035); font-size: 9px; }
+.wish-approval-kind button.is-selected.is-free { border-color: rgba(173,242,212,.25); color: rgba(209,255,235,.9); background: rgba(89,205,155,.12); }
+.wish-approval-kind button.is-selected.is-paid { border-color: rgba(255,223,151,.25); color: rgba(255,237,194,.92); background: rgba(226,179,69,.11); }
+.wish-approval-pricing > label { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: rgba(231,240,255,.48); font-size: 9.5px; }
+.wish-approval-pricing > label input { width: 68px; padding: 4px 7px; border: 1px solid rgba(255,255,255,.13); border-radius: 8px; color: white; background: rgba(0,0,0,.16); outline: none; }
+html.motion-off :is(.wish-mote, .wish-water-core > svg) { animation: none !important; }
+@media (max-width: 640px) {
+  .wishing-well-bg-desktop { display: none; }
+  .wishing-well-bg-mobile {
+    display: block;
+    background-image: linear-gradient(180deg, rgba(8, 16, 42, .48), rgba(11, 18, 39, .96)), url('/wishing-well-bg-mobile.png');
+    background-attachment: scroll;
+    background-position: center top;
+  }
+  .wish-ritual-stage { min-height: 752px; border-radius: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-off) .animate-page-enter { animation: none !important; }
+  .wishing-well-bg { background-attachment: scroll; }
+  :is(.wish-mote, .wish-water-core > svg) { animation: none !important; }
+}
+
+/* 许愿池二次重构：删掉井架/井沿/底座，把水面本身变成主角；池岸操作和水下愿望
+   共享一套连续水色，避免首屏蓝色控制台与下方黑棕列表像两个页面拼接。 */
+.wishing-well-page {
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(72,126,190,.24), transparent 28%),
+    radial-gradient(circle at 8% 66%, rgba(49,96,153,.13), transparent 28%),
+    linear-gradient(180deg, #071126 0%, #08142b 46%, #07101f 100%);
+}
+.wishing-well-page .wishing-well-bg {
+  position: fixed !important;
+  inset: 0 !important;
+  opacity: .18;
+  filter: saturate(.75) brightness(.58);
+  background-position: center 78%;
+}
+.wish-pool-hero {
+  position: relative;
+  min-height: 530px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(4,11,30,.22), rgba(5,16,38,.2) 55%, rgba(6,17,38,.88));
+  box-shadow: 0 24px 70px -48px rgba(0,0,0,.9);
+  isolation: isolate;
+}
+.wish-pool-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: linear-gradient(180deg, rgba(4,10,28,.38), rgba(5,16,39,.04) 44%, rgba(6,17,38,.56) 92%), url('/wishing-well-bg.png');
+  background-position: center 70%;
+  background-size: cover;
+  filter: saturate(.92) contrast(.96);
+}
+.wish-pool-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 38%;
+  background: linear-gradient(180deg, transparent, rgba(7,18,41,.84));
+  pointer-events: none;
+}
+.wish-pool-hero .wish-ritual-copy { padding-top: 10px; }
+.wish-pool-hero .wish-ritual-copy h1 { font-size: 31px; letter-spacing: .16em; }
+.wish-pool-scene { position: relative; height: 330px; margin-top: -3px; pointer-events: none; }
+.wish-pool-moon {
+  position: absolute;
+  left: 50%;
+  top: 38px;
+  width: 40px;
+  height: 40px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff 0%, #dcecff 46%, rgba(158,197,245,.8) 67%, transparent 70%);
+  box-shadow: 0 0 28px rgba(195,225,255,.5), 0 0 70px rgba(104,167,236,.23);
+  opacity: .88;
+}
+.wish-pool-water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 188px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(78,153,216,.035) 42%, rgba(4,17,41,.09) 100%);
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+.wish-pool-water::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 36%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0 9%, rgba(212,239,255,.11) 14% 24%, transparent 30% 43%, rgba(197,231,255,.08) 49% 65%, transparent 72% 83%, rgba(214,238,255,.08) 90%, transparent);
+  animation: wish-pool-glimmer 5.5s ease-in-out infinite;
+}
+.wish-pool-reflection {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 142px;
+  height: 112px;
+  transform: translateX(-50%);
+  opacity: .66;
+}
+.wish-pool-reflection i,
+.wish-water-glints i { position: absolute; display: block; height: 1px; background: linear-gradient(90deg, transparent, rgba(226,244,255,.72), transparent); filter: blur(.25px); }
+.wish-pool-reflection i:nth-child(1) { left: 58px; top: 2px; width: 26px; }
+.wish-pool-reflection i:nth-child(2) { left: 48px; top: 17px; width: 46px; opacity: .78; }
+.wish-pool-reflection i:nth-child(3) { left: 65px; top: 36px; width: 19px; opacity: .62; }
+.wish-pool-reflection i:nth-child(4) { left: 35px; top: 54px; width: 72px; opacity: .52; }
+.wish-pool-reflection i:nth-child(5) { left: 55px; top: 76px; width: 34px; opacity: .38; }
+.wish-pool-reflection i:nth-child(6) { left: 24px; top: 101px; width: 91px; opacity: .24; }
+.wish-water-glints { position: absolute; inset: 0; opacity: .58; animation: wish-water-drift 6.4s ease-in-out infinite; }
+.wish-water-glints i:nth-child(1) { left: 16%; top: 52px; width: 34px; transform: rotate(-2deg); }
+.wish-water-glints i:nth-child(2) { right: 18%; top: 73px; width: 47px; transform: rotate(1deg); opacity: .56; }
+.wish-water-glints i:nth-child(3) { left: 25%; top: 118px; width: 21px; opacity: .38; }
+.wish-water-glints i:nth-child(4) { right: 29%; top: 142px; width: 30px; transform: rotate(-1deg); opacity: .3; }
+.wish-water-glints i:nth-child(5) { left: 11%; top: 157px; width: 58px; opacity: .22; }
+.wish-paper-charm {
+  position: absolute;
+  left: 61%;
+  top: 58%;
+  width: 27px;
+  height: 18px;
+  transform: translate(-50%,-50%) rotate(7deg);
+  clip-path: polygon(0 18%, 48% 0, 100% 22%, 81% 100%, 14% 88%);
+  background: linear-gradient(145deg, rgba(240,247,248,.8), rgba(154,195,219,.56));
+  box-shadow: 0 8px 20px rgba(3,18,43,.42);
+  animation: wish-letter-float 4.2s ease-in-out infinite;
+}
+.wish-paper-charm::after { content: ''; position: absolute; left: 4px; right: 4px; top: 5px; height: 1px; background: rgba(46,94,126,.32); transform: rotate(-4deg); }
+.wish-paper-charm i { position: absolute; left: 50%; top: 0; width: 1px; height: 100%; background: rgba(50,95,124,.22); transform: rotate(12deg); }
+.wish-paper-charm span { position: absolute; right: 5px; bottom: 3px; width: 3px; height: 3px; border-radius: 50%; background: rgba(68,112,139,.5); }
+@keyframes wish-pool-glimmer { 0%,100% { opacity: .32; transform: translateX(-2px); } 50% { opacity: .72; transform: translateX(3px); } }
+@keyframes wish-water-drift { 0%,100% { opacity: .42; transform: translateX(-2px); } 50% { opacity: .68; transform: translateX(4px); } }
+@keyframes wish-letter-float { 0%,100% { transform: translate(-50%,-50%) rotate(7deg) translateY(1px); } 50% { transform: translate(-50%,-50%) rotate(4deg) translateY(-3px); } }
+.wish-pool-hero .wish-orbit-status {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 13px;
+  z-index: 6;
+  margin: 0;
+  gap: 7px;
+}
+.wish-pool-hero .wish-orbit-status > div {
+  padding: 8px 10px;
+  border-color: rgba(210,232,255,.13);
+  background: rgba(5,16,39,.46);
+  box-shadow: inset 0 1px rgba(255,255,255,.04);
+}
+.wish-shore-panel {
+  position: relative;
+  z-index: 7;
+  margin: -7px 5px 0;
+  padding: 15px;
+  border: 1px solid rgba(204,226,255,.12);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(17,35,70,.72), rgba(8,21,47,.76));
+  box-shadow: 0 22px 55px -38px rgba(0,0,0,.9), inset 0 1px rgba(255,255,255,.055);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.wish-shore-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.wish-shore-heading span { color: rgba(181,211,247,.36); font-size: 8px; letter-spacing: .2em; }
+.wish-shore-heading b { color: rgba(231,241,255,.7); font: 12px/1 serif; font-weight: 400; }
+.wish-shore-heading i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(187,220,255,.14), transparent); }
+.wish-shore-panel .wish-autonomy-row { padding: 0 2px 10px; border-bottom: 1px solid rgba(214,232,255,.08); }
+.wish-shore-panel .wish-currency-row { background: rgba(234,195,101,.035); }
+.wish-shore-panel .wish-ritual-actions { margin-top: 9px; }
+.wish-self-actions { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(207,229,255,.07); }
+.wish-self-actions > span { color: rgba(204,224,247,.36); font-size: 8px; letter-spacing: .08em; }
+.wish-self-actions button { display: flex; min-height: 32px; align-items: center; justify-content: center; gap: 4px; padding: 5px 7px; border: 1px solid rgba(196,225,251,.12); border-radius: 10px; color: rgba(225,239,253,.68); background: rgba(255,255,255,.035); font-size: 8.5px; transition: transform .12s ease, opacity .18s ease; }
+.wish-self-actions button:active { transform: scale(.97); }
+.wish-self-actions button:disabled { opacity: .32; }
+.wish-owner-choice { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; }
+.wish-owner-choice > span { color: rgba(224,237,253,.46); font-size: 9.5px; }
+.wish-owner-choice button { padding: 5px 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; color: rgba(229,240,254,.43); background: rgba(255,255,255,.035); font-size: 9px; }
+.wish-owner-choice button.is-selected { border-color: rgba(177,222,255,.3); color: rgba(233,246,255,.92); background: rgba(119,190,239,.14); }
+.wish-paid-fulfill-actions { display: flex; gap: 7px; margin-top: 11px; }
+.wish-paid-fulfill-actions button { flex: 1; min-height: 34px; padding: 6px 8px; border: 1px solid rgba(255,226,158,.2); border-radius: 11px; color: rgba(255,239,201,.82); background: rgba(230,184,77,.08); font-size: 9px; transition: transform .12s ease, background-color .18s ease; }
+.wish-paid-fulfill-actions button:active { transform: scale(.98); }
+.wish-list-section {
+  position: relative;
+  padding: 18px 3px 12px;
+}
+.wish-list-section::before {
+  content: '';
+  position: absolute;
+  inset: -24px -16px auto;
+  z-index: -1;
+  height: 330px;
+  background: radial-gradient(ellipse at 48% 0%, rgba(56,117,176,.16), transparent 68%);
+  pointer-events: none;
+}
+.wish-letter-editor,
+.wish-empty-water,
+.wish-letter-card {
+  border: 1px solid rgba(197,224,250,.12);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(16,35,68,.66), rgba(6,18,41,.72));
+  box-shadow: inset 0 1px rgba(255,255,255,.045), 0 18px 42px -36px rgba(0,0,0,.8);
+  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(13px);
+}
+.wish-letter-card { position: relative; overflow: hidden; }
+.wish-letter-card::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(207,231,255,.22), transparent);
+}
+.wish-letter-pending { background: linear-gradient(145deg, rgba(38,48,78,.7), rgba(9,22,47,.76)); }
+.wish-letter-approved { background: linear-gradient(145deg, rgba(18,43,78,.64), rgba(7,21,47,.76)); }
+html.motion-off :is(.wish-pool-water::before, .wish-water-glints, .wish-paper-charm) { animation: none !important; }
+@media (max-width: 640px) {
+  .wish-pool-hero {
+    min-height: 510px;
+    border-radius: 25px;
+  }
+  .wish-pool-hero::before {
+    background-image: linear-gradient(180deg, rgba(4,10,28,.4), rgba(5,16,39,.03) 45%, rgba(6,17,38,.62) 94%), url('/wishing-well-bg-mobile.png');
+    background-position: center 79%;
+  }
+  .wish-pool-scene { height: 315px; }
+  .wish-pool-water { left: 0; right: 0; bottom: 9px; height: 178px; }
+  .wish-shore-panel { margin-top: -4px; padding: 14px 13px; border-radius: 22px; }
+  .wish-pool-heading h2 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.wish-pool-water::before, .wish-water-glints, .wish-paper-charm) { animation: none !important; }
+}
+
+/* ══ 八一五〇批·全站移动端渲染稳定预算 ══
+   用户 0815 直令：整页、磨砂半透明玻璃和动态效果都不要抽搐或卡顿。
+
+   病根不是单个动画，而是三类合成竞争叠在一起：
+   ① 主五页/弹窗/子页给包含 backdrop-filter 的整棵子树做 opacity 入场，动画期间会建立
+      临时 backdrop root，iOS 上表现为磨砂先失效再突然回来；
+   ② 空间桌面几十个 App 格、聊天最近 24 条气泡和嵌套小玻璃同时实时取样；
+   ③ 雪/萤火/光斑等常驻 will-change，在滚动与键盘 visualViewport 变化时仍抢合成器。
+
+   render-budget 由 renderStability.ts 在触屏/低资源设备首绘前挂载。这里不把动效一刀关掉：
+   页面静止时环境动效照常，按压/加载/正在输入照常；只撤掉高频内容淡现，
+   收束实时模糊层，并在滚动/视口变化的 180ms 窗口暂停纯装饰动画。页面/弹层保留
+   极短的低成本透明度反馈，手机上不会再像硬切。 */
+
+/* 内容提示淡现会在滚动列表里反复建立合成层，移动端仍直接稳定落位。
+   这组基线选择器保留原有渲染预算契约；文件末尾只对页面/弹层入场做低成本的
+   透明度例外覆盖，避免手机页面硬切。 */
+html.render-budget .main-tab-enter,
+html.render-budget .animate-page-enter,
+html.render-budget .animate-fade-in,
+html.render-budget .modal-sheet {
+  animation: none !important;
+}
+
+/* 空间自由画布每格都有行内宽高，离屏格可以安全跳过绘制，滚入时仍保持原尺寸。 */
+html.render-budget [data-space-tile] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+
+/* 触屏上 transition-all 不再连 width/height/left 等布局属性一起补间；
+   色彩、阴影、透明度与普通按钮按压位移仍有反馈。磨砂卡本体禁 scale，避免按一下闪实底。 */
+html.render-budget .transition-all {
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform !important;
+}
+html.render-budget :is(.glass-v4, .glass-card, .page-card, .stat-card, .space-card).transition-all {
+  transition-property: color, background-color, border-color, opacity, box-shadow !important;
+}
+html.render-budget :is(.glass-v4, .glass-card, .page-card, .stat-card, .space-card):active {
+  transform: none !important;
+}
+
+/* 移动端实时模糊上限：保留半透明玻璃与用户较低的自定义值，只把过高值封顶。
+   顶栏本体早已因实色背景关闭 backdrop-filter，不在这里重复造层。 */
+html.render-budget:not(.no-frost) .glass-card {
+  -webkit-backdrop-filter: blur(min(var(--card-blur-px, calc(18px * var(--card-opacity, 0.66))), 14px)) saturate(1.08) !important;
+  backdrop-filter: blur(min(var(--card-blur-px, calc(18px * var(--card-opacity, 0.66))), 14px)) saturate(1.08) !important;
+}
+html.render-budget:not(.no-frost) .glass-v4 {
+  -webkit-backdrop-filter: blur(min(var(--tile-blur-px, calc(22px * var(--tile-opacity, 1))), 18px)) saturate(1.18) !important;
+  backdrop-filter: blur(min(var(--tile-blur-px, calc(22px * var(--tile-opacity, 1))), 18px)) saturate(1.18) !important;
+}
+html.dark.render-budget:not(.no-frost) .glass-v4 {
+  -webkit-backdrop-filter: blur(min(var(--tile-blur-px, calc(30px * var(--tile-opacity, 1))), 18px)) saturate(1.18) !important;
+  backdrop-filter: blur(min(var(--tile-blur-px, calc(30px * var(--tile-opacity, 1))), 18px)) saturate(1.18) !important;
+}
+html.render-budget.frost-cards :is(.page-card, .stat-card, .space-card) {
+  -webkit-backdrop-filter: blur(min(var(--card-blur-px, calc(14px * var(--card-opacity, 1))), 12px)) saturate(1.08) !important;
+  backdrop-filter: blur(min(var(--card-blur-px, calc(14px * var(--card-opacity, 1))), 12px)) saturate(1.08) !important;
+}
+html.render-budget:not(.no-frost) .space-frost :is(.page-card, .stat-card, .space-card, .frost-lite, .space-glass),
+html.render-budget:not(.no-frost) .space-frost article[class*="backdrop-blur"],
+html.render-budget:not(.no-frost) .space-frost section[class*="backdrop-blur"],
+html.render-budget:not(.no-frost) .space-frost div[class*="backdrop-blur"]:not([class*="inset-0"]) {
+  -webkit-backdrop-filter: blur(min(var(--space-card-blur-px, calc(var(--card-blur-px, 14px) + 4px)), 14px)) saturate(1.08) !important;
+  backdrop-filter: blur(min(var(--space-card-blur-px, calc(var(--card-blur-px, 14px) + 4px)), 14px)) saturate(1.08) !important;
+}
+html.render-budget:not(.no-frost) .nav-dock,
+html.render-budget:not(.no-frost) .nav-dock.nav-dock-chat-frost {
+  -webkit-backdrop-filter: blur(min(var(--bar-blur-px, calc(30px * var(--dock-alpha, 1))), 16px)) saturate(1.16) !important;
+  backdrop-filter: blur(min(var(--bar-blur-px, calc(30px * var(--dock-alpha, 1))), 16px)) saturate(1.16) !important;
+}
+html.render-budget:not(.no-frost) .chat-composer-editor.chat-input-frost {
+  -webkit-backdrop-filter: blur(min(var(--chat-input-blur-px, calc(24px * var(--chat-input-alpha, 0.64))), 14px)) saturate(1.12) !important;
+  backdrop-filter: blur(min(var(--chat-input-blur-px, calc(24px * var(--chat-input-alpha, 0.64))), 14px)) saturate(1.12) !important;
+}
+html.render-budget:not(.no-frost) .note-paper {
+  -webkit-backdrop-filter: blur(min(var(--tile-blur-px, calc(10px * var(--tile-opacity, 1))), 8px)) !important;
+  backdrop-filter: blur(min(var(--tile-blur-px, calc(10px * var(--tile-opacity, 1))), 8px)) !important;
+}
+
+/* 同一玻璃里的小玻璃不再各自重新采样。半透明底色、边线与高光都保留，视觉仍是玻璃。 */
+html.render-budget:not(.no-frost) :is(.glass-v4, .glass-card, .page-card, .stat-card, .space-card, .bubble-frost, .chat-composer-editor)
+  :is(.glass-v4, .glass-card, .page-card, .stat-card, .space-card, .note-paper, [class*="backdrop-blur"]):not(.chat-quote-card) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* IntersectionObserver 已精确点亮可见气泡；移动端首帧兜底从 24 条收为 8 条，
+   视口内旧气泡仍由 bubble-frost-visible 正常恢复真实磨砂。 */
+html.render-budget:not(.no-frost) .msg-row:nth-last-child(-n+24):not(.bubble-frost-visible):not(.bubble-frost-pinned) .bubble-frost {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.render-budget:not(.no-frost) .msg-row:nth-last-child(-n+8) .bubble-frost,
+html.render-budget:not(.no-frost) .msg-row.bubble-frost-visible .bubble-frost,
+html.render-budget:not(.no-frost) .msg-row.bubble-frost-pinned .bubble-frost {
+  -webkit-backdrop-filter: blur(min(var(--bubble-blur-px, calc(12px * var(--bubble-alpha, 1))), 10px)) saturate(1.1) !important;
+  backdrop-filter: blur(min(var(--bubble-blur-px, calc(12px * var(--bubble-alpha, 1))), 10px)) saturate(1.1) !important;
+}
+
+/* 常驻 will-change 会为每片雪/萤火/种子预留独立图层；触屏设备让浏览器按需合成。 */
+html.render-budget :is(
+  .animate-star-twinkle, .shooting-star, .glow-orb, .spark, .starlight-seed,
+  .polar-flake, .polar-aurora, .farm-mote, .farm-firefly,
+  .animate-compass-sway, .ambient-rotor, .roam-live-seed, .roam-star-halo,
+  .roam-orb-quiet-breathe, .roam-orb-star-orbit
+) {
+  will-change: auto !important;
+}
+
+/* 滚动与 visualViewport 变化只暂停装饰动画；加载转圈、typing-dot、声纹和按压反馈不在表内。 */
+html.ui-settling :is(
+  .animate-pulse-soft, .animate-breathe, .animate-pulse-dot, .animate-leaf,
+  .animate-float, .animate-seed, .animate-drift, .animate-starlight,
+  .animate-slow-spin, .animate-star-twinkle, .animate-star-spin,
+  .orbit-dot-1, .orbit-dot-2, .orbit-dot-3, .shooting-star, .spark,
+  .glow-orb, .starlight-seed, .vinyl-disc, .theme-water-ripple,
+  .roam-running-breathe, .roam-orb-quiet-breathe, .roam-orb-star-orbit,
+  .polar-flake, .polar-aurora, .farm-mote, .farm-firefly,
+  .animate-compass-sway, .ambient-rotor, .roam-live-seed, .roam-star-halo
+) {
+  animation-play-state: paused !important;
+}
+
+html.render-budget .grain-overlay { display: none; }
+
+/* 页面转场回暖：详情页现在用 key={page} 重新挂载外壳，
+   所以每一次 App/页面切换都会重新播放，而不是只在首次打开时播放一次。
+   复用既有的 opacity-only page-enter 关键帧，避免壁纸磨砂在移动端重采样。 */
+html:not(.motion-off) .animate-page-enter {
+  animation: page-enter 0.28s cubic-bezier(0.22, 0.9, 0.36, 1) both !important;
+}
+html:not(.motion-off) .space-frost.animate-page-enter {
+  animation: page-enter 0.24s cubic-bezier(0.22, 0.9, 0.36, 1) both !important;
+}
+
+/* 手机玻璃页的祖先不能从 opacity:0 入场：上面的回暖覆盖了早期预算规则。
+   只恢复有磨砂页面的首帧；无磨砂页面、桌面转场和独立控件动效照常。 */
+html.render-budget:not(.no-frost) .space-frost.animate-page-enter {
+  animation: none !important;
+}
+
+/* 触屏切页不对整棵磨砂树做 opacity 合成：卡片与气泡保持真实 backdrop blur，
+   主页面直接切换可避免几十个玻璃层在 160~220ms 内反复重采样。弹层仍保留轻量入场反馈。 */
+html.render-budget:not(.motion-off) .modal-sheet:where(:not(.space-sheet-pop):not([class*="animate-"])) {
+  animation: modal-in .18s cubic-bezier(.22, .9, .36, 1) both !important;
+}
+html.render-budget:not(.motion-off) .space-sheet-pop {
+  animation-duration: .22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.render-budget .main-tab-enter,
+  html.render-budget .animate-page-enter,
+  html.render-budget .modal-sheet,
+  html.render-budget .space-sheet-pop { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-off) .animate-page-enter,
+  html:not(.motion-off) .main-tab-enter { animation: none !important; }
+}
+
+/* ══ 六一八〇批·全 App 连贯转场 / 六二一〇、六二二〇、六二五〇真机纠错 ══
+   iPhone 实证：整页 View Transitions 会把长聊天和磨砂卡栅格化成快照，导致旧新正文重影、
+   backdrop-filter 暂时消失，并因超长纹理出现卡顿/抽搐。六二一〇的全屏盖色虽避开了快照，
+   但深色主题会出现一次难看的实色停顿；六二五〇按真机反馈撤掉方向裁切、提交等待和复杂
+   编排，恢复六二二〇的立即提交与低透明柔光。正文、卡片、壁纸和所有磨砂节点完全不做
+   opacity、transform、clip-path、原生快照命名或截图，避免低端手机合成层卡顿与抽搐。
+   键盘、后台、motion-off 与系统减动由 pageMotion.ts 直接跳过。
+   折叠：grid 0fr→1fr 让设置大分区、套娃组和说明同时过渡真实高度与透明度；组件仍懒挂载，
+   未打开的重内容不会提前请求或执行 effect。动作菜单补齐遮罩与纸面的进入/退出两程。 */
+@keyframes app-page-sheen-forward {
+  0% { opacity: 0; transform: translate3d(-105%, 0, 0); }
+  18% { opacity: 1; }
+  82% { opacity: .82; }
+  100% { opacity: 0; transform: translate3d(105%, 0, 0); }
+}
+@keyframes app-page-sheen-back {
+  0% { opacity: 0; transform: translate3d(105%, 0, 0); }
+  18% { opacity: 1; }
+  82% { opacity: .82; }
+  100% { opacity: 0; transform: translate3d(-105%, 0, 0); }
+}
+.app-page-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-105%, 0, 0);
+  background: linear-gradient(
+    105deg,
+    transparent 34%,
+    rgba(255, 255, 255, .035) 43%,
+    rgba(255, 255, 255, .14) 50%,
+    rgba(255, 255, 255, .035) 57%,
+    transparent 66%
+  );
+}
+html[data-page-phase='glide'] .app-page-stage::after {
+  animation: app-page-sheen-forward 220ms cubic-bezier(.22, .75, .3, 1) both;
+  will-change: transform, opacity;
+}
+html[data-page-transition='pop'][data-page-phase='glide'] .app-page-stage::after {
+  animation-name: app-page-sheen-back;
+}
+
+/* 光带掠过时撤掉新页面自身的单向淡入，避免磨砂子树再播整层 opacity。 */
+html[data-page-transition] .main-tab-enter,
+html[data-page-transition] .animate-page-enter { animation: none !important; }
+
+.motion-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(.22, .9, .36, 1),
+    opacity 180ms ease-out;
+  pointer-events: none;
+}
+.motion-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+.motion-collapse__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.motion-overlay {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 190ms ease-in;
+}
+.motion-overlay[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  transition-timing-function: ease-out;
+}
+.motion-sheet-surface {
+  opacity: 0;
+  transform: translateY(22px) scale(.985);
+  transition:
+    transform 240ms cubic-bezier(.22, .9, .36, 1),
+    opacity 170ms ease-out;
+}
+.motion-overlay[data-open='true'] > .motion-sheet-surface {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.motion-sheet-surface .modal-sheet { animation: none !important; }
+
+html.motion-off .motion-collapse,
+html.motion-off .motion-overlay,
+html.motion-off .motion-sheet-surface {
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-collapse,
+  .motion-overlay,
+  .motion-sheet-surface { transition-duration: 0.001ms !important; }
+  .app-page-stage::after { animation-duration: 0.001ms !important; }
+}
+
+/* 六三三〇批·磨砂切页零闪：页面外壳包含大量 backdrop-filter，任何祖先 opacity 动画都会
+   临时建立新的 backdrop root，使卡片先画成半透明实色、随后才补回模糊。更隐蔽的问题是
+   data-page-transition 在 240ms 后移除时，旧 main-tab/animate-page-enter 规则会重新开始一次，
+   形成用户看到的“切完又闪一下”。页面与详情外壳因此永久静态落位；按钮、弹层、折叠和
+   页面内部装饰动画不受影响，真实半透明与实时 backdrop-filter 也完整保留。 */
+html .app-frost-scope.main-tab-enter,
+html .app-frost-scope > .animate-page-enter,
+html .app-frost-scope > .space-frost.animate-page-enter {
+  animation: none !important;
+}
+
+/* 扫光本质仍是一次全屏亮度闪动；用户选择保留磨砂而不要闪，切页只做即时内容提交。 */
+html[data-page-transition] .app-page-stage::after {
+  display: none !important;
+  animation: none !important;
+  will-change: auto !important;
+}

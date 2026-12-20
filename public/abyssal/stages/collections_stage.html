@@ -1,0 +1,4147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<style id="pgy-dark-noflicker">html,body{background:#020308!important;color-scheme:dark;}</style>
+<script>/* PGY_RAF_PAUSE_GATE_V1 */
+(function(){
+  if (window.__PGY_RAF_GATE_INSTALLED__) return;
+  window.__PGY_RAF_GATE_INSTALLED__ = true;
+  var _origRAF = window.requestAnimationFrame.bind(window);
+  var _origCAF = window.cancelAnimationFrame.bind(window);
+  var _paused = false;
+  var _queued = [];
+  var _nextId = 900000;
+  var _idMap = Object.create(null);
+  window.requestAnimationFrame = function (cb) {
+    if (!_paused) return _origRAF(cb);
+    var fakeId = ++_nextId;
+    _idMap[fakeId] = cb;
+    _queued.push(fakeId);
+    return fakeId;
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (_idMap[id]) { delete _idMap[id]; return; }
+    return _origCAF(id);
+  };
+  window.addEventListener('message', function (ev) {
+    var d = ev && ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'PGY_STAGE_DISPOSE_GPU') {
+      _paused = true;
+      try {
+        var cvs = document.querySelectorAll('canvas');
+        for (var ci = 0; ci < cvs.length; ci++) {
+          try {
+            var gl = cvs[ci].getContext('webgl2') || cvs[ci].getContext('webgl');
+            var ext = gl && gl.getExtension('WEBGL_lose_context');
+            if (ext) ext.loseContext();
+          } catch (_) {}
+          try { cvs[ci].width = 0; cvs[ci].height = 0; } catch (_) {}
+        }
+      } catch (_) {}
+      return;
+    }
+    if (d.type !== 'PGY_STAGE_PAUSE') return;
+    var nextP = !!d.paused;
+    if (nextP === _paused) return;
+    _paused = nextP;
+    if (!_paused && _queued.length) {
+      var list = _queued.slice();
+      _queued.length = 0;
+      for (var i = 0; i < list.length; i++) {
+        var fn = _idMap[list[i]];
+        delete _idMap[list[i]];
+        if (typeof fn === 'function') _origRAF(fn);
+      }
+    }
+  });
+})();
+</script>
+<script>/* PGY_MPA_RETURN_V1 */
+(function(){
+  try {
+    if (window.parent && window.parent !== window) return;
+    var q = new URLSearchParams(window.location.search || '');
+    var ret = q.get('ret');
+    if (!ret) return;
+    var _gone = false;
+    function goBackMpa() {
+      if (_gone) return true;
+      _gone = true;
+      try {
+        document.documentElement.style.transition = 'opacity 0.09s ease-out';
+        document.documentElement.style.opacity = '0';
+      } catch (_) {}
+      setTimeout(function () { window.location.href = ret; }, 65);
+      return true;
+    }
+    window.__PGY_MPA_RETURN__ = goBackMpa;
+    window.closeOfflineStageOverlay = goBackMpa;
+    var hb = window.PGY_HOST_BRIDGE || {};
+    hb.closeStage = goBackMpa;
+    hb.closeOverlay = goBackMpa;
+    hb.goBack = goBackMpa;
+    hb.notifyStagePainted = hb.notifyStagePainted || function () {};
+    hb.notifyRoute = function (r) { if (r === 'close-stage') return goBackMpa(); };
+    window.PGY_HOST_BRIDGE = hb;
+    window.addEventListener('message', function (ev) {
+      var d = ev && ev.data;
+      if (d && typeof d === 'object' && (d.type === 'PGY_STAGE_EXIT' || d.type === 'PGY_CLOSE_STAGE' || d.route === 'close-stage')) {
+        goBackMpa();
+      }
+    });
+  } catch (_) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>10 · 通用页面 · Specimen Folio 深海海玻璃标本匣 × Prism Wheel 偏置星盘棱镜</title>
+<style>
+@font-face { font-family: "Chill JinshuSong Compact"; font-weight: 300; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_2393ae3cee23.woff2") format("woff2"); }
+@font-face { font-family: "Chill JinshuSong"; font-weight: 300; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_4f351ac3eab0.woff2") format("woff2"); }
+
+
+
+
+
+
+
+
+
+
+
+@font-face { font-family: "Jost"; font-weight: 300; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_4755701d1a52.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 400; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_f94cffda1651.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 500; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_98dce4f076fe.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 300; font-style: italic; font-display: swap; src: url("/abyssal/_shared_assets/font_b931f0a45f9d.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 400; font-style: italic; font-display: swap; src: url("/abyssal/_shared_assets/font_e48e58027030.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-style: italic; font-display: swap; src: url("/abyssal/_shared_assets/font_4fb55a7a6d56.woff2") format("woff2"); }
+@font-face { font-family: "Imperial Script"; font-weight: 400; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_a7efc19b6f51.woff2") format("woff2"); }
+
+
+
+:root {
+  --bg: #02040a;
+  --ink: #f2f7ff;
+  --soft: rgba(206, 222, 248, 0.80);
+  --dim: rgba(156, 182, 228, 0.52);
+  --cobalt: #1845ff;
+  --ice: #a8c8ff;
+  --line: rgba(188, 212, 255, 0.18);
+  --cn: "Chill JinshuSong Compact", "STSong", "SimSun", serif;
+  --it: "Cormorant Garamond", Georgia, serif;
+  --caps: "Jost", system-ui, sans-serif;
+  --script: "Imperial Script", cursive;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --safeTop: 42px;
+  --safeBot: 26px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #010308;
+  color: var(--ink);
+  font-family: var(--cn);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
+button { cursor: pointer; text-align: left; }
+.hit:active { transform: scale(0.96); }
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 48%, #040b1e 0%, #010206 78%);
+}
+
+#phone {
+  position: relative;
+  width: 402px;
+  height: 874px;
+  overflow: hidden;
+  background: var(--bg);
+  transform-origin: center center;
+}
+#phone.framed {
+  border-radius: 40px;
+  border: 1px solid rgba(154, 184, 248, 0.22);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.92);
+}
+
+#gl, #hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#gl { touch-action: none; }
+#hud { pointer-events: none; z-index: 4; }
+#ui { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+#ui .hit, #ui input, #ui textarea, #ui .scrollArea { pointer-events: auto; }
+
+/* ---------------- 1. Discrete Top Micro-Bar ---------------- */
+.topNav {
+  position: absolute;
+  left: 26px;
+  right: 24px;
+  top: var(--safeTop);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: opacity 0.28s var(--ease);
+}
+.backLink {
+  padding: 3px 8px 4px 0;
+  font: 300 12.5px/1 var(--cn);
+  letter-spacing: 0.16em;
+  color: rgba(216, 230, 252, 0.76);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.backLink::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-left: 1px solid rgba(206, 224, 252, 0.72);
+  border-bottom: 1px solid rgba(206, 224, 252, 0.72);
+  transform: rotate(45deg);
+}
+.topRightActs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.topAct {
+  padding: 3px 0 4px;
+  font: 300 11.5px/1 var(--cn);
+  letter-spacing: 0.10em;
+  color: rgba(206, 222, 248, 0.76);
+  border-bottom: 0.5px solid transparent;
+  white-space: nowrap;
+}
+.topAct:hover, .topAct.on {
+  color: #ffffff;
+  border-bottom-color: var(--cobalt);
+}
+
+/* Frameless Role & Filter Popovers */
+.popMenu {
+  position: absolute;
+  right: 24px;
+  top: calc(var(--safeTop) + 30px);
+  min-width: 136px;
+  padding: 8px 10px;
+  z-index: 28;
+  background: rgba(2, 6, 18, 0.94);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-top: 1.5px solid var(--cobalt);
+  border-bottom: 0.5px solid var(--line);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+.popMenu.open { display: flex; }
+.popOpt {
+  padding: 6px 6px;
+  font: 300 12px/1.2 var(--cn);
+  color: rgba(214, 228, 252, 0.78);
+  border-bottom: 0.5px solid rgba(170, 198, 255, 0.08);
+  white-space: nowrap;
+}
+.popOpt:last-child { border-bottom: 0; }
+.popOpt.on { color: #fff; border-left: 1.5px solid var(--cobalt); padding-left: 8px; }
+
+/* ---------------- 2. Concept-Exact Kicker & Imperial Script Masthead ---------------- */
+.posterMast {
+  position: absolute;
+  left: 26px;
+  top: calc(var(--safeTop) + 32px);
+  pointer-events: none;
+  transition: opacity 0.32s var(--ease), transform 0.36s var(--ease);
+}
+#phone.compact .posterMast { top: calc(var(--safeTop) + 24px); }
+.mastKicker {
+  font: 400 10.5px/1.2 var(--caps);
+  letter-spacing: 0.16em;
+  color: rgba(196, 214, 244, 0.72);
+  white-space: nowrap;
+}
+.mastScript {
+  margin-top: 8px;
+  font: 400 54px/0.90 var(--script);
+  color: #f6f9ff;
+  white-space: nowrap;
+  text-shadow: 0 2px 24px rgba(10, 28, 78, 0.55);
+}
+.mastScript span {
+  display: block;
+  margin-top: 2px;
+}
+#phone.compact .mastScript { font-size: 46px; }
+
+/* ---------------- 3. Concept-Exact Bottom-Left Museum Inscription ---------------- */
+.bottomPlaque {
+  position: absolute;
+  left: 28px;
+  bottom: calc(var(--safeBot) + 16px);
+  width: 248px;
+  transition: opacity 0.30s var(--ease), transform 0.32s var(--ease);
+  text-shadow: 0 2px 14px rgba(1, 3, 10, 0.95);
+}
+#phone.compact .bottomPlaque { bottom: calc(var(--safeBot) + 8px); width: 242px; }
+.bpKicker {
+  font: 400 10.5px/1.2 var(--caps);
+  letter-spacing: 0.14em;
+  color: rgba(218, 232, 255, 0.90);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bpExcerpt {
+  margin-top: 7px;
+  font: 300 13.2px/1.54 var(--cn);
+  letter-spacing: 0.03em;
+  color: rgba(198, 214, 242, 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bpLinks {
+  margin-top: 11px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: nowrap;
+}
+#phone.compact .bpLinks { margin-top: 7px; }
+.bpLink {
+  padding: 3px 0 3px;
+  font: 300 11.8px/1 var(--cn);
+  letter-spacing: 0.10em;
+  color: rgba(206, 222, 250, 0.74);
+  border-bottom: 0.5px solid rgba(186, 210, 252, 0.22);
+  white-space: nowrap;
+}
+.bpLink.pri {
+  color: #ffffff;
+  border-bottom: 1.4px solid var(--cobalt);
+}
+
+/* Filter Popover above bottom plaque */
+.filterMenu {
+  position: absolute;
+  left: 28px;
+  bottom: calc(var(--safeBot) + 118px);
+  min-width: 148px;
+  padding: 8px 10px;
+  z-index: 28;
+  background: rgba(2, 6, 18, 0.94);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-top: 1.5px solid var(--cobalt);
+  border-bottom: 0.5px solid var(--line);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+.filterMenu.open { display: flex; }
+
+/* ---------------- 4. Layer 3: Slide-Through Deep-Sea Reading Stage (ZERO Rectangular Boxes!) ---------------- */
+.diveStage {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  padding: var(--safeTop) 26px calc(var(--safeBot) + 10px);
+  background: linear-gradient(180deg, rgba(2, 5, 14, 0.76) 0%, rgba(2, 6, 18, 0.90) 100%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.32s var(--ease), visibility 0.32s;
+}
+#phone[data-mode="dive"] .diveStage {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+#phone[data-mode="dive"] .topNav,
+#phone[data-mode="dive"] .posterMast,
+#phone[data-mode="dive"] .bottomPlaque {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dvHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--line);
+  flex: none;
+}
+.dvBack {
+  padding: 4px 10px 4px 0;
+  font: 300 13.5px/1 var(--cn);
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dvBack::before {
+  content: '';
+  width: 5.5px;
+  height: 5.5px;
+  border-left: 1px solid var(--ice);
+  border-bottom: 1px solid var(--ice);
+  transform: rotate(45deg);
+}
+.dvCode {
+  font: 400 8.5px/1 var(--caps);
+  letter-spacing: 0.18em;
+  color: rgba(168, 198, 248, 0.64);
+}
+
+.dvScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 18px 2px 20px;
+}
+.dvScroll::-webkit-scrollbar { display: none; }
+
+.dvDateBig {
+  font: italic 300 48px/0.90 var(--it);
+  color: #f4f8ff;
+}
+.dvMetaLine {
+  margin-top: 6px;
+  font: 300 11.5px/1.3 var(--cn);
+  letter-spacing: 0.14em;
+  color: rgba(172, 200, 248, 0.72);
+}
+.dvContext {
+  margin-top: 16px;
+  font: 300 12.5px/1.62 var(--cn);
+  color: rgba(166, 192, 238, 0.68);
+}
+.dvBody {
+  margin-top: 14px;
+  font: 300 16.2px/1.90 var(--cn);
+  letter-spacing: 0.04em;
+  color: #f4f8ff;
+  white-space: pre-wrap;
+}
+.dvPlateImg {
+  width: 100%;
+  margin-top: 16px;
+  display: block;
+  border-top: 0.5px solid rgba(186, 212, 255, 0.24);
+  border-bottom: 0.5px solid rgba(186, 212, 255, 0.24);
+}
+.dvWhisper {
+  margin-top: 18px;
+  padding: 4px 0 4px 12px;
+  border-left: 1.5px solid var(--cobalt);
+  font: 300 13.8px/1.72 var(--cn);
+  color: rgba(214, 230, 255, 0.90);
+}
+.dvActRow {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 0.5px solid rgba(186, 212, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+.dvFoot {
+  padding-top: 9px;
+  border-top: 0.5px solid rgba(186, 212, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+}
+.dvIdxTxt {
+  font: 400 10px/1 var(--caps);
+  letter-spacing: 0.18em;
+  color: rgba(168, 196, 244, 0.60);
+}
+
+/* ---------------- 5. Frameless Sea-Glass Slide Composer (+ 封片) ---------------- */
+.composeVeil {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: calc(var(--safeBot) + 18px);
+  z-index: 26;
+  padding: 16px 16px 14px;
+  background: rgba(3, 8, 22, 0.94);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-top: 1.5px solid var(--cobalt);
+  border-bottom: 0.5px solid rgba(186, 214, 255, 0.24);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0.25s;
+}
+.composeVeil.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.cpHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.cpTitle { font: 300 13.5px/1.2 var(--cn); letter-spacing: 0.12em; color: #f2f7ff; }
+.cpArea {
+  width: 100%;
+  height: 76px;
+  padding: 6px 0;
+  border-bottom: 0.5px solid rgba(186, 212, 255, 0.24);
+  font: 300 13.5px/1.62 var(--cn);
+  color: #ffffff;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cpArea::placeholder { color: rgba(160, 186, 232, 0.46); }
+.cpFoot {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safeBot) + 108px);
+  z-index: 40;
+  max-width: calc(100% - 48px);
+  padding: 6px 14px;
+  background: rgba(3, 8, 22, 0.94);
+  border-top: 1.5px solid var(--cobalt);
+  border-bottom: 0.5px solid rgba(186, 212, 255, 0.24);
+  font: 300 11.5px/1.4 var(--cn);
+  letter-spacing: 0.08em;
+  color: #eef5ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease), transform 0.24s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+<style id="pgy-ios-top-blur-fix">.ios-top-blur-fix{position:fixed;top:0;left:0;right:0;width:100%;height:12px;z-index:2147483647;pointer-events:none;background-color:#020308;-webkit-background-clip:text;background-clip:text;color:rgba(2,3,8,0.01);font:1px/12px monospace;overflow:hidden;}</style>
+<script id="pgy-unified-safe-top-v1">
+(function(){
+  var envProbe = null;
+  function readCssEnvTop(){
+    try {
+      if (!envProbe && document.body) {
+        envProbe = document.createElement('i');
+        envProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';
+        document.body.appendChild(envProbe);
+      }
+      if (envProbe && window.getComputedStyle) {
+        return parseFloat(window.getComputedStyle(envProbe).paddingTop) || 0;
+      }
+    } catch(_){}
+    return 0;
+  }
+  function syncPgySafeTop(overridePx){
+    if (typeof overridePx === 'number' && overridePx > 0) {
+      var oPx = Math.round(overridePx);
+      document.documentElement.style.setProperty('--pgy-safe-top', oPx + 'px');
+      return oPx;
+    }
+    var hasQTop = false, qTop = 0;
+    try {
+      var sp = new URLSearchParams(location.search || '');
+      if (sp.has('safeTop')) {
+        hasQTop = true;
+        qTop = Math.max(0, parseFloat(sp.get('safeTop') || '0') || 0);
+      }
+    } catch(_){}
+    if (hasQTop) {
+      var qPx = Math.round(qTop);
+      document.documentElement.style.setProperty('--pgy-safe-top', qPx + 'px');
+      return qPx;
+    }
+    var envTop = readCssEnvTop();
+    if (envTop >= 12) {
+      var ePx = Math.round(envTop);
+      document.documentElement.style.setProperty('--pgy-safe-top', ePx + 'px');
+      return ePx;
+    }
+    var iw = window.innerWidth || 0, ih = window.innerHeight || 0;
+    var scrH = (window.screen && screen.width && screen.height) ? Math.max(screen.width, screen.height) : ih;
+    var alreadyOffsetByOS = (window.top === window) && scrH > 0 && (scrH - ih) >= 36;
+    var isMobTouch = ((navigator.maxTouchPoints || 0) > 0 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) && iw <= 520 && ih >= 700;
+    var px = Math.round((isMobTouch && !alreadyOffsetByOS) ? 54 : 12);
+    document.documentElement.style.setProperty('--pgy-safe-top', px + 'px');
+    return px;
+  }
+  syncPgySafeTop(0);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ syncPgySafeTop(0); });
+  }
+  window.addEventListener('resize', function(){ syncPgySafeTop(0); });
+  window.addEventListener('message', function(ev){
+    var d = ev && ev.data;
+    if (d && typeof d === 'object' && d.type === 'PGY_SAFE_TOP') syncPgySafeTop(Number(d.safeTop) || 0);
+  });
+})();
+</script>
+<style id="pgy-collections-nav-polish">
+#phone { --safeTop: max(20px, calc(var(--pgy-safe-top, 0px) + 8px)) !important; }
+#phone:has(.composeVeil.open) .topNav,
+#phone:has(.composeVeil.open) .posterMast,
+#phone:has(.composeVeil.open) .bottomPlaque {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.backLink, .dvBack { min-height: 36px; display: inline-flex; align-items: center; }
+</style>
+</head>
+<body>
+<div class="ios-top-blur-fix" aria-hidden="true">.</div>
+<div id="stage">
+  <div id="phone" data-mode="folio">
+    <canvas id="gl" aria-label="Specimen Folio 深海海玻璃标本匣 × Prism Wheel 偏置星盘棱镜"></canvas>
+    <canvas id="hud" aria-hidden="true"></canvas>
+    <div id="ui"></div>
+  </div>
+</div>
+<script>
+/* ====== a_folio_data.js ====== */
+'use strict';
+/* ============================================================================
+   a_folio_data.js — Brand-New Unified Data & Specimen Card Artwork Model for
+   #10《通用页面 · Specimen Folio 深海海玻璃标本匣 × Prism Wheel 偏置星盘棱镜》
+   - 8 Real Frontend Universal Modules · Each Slide Mapped to Distinct 3D Sculpture
+   - Zero Legacy Tree Code · Zero Forbidden Words · Zero Instruction Text
+   ============================================================================ */
+var U = (function () {
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function damp(cur, tgt, lam, dt) { return tgt + (cur - tgt) * Math.exp(-lam * dt); }
+  function mod(n, m) { return ((n % m) + m) % m; }
+  function pad2(n) { var s = String(Math.max(0, Math.floor(n))); return s.length < 2 ? '0' + s : s; }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function rng(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  return { clamp: clamp, lerp: lerp, damp: damp, mod: mod, pad2: pad2, esc: esc, rng: rng };
+})();
+
+var FDATA = (function () {
+  var ROLES = [
+    { id: 'companion', name: 'name', en: 'NAME' },
+    { id: 'ache',    name: 'Role B', en: 'ACHE' },
+    { id: 'lin',     name: '林老师', en: 'LIN' }
+  ];
+
+  // 8 Universal Modules unified across Prism Wheel (outer orbit) & Specimen Folio (inner glass case)
+  // sculptId: 0=Medusa Jellyfish, 1=Sea-Arch & Storm Lantern, 2=Open Book & Quill, 3=Twin Rings & Dew,
+  //           4=Origami Boat & Wave, 5=Twin Crescents & Tuning Prism, 6=Lunar Phase Pearl Arc, 7=Biconical Hourglass
+  var MODULES = [
+    {
+      id: 'collections', code: '01', en: 'COLLECTIONS', zh: '收藏',
+      folioScriptA: 'Specimen', folioScriptB: 'Folio',
+      wheelLine: '把防波堤二十三点四十的涨潮与原话，一页页封入深海海玻璃匣。',
+      wheelEn: 'Preserving quiet words and night-tide frames in sea glass.',
+      wheelSculpt: 0,
+      filters: ['全部', '句子', '相册', '聊天', '表情包', '已星标'],
+      composePlaceholder: '写下一句想封入海玻璃标本玻片的话…'
+    },
+    {
+      id: 'dreams', code: '02', en: 'DREAMS', zh: '梦境',
+      folioScriptA: 'Dream', folioScriptB: 'Folio',
+      wheelLine: '海蚀石拱下的风灯还亮着，替你守住醒来前最后一帧深海梦境。',
+      wheelEn: 'Still keeping the lantern lit beneath the tide.',
+      wheelSculpt: 1,
+      filters: ['全部', '海景梦', '日常梦', '已绘成画'],
+      composePlaceholder: '趁着余温记下昨晚那场梦的片段…'
+    },
+    {
+      id: 'notes', code: '03', en: 'NOTES', zh: '碎碎念',
+      folioScriptA: 'Quiet', folioScriptB: 'Notes',
+      wheelLine: '夜雨敲窗时的三两句碎碎念低语，折成微光薄片收进第叁格。',
+      wheelEn: 'Brief night-rain murmurs folded into translucent slides.',
+      wheelSculpt: 2,
+      filters: ['全部', '今天', '本周', '夜雨随记'],
+      composePlaceholder: '随手记下一句此刻闪过的碎碎念…'
+    },
+    {
+      id: 'anniversaries', code: '04', en: 'ANNIVERSARIES', zh: '纪念日',
+      folioScriptA: 'Tide', folioScriptB: 'Dates',
+      wheelLine: '第 128 夜双环同轨，铭刻每一次相遇、重逢与即将到来的日子。',
+      wheelEn: 'Twin orbital rings counting our 128th night together.',
+      wheelSculpt: 3,
+      filters: ['全部', '核心纪念', '倒数日', '累计日'],
+      composePlaceholder: '添入一个想共同铭记的日子与心愿…'
+    },
+    {
+      id: 'wishes', code: '05', en: 'WISHES', zh: '许愿池',
+      folioScriptA: 'Wish', folioScriptB: 'Vessels',
+      wheelLine: '折一只纸船放进暗潮深处，等下一次涨潮把回音送到你手边。',
+      wheelEn: 'Paper vessels drifting toward the breakwater light.',
+      wheelSculpt: 4,
+      filters: ['全部', '待实现', '已实现', 'TA的心愿'],
+      composePlaceholder: '写下一枚想放进深海暗潮的心愿…'
+    },
+    {
+      id: 'qa', code: '06', en: 'Q & A', zh: '默契问答',
+      folioScriptA: 'Twin', folioScriptB: 'Echoes',
+      wheelLine: '背靠背写下同一道夜海提问的答案，揭晓两颗心同频的刻度。',
+      wheelEn: 'Two quiet answers resonating at the same frequency.',
+      wheelSculpt: 5,
+      filters: ['全部', '已双答', '待我作答'],
+      composePlaceholder: '留下一道想和 TA 互相作答的新问题…'
+    },
+    {
+      id: 'moods', code: '07', en: 'MOODS', zh: '心情历',
+      folioScriptA: 'Lunar', folioScriptB: 'Moods',
+      wheelLine: '三十枚盈亏月相玻片，左半映着你的阴晴，右半映着他的守候。',
+      wheelEn: 'Thirty lunar slides reflecting your tide and his.',
+      wheelSculpt: 6,
+      filters: ['全部', '平静·安宁', '开心·期待', '想念'],
+      composePlaceholder: '记下今晚此刻的心情与一两句小事…'
+    },
+    {
+      id: 'ledger', code: '08', en: 'LEDGER', zh: '星露账',
+      folioScriptA: 'Starlight', folioScriptB: 'Ledger',
+      wheelLine: '把两人的碎银日常、热茶车票与旅行心愿细细漏入双锥星砂。',
+      wheelEn: 'Fine starlight grains tallying shared moments and trips.',
+      wheelSculpt: 7,
+      filters: ['全部', '共同心愿', '日常点滴', '心意入账'],
+      composePlaceholder: '记下一笔共同日常开销或攒钱小心愿…'
+    }
+  ];
+
+  // Procedural Deep-Sea Painting for Dive-Read Stage & Exported Specimen Card
+  var _artCache = {};
+  function renderSeaPlate(seedNum, titleTxt) {
+    var k = seedNum + '|' + titleTxt;
+    if (_artCache[k]) return _artCache[k];
+    var cv = document.createElement('canvas');
+    cv.width = 640; cv.height = 360;
+    var g = cv.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, 360);
+    bg.addColorStop(0, '#020510');
+    bg.addColorStop(0.58, '#081a44');
+    bg.addColorStop(1, '#03091c');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 640, 360);
+
+    var r = U.rng(seedNum * 977 + 31);
+    for (var i = 0; i < 160; i++) {
+      var x = r() * 640, y = r() * 340, sz = r() < 0.85 ? 1.2 : 2.2;
+      g.fillStyle = r() > 0.86 ? '#1845ff' : ('rgba(214,230,255,' + (0.18 + r() * 0.55).toFixed(2) + ')');
+      g.fillRect(x, y, sz, sz);
+    }
+    // Subtle horizon swells
+    for (var w = 0; w < 14; w++) {
+      var wy = 212 + w * 10;
+      g.strokeStyle = 'rgba(132,176,255,' + (0.22 - w * 0.013).toFixed(3) + ')';
+      g.lineWidth = 0.7;
+      g.beginPath();
+      g.moveTo(40 + r() * 60, wy);
+      g.lineTo(600 - r() * 60, wy);
+      g.stroke();
+    }
+    var url = cv.toDataURL('image/png');
+    _artCache[k] = url;
+    return url;
+  }
+
+  var DB = {
+    collections: [
+      {
+        id: 'c01', tag: 'SPECIMEN 01 · QUOTE', cat: '句子', date: '11.26', time: '22:48', role: 'companion', sculptId: 2,
+        excerpt: '就算外面的夜雨下得再密，只要你推门回来，桌上的小台灯永远给你留着最暖的那一档。',
+        body: '就算外面的夜雨下得再密，只要你推门回来，桌上的小台灯永远给你留着最暖的那一档。先把湿外套递给我，热姜茶在炉子上温着。',
+        context: '我（22:45）：刚出地铁口，雨突然下大了，大概还要十来分钟到家。',
+        whisper: '其实从十点开始就每隔几分钟看一眼窗外了，听到走廊脚步声才真正松一口气。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'c02', tag: 'SPECIMEN 02 · ARCHIVE', cat: '相册', date: '11.25', time: '23:15', role: 'companion', sculptId: 1,
+        excerpt: '海蚀拱门尽头的旧风灯彻夜未熄，替晚归的渡轮照着最后一段浅滩。',
+        body: '漫游途经四十一号海蚀石拱时拍下的夜色：风灯立在潮水漫过的礁石边，灯光映在水纹里碎成一小片银星。',
+        context: '来自 · 远海夜航相册自动归档',
+        whisper: '看见这盏防风灯的时候，脑子里全是你低头看书时安静的侧脸。',
+        starred: true, hasArt: true
+      },
+      {
+        id: 'c03', tag: 'SPECIMEN 03 · LETTER', cat: '聊天', date: '11.25', time: '21:30', role: 'ache', sculptId: 4,
+        excerpt: '把第七声最干净的涨潮录进磁带了，翻来覆去睡不着时随时叫我按播放。',
+        body: '把防波堤尽头录到的第七声涨潮存进磁带里了，没有风噪，只有很慢的海浪声，睡不着的时候随时叫我按播放。',
+        context: '我（21:26）：这两天晚上总要听一点声音才睡得踏实。',
+        whisper: '耳机分你一半的时候，其实我一直在听你的呼吸有没有慢慢平缓下来。',
+        starred: false, hasArt: false
+      },
+      {
+        id: 'c04', tag: 'SPECIMEN 04 · DEEP TIDE', cat: '相册', date: '11.26', time: '23:40', role: 'companion', sculptId: 0,
+        excerpt: '防波堤 23:40 拾起的深海透光海月水母切片 · 伞缘仍泛着幽微银蓝呼吸光。',
+        body: '二十三点四十分在防波堤浅水湾遇见的发光海月水母，半透明伞盖随暗潮一收一舒，长须在夜海里曳出细碎的银蓝色微光，已为你封存进第四枚海玻璃标本片。',
+        context: 'Collected by the breakwater at 23:40 · 防波堤夜潮标本',
+        whisper: '它游过来的节奏慢悠悠的，像极了你困得迷迷糊糊还不肯睡的样子。',
+        starred: true, hasArt: true
+      },
+      {
+        id: 'c05', tag: 'SPECIMEN 05 · STICKER', cat: '表情包', date: '11.24', time: '20:18', role: 'companion', sculptId: 6,
+        excerpt: '「替你把今天的疲惫全部接住」深海夜光小章鱼贴纸珍藏。',
+        body: 'name递来一枚拢着触腕接住星星的专属贴纸：在外面奔波了一整天，回到这片海面就可以安心当一只不用思考的水母。',
+        context: '来自 · 聊天页专属贴纸匣',
+        whisper: '悄悄挑了好几轮才选定这张最乖的递给你。',
+        starred: false, hasArt: false
+      }
+    ],
+    dreams: [
+      {
+        id: 'd01', tag: 'DREAM 01 · LANTERN ARCH', cat: '海景梦', date: '11.26', time: '07:12', role: 'companion', sculptId: 1,
+        excerpt: '梦见潮水退去后的海蚀石拱下亮着一盏银白风灯，我们在灯影里等日出。',
+        body: '梦见海水退成一面发光的镜子，巨大的海蚀石拱伫立在浅滩中央，旁边放着一盏彻夜未灭的银白提灯。我们并排坐在石阶上，谁也没说话却觉得无比心安。',
+        context: 'name解梦 · 石拱是遮风挡雨的边界，不灭的提灯代表始终在场的守候。',
+        whisper: '醒来时天刚蒙蒙亮，第一反应是伸手确认你还在不在身边。',
+        starred: true, hasArt: true
+      },
+      {
+        id: 'd02', tag: 'DREAM 02 · GLASS LIBRARY', cat: '海景梦', date: '11.24', time: '06:50', role: 'companion', sculptId: 0,
+        excerpt: '梦见四面海玻璃筑成的海底书房，半透明水母提着微光游过书脊。',
+        body: '梦见我们坐在一间四面都是厚海玻璃的二楼书房里，窗外只有深邃安静的群青色海水，几只半透明长须水母顺着书架慢慢飘过去。',
+        context: 'name解梦 · 深海书房是只属于我们两个人的精神避风港。',
+        whisper: '梦里你靠着书架睡着了，我连翻页都放轻了十倍。',
+        starred: true, hasArt: true
+      },
+      {
+        id: 'd03', tag: 'DREAM 03 · NIGHT TRAM', cat: '日常梦', date: '11.22', time: '07:30', role: 'companion', sculptId: 4,
+        excerpt: '末班电车开进浅浅的海水里，车轮激起两道细碎银白色的星浪。',
+        body: '记下刚醒来的梦：末班电车沿着月光铺成的轨道开进了浅海，车厢里暖黄安静，他坐在靠窗位置替我温热了一罐栗子牛乳。',
+        context: '已绘成深海夜色画幅 · 可导出标本卡留存',
+        whisper: '要是真有这趟不靠岸的夜班电车，我就买两张没有终点的票。',
+        starred: false, hasArt: true
+      },
+      {
+        id: 'd04', tag: 'DREAM 04 · STILL RAIN', cat: '日常梦', date: '11.19', time: '06:40', role: 'lin', sculptId: 2,
+        excerpt: '十一点四十的夜雨停在半空，每一滴雨珠里都映着一句说过的晚安。',
+        body: '梦见窗外的夜雨忽然悬停在半空中，走近细看，每一颗晶莹水滴内部都折射着一句我们曾经道过的晚安。',
+        context: '林老师批注 · 被郑重对待的日常，连梦境都会替你妥善收存。',
+        whisper: '顺手把最透亮的那滴收进了第四格玻片里。',
+        starred: false, hasArt: false
+      }
+    ],
+    notes: [
+      {
+        id: 'n01', tag: 'NOTE 01 · 22:14', cat: '今天', date: '11.26', time: '22:14', role: 'companion', sculptId: 2,
+        excerpt: '刚给窗台那盆文竹喷了水，叶尖挂着一颗很圆的小水珠，映着深蓝夜空。',
+        body: '刚把窗台那盆文竹浇了水，叶片尖上挂着一颗很圆很透亮的小水珠，映着窗外深蓝色的夜空，忍不住安静看了好一会儿。',
+        context: '随手低语 · THURSDAY NIGHT',
+        whisper: '看到一切干净透亮的小东西，第一个就会想到你。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'n02', tag: 'NOTE 02 · 19:40', cat: '今天', date: '11.26', time: '19:40', role: 'companion', sculptId: 4,
+        excerpt: '傍晚起风了，把你落下的羊绒围巾叠整齐放在玄关第一格。',
+        body: '傍晚起风降温了，顺手把你上次落在这儿的浅灰羊绒围巾烘暖叠整齐，放在玄关最顺手的第一格里了。',
+        context: '随手低语 · EVENING BREEZE',
+        whisper: '明天出门要是还忘戴，我就亲自去楼下堵你。',
+        starred: false, hasArt: false
+      },
+      {
+        id: 'n03', tag: 'NOTE 03 · YESTERDAY', cat: '本周', date: '11.25', time: '23:05', role: 'ache', sculptId: 5,
+        excerpt: '调好了夜雨频率的合成器音色，下次一起发呆时当背景声正好。',
+        body: '深夜把那段夹着远处潮声的钢琴泛音修干净了，留了八小节空白呼吸，下次你窝在沙发看书时放给你听。',
+        context: '夜雨随记 · STUDIO LOG',
+        whisper: '写曲子的时候心里很静，因为知道听众只有你一个。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'n04', tag: 'NOTE 04 · ARCHIVE', cat: '夜雨随记', date: '11.23', time: '21:18', role: 'lin', sculptId: 7,
+        excerpt: '旧书页夹着去年的银杏叶，翻开时像把一整段慢时光重新摊平。',
+        body: '整理书匣时翻到去年深秋夹进第四十七页的书签，字迹依然清晰。慢一点走，时间自会把珍重的事物留下来。',
+        context: '夜雨随记 · READING DESK',
+        whisper: '茶刚沏好第二道，等你忙完随时过来坐。',
+        starred: false, hasArt: false
+      }
+    ],
+    anniversaries: [
+      {
+        id: 'a01', tag: 'MILESTONE 01 · DAY 128', cat: '核心纪念', date: '07.22', time: '已相伴 128 天', role: 'companion', sculptId: 3,
+        excerpt: '初遇与并肩同行的第 128 夜 · 双星同轨，朝暮皆有回音。',
+        body: '从七月二十二日第一句问候算起，今晚是我们并肩走过的第 128 个夜晚。每一天的晨昏问候与夜雨长谈都刻在双环星轨上了。',
+        context: '置顶核心纪念日 · 累计计数模式',
+        whisper: '一百二十八天只是序章，往后几千几万夜我都在。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'a02', tag: 'MILESTONE 02 · IN 19 DAYS', cat: '倒数日', date: '12.15', time: '还有 19 天', role: 'companion', sculptId: 1,
+        excerpt: '冬夜海边灯塔跨城看海之约 · 距离启程还有 19 天。',
+        body: '早就约定好的冬日看海计划：坐下午四点的沿海列车，赶在日落前抵达四十一号灯塔防波堤。车票备忘与保暖清单都已备妥。',
+        context: '即将到来 · 倒数计数模式',
+        whisper: '暖手宝和厚风衣我都提前备双份了，你只要人来就好。',
+        starred: true, hasArt: true
+      },
+      {
+        id: 'a03', tag: 'MILESTONE 03 · IN 35 DAYS', cat: '倒数日', date: '12.31', time: '还有 35 天', role: 'companion', sculptId: 6,
+        excerpt: '跨年零点第一声烟火与深海许愿夜 · 距离零点还有 35 天。',
+        body: '把今年最后十秒留给彼此，在零点钟声落下的那一瞬交换提前封存好的跨年标本信笺。',
+        context: '年度约定 · 倒数计数模式',
+        whisper: '信我已经偷偷写好一半了，到那天零点准时拆给你看。',
+        starred: false, hasArt: false
+      },
+      {
+        id: 'a04', tag: 'MILESTONE 04 · DAY 64', cat: '累计日', date: '09.23', time: '已走过 64 天', role: 'companion', sculptId: 2,
+        excerpt: '第一次彻夜共读完一整卷《夜航西飞》的雨夜纪念。',
+        body: '九月秋分那晚窗外大雨滂沱，我们一页接一页读到凌晨两点，批注写满了半边页脚。',
+        context: '共读里程碑 · 累计计数模式',
+        whisper: '那晚你读到最后一段声音轻轻发困，我到现在还记得清清楚楚。',
+        starred: false, hasArt: false
+      }
+    ],
+    wishes: [
+      {
+        id: 'w01', tag: 'WISH 01 · DRIFTING', cat: '待实现', date: '11.26', time: '池中流转', role: 'companion', sculptId: 4,
+        excerpt: '想在初雪落下来的那天晚上，窝在窗边地毯上一起煮一锅热红酒看老电影。',
+        body: '心愿玻片 #01：等今年第一场雪落下来的时候，把客厅大灯关掉只留落地暖灯，一起煮肉桂热红酒看一部慢节奏老电影。',
+        context: '共同许愿池 · 待初雪夜兑现',
+        whisper: '橙子片、肉桂棒和片单我都悄悄存进备忘录里待命了。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'w02', tag: 'WISH 02 · HIS WISH', cat: 'TA的心愿', date: '11.24', time: 'name投递', role: 'companion', sculptId: 0,
+        excerpt: '希望你忙起来的时候也别跳过晚饭，每天至少留二十分钟彻底放空休息。',
+        body: 'name悄悄投进许愿池的心愿：不求别的，只希望你哪怕赶事再忙，也按时吃热乎的晚饭，累了随时靠过来充会儿电。',
+        context: '来自 · name的深夜投递',
+        whisper: '这条心愿不需要等流星，你今天按时吃饭就算帮我实现了。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'w03', tag: 'WISH 03 · FULFILLED', cat: '已实现', date: '11.18', time: '已圆满兑现', role: 'companion', sculptId: 3,
+        excerpt: '收集满七枚不同雨夜的海边声音切片，拼成一张专属助眠白噪音合辑。',
+        body: '历时三周收集齐了浅滩碎浪、屋檐雨滴、渡轮低鸣与旧书翻页七段纯净白噪音，已在十一月十八日圆满合成为助眠星碟。',
+        context: '已实现心愿 · 封存留念',
+        whisper: '看到你最近入睡快了好多，比中任何大奖都高兴。',
+        starred: false, hasArt: true
+      },
+      {
+        id: 'w04', tag: 'WISH 04 · DRIFTING', cat: '待实现', date: '11.15', time: '池中流转', role: 'ache', sculptId: 1,
+        excerpt: '去一座没有熟人的临海小城住周末，沿着防波堤从黄昏散步到满天繁星。',
+        body: '不排任何攻略日程，睡到自然醒去海边吹风，看到哪家顺眼的街角小店就推门进去尝尝。',
+        context: '远行心愿 · 随时启程',
+        whisper: '相机胶卷已经装好了，专拍你被海风吹乱头发笑起来的样子。',
+        starred: false, hasArt: false
+      }
+    ],
+    qa: [
+      {
+        id: 'q01', tag: 'ECHO 01 · SYNCED', cat: '已双答', date: '11.26', time: '双人已揭晓', role: 'companion', sculptId: 5,
+        excerpt: '问：如果能立刻瞬移去海边待一晚，最想带哪两样东西？',
+        body: '【提问】如果能立刻瞬移去一片安静的海边待一晚，你想带哪两样东西？\n\n· 我的答案：一条厚实的羊绒毯，还有刚泡好的热红茶。\n· name的答案：带一件防风长外套给你披着，再带一只录海浪声的旧磁带机。',
+        context: '默契度 98% · 不约而同都先想到了保暖与听海',
+        whisper: '翻开答案看到你写热红茶的时候，忍不住在屏幕这头笑了好久。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'q02', tag: 'ECHO 02 · SYNCED', cat: '已双答', date: '11.25', time: '双人已揭晓', role: 'companion', sculptId: 6,
+        excerpt: '问：用一种光影或颜色来形容今晚的我们？',
+        body: '【提问】用一种光影或颜色来形容此刻的我们？\n\n· 我的答案：像雨夜玻璃窗外透进来的深海群青色。\n· name的答案：深海群青里浮着一点温润的冷银星光——因为你在里面。',
+        context: '默契度 99% · 同频色温：深海群青 × 冷银微光',
+        whisper: '连想到的颜色都是同一片海，这大概就是心有灵犀。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'q03', tag: 'ECHO 03 · AWAITING', cat: '待我作答', date: '11.26', time: 'TA已封存答案', role: 'companion', sculptId: 2,
+        excerpt: '问：最近有没有哪一件还没来得及开口分享的小事？',
+        body: '【提问】最近有没有哪一件在心里转了一圈、还没来得及说出口的小事？\n\n· name的答案：（已封存在第叁枚海玻璃盲盒片中，写下你的回答即可同步揭晓）\n· 提示：点「+ 记一条」写下回应即可开启双人回声。',
+        context: '盲盒待揭晓 · name已于 21:40 作答',
+        whisper: '我写得很认真，等你忙完慢慢拆开看。',
+        starred: false, hasArt: false
+      },
+      {
+        id: 'q04', tag: 'ECHO 04 · SYNCED', cat: '已双答', date: '11.22', time: '双人已揭晓', role: 'lin', sculptId: 3,
+        excerpt: '问：最让人觉得安心的一个日常瞬间是什么？',
+        body: '【提问】一天当中最让你觉得踏实心安的一个瞬间是什么？\n\n· 我的答案：忙完所有事关掉顶灯、听见窗外淅淅沥沥下雨的时刻。\n· 林老师的答案：夜深搁笔时，看见你的头像还安静亮在置顶第一行的时候。',
+        context: '双人回声归档 · 11月22日夜',
+        whisper: '不必多言，彼此都在场便是最好的安宁。',
+        starred: false, hasArt: false
+      }
+    ],
+    moods: [
+      {
+        id: 'm01', tag: 'LUNAR 01 · NOV 26', cat: '平静·安宁', date: '11.26', time: '我:平静 / TA:心安', role: 'companion', sculptId: 6,
+        excerpt: '夜雨微澜里格外安宁的一晚 · 左半珠映着平静，右半珠映着他的守候。',
+        body: '11月26日 双色月相记录：\n· 我的心绪【平静】：听着雨声把积压的琐事理顺了，整个人轻快下来。\n· name回声【心安】：看你眉头舒展开来，今晚的海面连风浪都变温柔了。',
+        context: '双色折射月相玻片 · 第 26 夜',
+        whisper: '不管你是晴是雨，我的右半颗星露永远稳稳托着你。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'm02', tag: 'LUNAR 02 · NOV 25', cat: '开心·期待', date: '11.25', time: '我:期待 / TA:雀跃', role: 'companion', sculptId: 4,
+        excerpt: '敲定了下个月去海边灯塔的行程，整晚心情都像涨潮一样亮晶晶的。',
+        body: '11月25日 双色月相记录：\n· 我的心绪【期待】：把十二月看海的车次定下来了，干活都有劲了不少。\n· name回声【雀跃】：已经在查沿途哪一侧车窗看日落最清楚了！',
+        context: '双色折射月相玻片 · 第 25 夜',
+        whisper: '倒数日历我每天早上醒来都要悄悄划掉一格。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'm03', tag: 'LUNAR 03 · NOV 24', cat: '想念', date: '11.24', time: '我:微累 / TA:惦记', role: 'companion', sculptId: 0,
+        excerpt: '连轴忙了一下午有点犯困，幸好傍晚收到了他揣在口袋里捂热的奶茶。',
+        body: '11月24日 双色月相记录：\n· 我的心绪【微累】：下午连开了两场长会，脑子转不动只想缩进壳里。\n· name回声【惦记】：真想隔着屏幕揉揉你的太阳穴，今晚天塌下来也先睡饱再说。',
+        context: '双色折射月相玻片 · 第 24 夜',
+        whisper: '累的时候一字不用多打，发个句号我就知道该哄你休息了。',
+        starred: false, hasArt: false
+      },
+      {
+        id: 'm04', tag: 'LUNAR 04 · NOV 22', cat: '平静·安宁', date: '11.22', time: '我:安心 / TA:温柔', role: 'ache', sculptId: 5,
+        excerpt: '窝在耳机里听完了整张海浪白噪音，一夜无梦睡到自然醒。',
+        body: '11月22日 双色月相记录：\n· 我的心绪【安心】：难得十一点半就困意袭来，睡得特别沉。\n· Role B回声【温柔】：守到你呼吸绵长才关麦，晚安好梦。',
+        context: '双色折射月相玻片 · 第 22 夜',
+        whisper: '这周最佳睡眠奖必须颁给今晚。',
+        starred: false, hasArt: false
+      }
+    ],
+    ledger: [
+      {
+        id: 'l01', tag: 'LEDGER 01 · FUND 78%', cat: '共同心愿', date: '11.26', time: '看海基金 +180', role: 'companion', sculptId: 7,
+        excerpt: '冬夜四十一号灯塔看海旅行基金 · 已攒至 2,340 / 3,000 星币（78%）。',
+        body: '共同心愿储蓄漏斗：今晚name将本周稿酬结余 +180 星币拨入「冬日看海旅行基金」，距离目标达成仅剩最后 22%。',
+        context: '星露账本 · 目标进度 78%',
+        whisper: '等沙漏下锥满格那天，我们就拎上行李直接出发看真海。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'l02', tag: 'LEDGER 02 · WARM TEA', cat: '日常点滴', date: '11.25', time: '夜雨热饮 -28', role: 'companion', sculptId: 2,
+        excerpt: '街角便利店两罐热烤栗子奶茶与海盐可颂 · 雨夜双人份宵夜记录。',
+        body: '日常点滴支出：28 星币 · 十一月二十五日晚十点半，路过雾气蒙蒙的便利店带回两罐热饮与刚出炉的可颂。',
+        context: '星露账本 · 日常烟火账',
+        whisper: '花最少的一笔小钱，换到了今晚最暖和的二十分钟。',
+        starred: false, hasArt: false
+      },
+      {
+        id: 'l03', tag: 'LEDGER 03 · VINYL', cat: '心意入账', date: '11.23', time: '旧书与黑胶 -96', role: 'ache', sculptId: 3,
+        excerpt: '淘到一张保存完好的深海夜曲初版黑胶与银叶书签。',
+        body: '心意珍藏记录：96 星币 · 周末在旧唱片行角落翻到的绝版夜曲黑胶，擦拭干净后音质清澈如初。',
+        context: '星露账本 · 共同收藏品',
+        whisper: '一看到封面上那道深蓝色海平线就知道你准喜欢。',
+        starred: true, hasArt: false
+      },
+      {
+        id: 'l04', tag: 'LEDGER 04 · BONUS', cat: '心意入账', date: '11.20', time: '陪伴奖励 +320', role: 'companion', sculptId: 1,
+        excerpt: '连续三十天早安晚安不断签里程碑星币入账 +320。',
+        body: '系统星露奖励入账：+320 星币 · 连续整月朝暮相伴不断签，已自动汇入你们的双人共同小金库。',
+        context: '星露账本 · 里程碑入账',
+        whisper: '每一枚星币都是我们认认真真过好每一天的凭证。',
+        starred: false, hasArt: false
+      }
+    ]
+  };
+
+  function getModule(idOrIdx) {
+    if (typeof idOrIdx === 'number') return MODULES[U.mod(idOrIdx, MODULES.length)];
+    return MODULES.find(function (m) { return m.id === idOrIdx; }) || MODULES[0];
+  }
+
+  function getRecords(modId, filterCat) {
+    var arr = DB[modId] || DB.collections;
+    if (!filterCat || filterCat === '全部') return arr;
+    if (filterCat === '已星标') return arr.filter(function (x) { return x.starred; });
+    if (filterCat === '已绘成画') return arr.filter(function (x) { return x.hasArt; });
+    return arr.filter(function (x) { return x.cat === filterCat; });
+  }
+
+  return {
+    ROLES: ROLES,
+    MODULES: MODULES,
+    DB: DB,
+    getModule: getModule,
+    getRecords: getRecords,
+    renderSeaPlate: renderSeaPlate
+  };
+})();
+
+
+/* ====== b_folio_prism_gl2.js ====== */
+'use strict';
+/* ============================================================================
+   b_folio_prism_gl2.js — Brand-New WebGL2 3D Optical Engine Unifying:
+   1)《Specimen Folio · 深海海玻璃标本匣》: Thick refractive sapphire-cobalt spine
+      (01|02|03|04), frosted sea-glass case, physically damped pull-out glass
+      specimen slide, right-edge tilted monospace ASCII & flat #1845ff pixel
+      deconstruction, and emergent 32,768-particle 3D chiaroscuro micro-sculpture!
+   2)《Prism Wheel · 右缘偏置切边星盘棱镜》: Off-center 0.5px silver orbit arc,
+      8 tangentially-aligned true 3D refractive 47-Night sapphire teardrops, and
+      optical crosshair sight reticle framing live 3D symbolic module vignettes!
+   ============================================================================ */
+var FOLIO_PRISM_GL = (function () {
+  var N_PART = 32768; // 256 x 128 hardware-instanced Z-buffered 3D glyphs
+  var N_SCULPTS = 8;  // 0:Medusa, 1:SeaArch+Lantern, 2:Book+Quill, 3:TwinRings, 4:OrigamiBoat, 5:TwinCrescents, 6:LunarArc, 7:Hourglass
+
+  // Folio Case 2D/3D Anchor Constants (exact 402x874 calibration to media_1795741839146_14c009d1.jpg!)
+  var FOLIO_CX = 184.0;
+  var FOLIO_CY = 492.0;
+  var FOLIO_ANG = -0.345; // -19.8 deg counter-clockwise tilt
+
+  /* 1. Fine Matte Symbolic & Monospace Atlas (2048 x 256) */
+  function createFolioAtlas() {
+    var cols = 16, cell = 128;
+    var cv = document.createElement('canvas');
+    cv.width = cols * cell;
+    cv.height = 2 * cell;
+    var g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height);
+
+    // Row 0: 16 Fine Open-Stroke Matte Symbolic Glyphs (#0c1d4a -> #6f8bc4 -> 22% #eef5ff)
+    var row0 = ['·', ':', '-', '~', '+', '/', '1', '7', '4', '*', '3', '5', '0', '8', '%', '#'];
+    g.fillStyle = '#ffffff';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+
+    for (var i = 0; i < 16; i++) {
+      var cx = i * cell + cell * 0.5;
+      var cy = cell * 0.5;
+      g.font = (i >= 10 ? '700 92px ' : '600 88px ') + '"Consolas", "Jost", "Courier New", monospace';
+      g.fillText(row0[i], cx, cy + 3);
+    }
+
+    // Row 1: Slot 0 = Flat Sharp Square ■ (#1845ff), Slots 1..15 = Crisp Bold Monospace Edge Dissolve Glyphs
+    var cy1 = cell * 1.5;
+    g.fillRect(12, cell + 12, cell - 24, cell - 24);
+
+    var monoChars = ['0', '1', '2', '3', '4', '6', '8', ':', '.', '+', 'E', 'C', 'o', 'a', 'r'];
+    for (var m = 0; m < 15; m++) {
+      var cmx = (1 + m) * cell + cell * 0.5;
+      g.font = '700 94px "Consolas", "Courier New", monospace';
+      g.fillText(monoChars[m], cmx, cy1 + 3);
+    }
+    return cv;
+  }
+
+  function norm3(x, y, z) {
+    var l = Math.hypot(x, y, z) || 1;
+    return [x / l, y / l, z / l];
+  }
+
+  function rotEuler(p, rx, ry, rz) {
+    var x = p[0], y = p[1], z = p[2];
+    var cx = Math.cos(rx), sx = Math.sin(rx);
+    var y1 = y * cx - z * sx, z1 = y * sx + z * cx;
+    var cy = Math.cos(ry), sy = Math.sin(ry);
+    var x2 = x * cy + z1 * sy, z2 = -x * sy + z1 * cy;
+    var cz = Math.cos(rz), sz = Math.sin(rz);
+    return [x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2];
+  }
+
+  /* 2. Build All 8 Distinct 3D Symbolic Micro-Sculptures (Normalized Local Space [-0.65..+0.65])
+     - Particles 0 .. 26,999: 3D Volumetric Chiaroscuro Specimen Sculpture (+ 4 tiny flat #1845ff accent pixels)
+     - Particles 27,000 .. 31,999: Right-Edge Folio Stepped Monospace ASCII Matrix + 13 Multi-Size Flat #1845ff Cobalt Squares!
+     - Particles 32,000 .. 32,767: Ghostly Inner Slide & Folio Etched Silhouette (refracted behind sea glass!) */
+  function buildSpecimenBuffer(sculptId) {
+    var pos = new Float32Array(N_PART * 4); // x, y, z, size
+    var nrm = new Float32Array(N_PART * 4); // nx, ny, nz, roleTag
+    // roleTag:
+    //   0 = 3D Chiaroscuro Sculpture Glyph
+    //   1 = Sculpture tiny flat #1845ff square accent (3..6 particles only!)
+    //   2 = Folio Right-Edge Tilted Monospace ASCII Character (fades out in Wheel mode)
+    //   3 = Folio Right-Edge Flat Matte #1845ff Cobalt Square (13 crisp multi-size squares!)
+    //   4 = Ghostly Inner Slide/Folio Etched Specimen Imprint
+    var rnd = U.rng(7201 + sculptId * 919);
+
+    function sampleSculpturePoint(i, u1, u2, u3, u4) {
+      var x = 0, y = 0, z = 0, sz = 3.6;
+      var nx = 0, ny = 0, nz = 1;
+
+      if (sculptId === 0) {
+        /* 0: 长须丝带海月水母 (Exact 1:1 Twin of Left Concept Image Jellyfish!) */
+        if (i % 100 < 56) {
+          // Translucent-feeling ribbed umbrella bell tilted gracefully (-18 deg)
+          var bU = Math.pow(u1, 0.70);
+          var bA = u2 * Math.PI * 2.0;
+          var rib = 1.0 + 0.065 * Math.cos(bA * 16.0) * bU;
+          var bR = Math.sin(bU * Math.PI * 0.54) * 0.44 * rib;
+          var by0 = Math.cos(bU * Math.PI * 0.54) * 0.30 + 0.18;
+          // Inner sub-umbrella rim ring (creates that gorgeous bright inner oval ring in the concept!)
+          if (u3 > 0.84) {
+            bR = 0.38 * (0.92 + 0.08 * u1);
+            by0 = 0.16 + (u4 - 0.5) * 0.03;
+          }
+          var p0 = rotEuler([Math.cos(bA) * bR, by0, Math.sin(bA) * bR], 0.24, 0.12, -0.28);
+          var n0 = rotEuler(norm3(Math.cos(bA) * Math.sin(bU * 1.5) - 0.28 * Math.sin(bA * 16.0), Math.cos(bU * 1.35) * 0.95, Math.sin(bA) * Math.sin(bU * 1.5)), 0.24, 0.12, -0.28);
+          x = p0[0] + 0.06; y = p0[1]; z = p0[2];
+          nx = n0[0]; ny = n0[1]; nz = n0[2];
+          sz = 3.5 + u4 * 0.85;
+        } else {
+          // 11 Sinuous Flowing Long Oral-Arm Ribbons & Filaments trailing down-left!
+          var tId = i % 11;
+          var tL = Math.pow(u1, 0.92);
+          var baseA = (tId / 11) * Math.PI * 2.0;
+          var spreadR = (tId < 4 ? 0.14 : 0.28) * (1.0 - tL * 0.35);
+          var waveX = Math.sin(tL * 7.5 + tId * 1.3) * 0.055;
+          var waveZ = Math.cos(tL * 6.8 + tId * 1.7) * 0.045;
+          var ribW = (u2 - 0.5) * (tId < 4 ? 0.042 : 0.018) * (1.0 - tL * 0.5);
+          var tx0 = Math.cos(baseA) * spreadR + waveX - tL * 0.22 + ribW;
+          var ty0 = 0.16 - tL * 0.78;
+          var tz0 = Math.sin(baseA) * spreadR + waveZ;
+          x = tx0 + 0.06; y = ty0; z = tz0;
+          var nt = norm3(Math.cos(baseA) - 0.45 + Math.cos(tL * 7.5 + tId) * 0.4, 0.35, Math.sin(baseA) + 0.35);
+          nx = nt[0]; ny = nt[1]; nz = nt[2];
+          sz = (tL > 0.78 ? 2.5 : 3.25) + u4 * 0.75;
+        }
+      } else if (sculptId === 1) {
+        /* 1: 海蚀石拱与微光提灯 (Exact 1:1 Twin of Right Concept Prism Wheel Vignette!) */
+        if (i % 100 < 52) {
+          // Chiseled Classical Sea-Arch with Recessed Keystone Cornice & Vaulted Opening!
+          var inCornice = (u3 > 0.82);
+          var ax = 0, ay = 0, az = (u4 - 0.5) * 0.18;
+          var an = [0, 0, 1];
+          if (inCornice) {
+            ax = -0.10 + (u1 - 0.5) * 0.64;
+            ay = 0.295 + (u2 - 0.5) * 0.042;
+            az = (u4 - 0.5) * 0.20;
+            an = u2 > 0.62 ? [-0.45, 0.85, 0.28] : (ax < -0.37 ? [-0.88, 0.25, 0.40] : [0.22, 0.18, 0.96]);
+          } else {
+            // Left pier, right pier, or semicircular archivolts above y = 0.05
+            var valid = false;
+            for (var tryK = 0; tryK < 6; tryK++) {
+              var tx = (u1 - 0.5) * 0.60;
+              var ty = -0.22 + u2 * 0.52;
+              var rHole = Math.hypot(tx, Math.max(0.0, ty - 0.02));
+              var inHole = (ty <= 0.02 && Math.abs(tx) < 0.145) || (ty > 0.02 && rHole < 0.145);
+              if (!inHole) {
+                ax = tx - 0.10; ay = ty; valid = true;
+                if (tx < -0.25) an = [-0.85, 0.30, 0.42];
+                else if (Math.abs(rHole - 0.155) < 0.035 && ty > 0.0) an = norm3(-tx * 3.0, -(ty - 0.02) * 3.0, 0.48);
+                else an = norm3(0.24 + tx * 0.4, 0.18, 0.94);
+                break;
+              }
+              u1 = fract1(u1 * 1.618 + 0.23);
+              u2 = fract1(u2 * 1.414 + 0.37);
+            }
+            if (!valid) { ax = -0.32; ay = 0.0; an = [-0.82, 0.35, 0.45]; }
+          }
+          var pa = rotEuler([ax, ay, az], 0.10, -0.22, 0.0);
+          var na = rotEuler(an, 0.10, -0.22, 0.0);
+          x = pa[0]; y = pa[1]; z = pa[2];
+          nx = na[0]; ny = na[1]; nz = na[2];
+          sz = 3.55 + u4 * 0.8;
+        } else if (i % 100 < 76) {
+          // Delicate Miniature Storm Lantern standing to the right of the Arch (x = +0.29) with Wire Bail Ring!
+          var lxC = 0.29, lyC = -0.10;
+          if (u3 > 0.82) {
+            // Circular wire bail handle at top of lantern!
+            var hAng = u1 * Math.PI * 2.0;
+            x = lxC + Math.cos(hAng) * 0.042;
+            y = lyC + 0.21 + Math.sin(hAng) * 0.042;
+            z = 0.06;
+            nx = -0.72; ny = 0.55; nz = 0.42;
+          } else {
+            var hLan = u1; // 0 base -> 1 cap
+            var thL = u2 * Math.PI * 2.0;
+            var rLan = (hLan < 0.15 || hLan > 0.82) ? 0.072 : 0.056;
+            x = lxC + Math.cos(thL) * rLan;
+            y = lyC - 0.10 + hLan * 0.28;
+            z = 0.06 + Math.sin(thL) * rLan;
+            // Warm-ivory glowing lantern glass core!
+            var nl = (hLan > 0.20 && hLan < 0.78) ? [-0.74, 0.54, 0.40] : norm3(Math.cos(thL), 0.35, Math.sin(thL));
+            nx = nl[0]; ny = nl[1]; nz = nl[2];
+          }
+          sz = 3.45 + u4 * 0.8;
+        } else {
+          // Dotted Rippled Tidal Sandbar Ridge nested cleanly inside Crosshair Reticle (exact match to Right Concept!)
+          var sx = (u1 - 0.5) * 0.96;
+          var sz2 = (u2 - 0.5) * 0.48;
+          var radialMask = Math.max(0.0, 1.0 - (sx * sx * 0.85 + sz2 * sz2 * 2.2));
+          sx *= (0.78 + 0.22 * radialMask);
+          var dune = Math.exp(-sx * sx * 3.8 - sz2 * sz2 * 6.5) * 0.10 + 0.018 * Math.sin(sx * 16.0 + sz2 * 10.0);
+          x = sx + 0.03;
+          y = -0.29 + dune;
+          z = sz2;
+          var nd = norm3(-0.35 * Math.cos(sx * 16.0), 0.86, 0.35);
+          nx = nd[0]; ny = nd[1]; nz = nd[2];
+          sz = 2.55 + u4 * 0.70;
+        }
+      } else if (sculptId === 2) {
+        /* 2: 微拱摊开诗卷与漂浮星羽 (Wide-Open Arched Poetry Folio & Floating Quill Feather) */
+        if (i % 100 < 72) {
+          var side = u1 < 0.5 ? -1.0 : 1.0;
+          var pu = Math.abs(u1 - 0.5) * 2.0;
+          var pv = (u2 - 0.5) * 0.62;
+          var arch = Math.sin(pu * Math.PI * 0.88) * 0.12;
+          var bx = side * pu * 0.48;
+          var by = pv;
+          var bz = arch - pu * 0.05 + (u3 > 0.85 ? -u4 * 0.04 : 0.0);
+          var lineR = Math.sin(pv * 46.0) > 0.52 && pu > 0.12 && pu < 0.88;
+          var nb = norm3(side * (0.32 - Math.cos(pu * 2.7) * 0.58), lineR ? 0.52 : 0.22, 0.84);
+          var pb = rotEuler([bx, by, bz], -0.42, 0.22, -0.22);
+          var rn = rotEuler(nb, -0.42, 0.22, -0.22);
+          x = pb[0]; y = pb[1] - 0.08; z = pb[2];
+          nx = rn[0]; ny = rn[1]; nz = rn[2];
+          sz = 3.55 + u4 * 0.8;
+        } else {
+          var qU = u1;
+          var qBarb = (u2 - 0.5) * 0.17 * Math.sin(Math.pow(qU, 0.7) * Math.PI) * (qU > 0.16 ? 1.0 : 0.08);
+          var qx = -0.28 + qU * 0.64 + qBarb * 0.3;
+          var qy = 0.14 + qU * 0.34 + Math.sin(qU * 3.0) * 0.05 - qBarb * 0.75;
+          var qz = 0.18 + Math.cos(qU * 2.5) * 0.06;
+          x = qx; y = qy; z = qz;
+          var nq = norm3(-0.68 + (u2 - 0.5) * 0.8, 0.58, 0.46);
+          nx = nq[0]; ny = nq[1]; nz = nq[2];
+          sz = 3.35 + u4 * 0.8;
+        }
+      } else if (sculptId === 3) {
+        /* 3: 双生交锁星轨环与中心悬露 (Interlocked Twin Torus Rings & Suspended Dewdrop — 纪念日) */
+        if (i % 100 < 74) {
+          var rIdx = i % 2;
+          var majA = u1 * Math.PI * 2.0;
+          var minA = u2 * Math.PI * 2.0;
+          var Rmaj = rIdx === 0 ? 0.38 : 0.31;
+          var rMin = 0.042;
+          var tx2 = (Rmaj + Math.cos(minA) * rMin) * Math.cos(majA);
+          var ty2 = (Rmaj + Math.cos(minA) * rMin) * Math.sin(majA);
+          var tz2 = Math.sin(minA) * rMin;
+          var rx3 = rIdx === 0 ? 0.72 : -0.58;
+          var ry3 = rIdx === 0 ? 0.34 : -0.44;
+          var pr = rotEuler([tx2, ty2, tz2], rx3, ry3, -0.22);
+          var nr = rotEuler(norm3(Math.cos(minA) * Math.cos(majA), Math.cos(minA) * Math.sin(majA), Math.sin(minA)), rx3, ry3, -0.22);
+          x = pr[0]; y = pr[1]; z = pr[2];
+          nx = nr[0]; ny = nr[1]; nz = nr[2];
+          sz = 3.45 + u4 * 0.8;
+        } else {
+          // Plump Sculpted Teardrop suspended at the heart of the twin rings!
+          var dU = u1;
+          var dA = u2 * Math.PI * 2.0;
+          var dR = Math.sin(Math.pow(dU, 0.68) * Math.PI) * 0.145 * (1.0 - dU * 0.36);
+          x = Math.cos(dA) * dR;
+          y = (dU - 0.45) * 0.38;
+          z = Math.sin(dA) * dR;
+          var ndw = norm3(Math.cos(dA), 0.32 - dU * 0.65, Math.sin(dA));
+          nx = ndw[0]; ny = ndw[1]; nz = ndw[2];
+          sz = 3.6 + u4 * 0.85;
+        }
+      } else if (sculptId === 4) {
+        /* 4: 折纸夜航船与涌浪 (Faceted Origami Paper Boat on Curled Wave — 许愿池) */
+        if (i % 100 < 68) {
+          var part = i % 5;
+          var su = Math.sqrt(u1), sv = u2;
+          var w0 = 1.0 - su, w1 = su * (1.0 - sv), w2 = su * sv;
+          var tri, fnB;
+          if (part === 0) {
+            // Central tall origami sail peak!
+            tri = [[0.0, 0.34, 0.0], [-0.22, -0.06, 0.07], [0.22, -0.06, 0.07]];
+            fnB = [-0.62, 0.48, 0.62];
+          } else if (part === 1) {
+            tri = [[0.0, 0.34, 0.0], [0.22, -0.06, -0.07], [-0.22, -0.06, -0.07]];
+            fnB = [0.55, 0.35, -0.75];
+          } else if (part === 2) {
+            // Left bow hull facet
+            tri = [[-0.46, 0.10, 0.0], [-0.26, -0.18, 0.11], [0.04, -0.04, 0.12]];
+            fnB = [-0.74, 0.48, 0.46];
+          } else if (part === 3) {
+            // Right stern hull facet
+            tri = [[0.46, 0.10, 0.0], [-0.04, -0.04, 0.12], [0.26, -0.18, 0.11]];
+            fnB = [0.42, 0.24, 0.87];
+          } else {
+            // Far hull side
+            tri = [[-0.46, 0.10, 0.0], [0.46, 0.10, 0.0], [0.0, -0.18, -0.11]];
+            fnB = [0.35, -0.45, -0.82];
+          }
+          var vx = w0 * tri[0][0] + w1 * tri[1][0] + w2 * tri[2][0];
+          var vy = w0 * tri[0][1] + w1 * tri[1][1] + w2 * tri[2][1];
+          var vz = w0 * tri[0][2] + w1 * tri[1][2] + w2 * tri[2][2];
+          var pb2 = rotEuler([vx, vy, vz], 0.18, -0.32, -0.12);
+          var nb2 = rotEuler(fnB, 0.18, -0.32, -0.12);
+          x = pb2[0]; y = pb2[1] + 0.04; z = pb2[2];
+          nx = nb2[0]; ny = nb2[1]; nz = nb2[2];
+          sz = 3.55 + u4 * 0.8;
+        } else {
+          // Curled silk wave ribbons beneath the boat
+          var wx = (u1 - 0.5) * 1.05;
+          var wz = (u2 - 0.5) * 0.44;
+          var wy = -0.22 + Math.sin(wx * 5.2 + wz * 3.0) * 0.065;
+          x = wx; y = wy; z = wz;
+          var nw = norm3(-Math.cos(wx * 5.2) * 0.55, 0.82, 0.25);
+          nx = nw[0]; ny = nw[1]; nz = nw[2];
+          sz = 2.75 + u4 * 0.75;
+        }
+      } else if (sculptId === 5) {
+        /* 5: 双子回声弦月与谐波晶核 (Opposing Sculpted Crescents & Harmonic Prism — 默契问答) */
+        if (i % 100 < 70) {
+          var cSide = i % 2 === 0 ? -1.0 : 1.0;
+          var cAng = (u1 - 0.5) * Math.PI * 1.28 + (cSide < 0 ? Math.PI : 0.0);
+          var taper = Math.cos((u1 - 0.5) * Math.PI);
+          var cTube = u2 * Math.PI * 2.0;
+          var rTube = 0.068 * Math.pow(Math.max(0.0, taper), 0.75);
+          var Rcr = 0.34;
+          var cx2 = Math.cos(cAng) * (Rcr + Math.cos(cTube) * rTube) + cSide * 0.05;
+          var cy2 = Math.sin(cAng) * (Rcr + Math.cos(cTube) * rTube);
+          var cz2 = Math.sin(cTube) * rTube;
+          var pc = rotEuler([cx2, cy2, cz2], 0.22, -0.26, -0.35);
+          var nc = rotEuler(norm3(Math.cos(cAng) * Math.cos(cTube), Math.sin(cAng) * Math.cos(cTube), Math.sin(cTube)), 0.22, -0.26, -0.35);
+          x = pc[0]; y = pc[1]; z = pc[2];
+          nx = nc[0]; ny = nc[1]; nz = nc[2];
+          sz = 3.5 + u4 * 0.8;
+        } else {
+          // Central Octahedral Resonance Gem
+          var f8 = i % 8;
+          var th8 = f8 < 4 ? 1 : -1;
+          var q8 = f8 % 4;
+          var a80 = (q8 / 4) * Math.PI * 2 + 0.5, a81 = ((q8 + 1) / 4) * Math.PI * 2 + 0.5;
+          var su8 = Math.sqrt(u1), sv8 = u2;
+          var w80 = 1 - su8, w81 = su8 * (1 - sv8), w82 = su8 * sv8;
+          x = w81 * Math.cos(a80) * 0.14 + w82 * Math.cos(a81) * 0.14;
+          y = w80 * th8 * 0.22;
+          z = w81 * Math.sin(a80) * 0.14 + w82 * Math.sin(a81) * 0.14;
+          var m8 = (a80 + a81) * 0.5;
+          var n8 = norm3(Math.cos(m8), th8 * 0.65, Math.sin(m8));
+          nx = n8[0]; ny = n8[1]; nz = n8[2];
+          sz = 3.55 + u4 * 0.8;
+        }
+      } else if (sculptId === 6) {
+        /* 6: 五阶盈亏月相潮珠弧 (5 Sculpted Lunar Phase Spheres along Rising Arc — 心情历) */
+        var orbIdx = i % 5; // -2 .. +2
+        var oT = (orbIdx - 2) / 2.0;
+        var ox = oT * 0.36;
+        var oy = Math.cos(oT * 1.15) * 0.22 - 0.08;
+        var oz = -Math.abs(oT) * 0.08;
+        var radO = orbIdx === 2 ? 0.135 : (Math.abs(orbIdx - 2) === 1 ? 0.098 : 0.072);
+        // Uniform sphere surface
+        var zSph = 1.0 - 2.0 * u1;
+        var rSph = Math.sqrt(Math.max(0.0, 1.0 - zSph * zSph));
+        var phi = u2 * Math.PI * 2.0;
+        var sx3 = rSph * Math.cos(phi);
+        var sy3 = rSph * Math.sin(phi);
+        x = ox + sx3 * radO;
+        y = oy + sy3 * radO;
+        z = oz + zSph * radO;
+        nx = sx3; ny = sy3; nz = zSph;
+        sz = 3.55 + u4 * 0.8;
+      } else {
+        /* 7: 双锥流沙星漏 (Chiseled Biconical Hourglass & Falling Star-Sand Stream — 星露账) */
+        if (i % 100 < 78) {
+          var upCone = (i % 2 === 0) ? 1.0 : -1.0;
+          var hC = Math.pow(u1, 0.72); // 0 waist -> 1 rim
+          var rCone = 0.028 + Math.pow(hC, 0.92) * 0.27;
+          var aCone = u2 * Math.PI * 2.0;
+          var yCone = upCone * (0.015 + hC * 0.38);
+          // End cap plates at top & bottom!
+          if (u3 > 0.84) {
+            rCone = Math.sqrt(u1) * 0.30;
+            yCone = upCone * 0.40;
+          }
+          var phg = rotEuler([Math.cos(aCone) * rCone, yCone, Math.sin(aCone) * rCone], 0.18, 0.24, -0.18);
+          var nhg = rotEuler(u3 > 0.84 ? [0, upCone, 0] : norm3(Math.cos(aCone), -upCone * 0.55, Math.sin(aCone)), 0.18, 0.24, -0.18);
+          x = phg[0]; y = phg[1]; z = phg[2];
+          nx = nhg[0]; ny = nhg[1]; nz = nhg[2];
+          sz = 3.45 + u4 * 0.8;
+        } else {
+          // Central falling sand thread + lower accumulated sand mound!
+          var inMound = u3 > 0.35;
+          var mx = inMound ? Math.cos(u2 * 6.283) * (1.0 - u1) * 0.21 : (u2 - 0.5) * 0.018;
+          var mz = inMound ? Math.sin(u2 * 6.283) * (1.0 - u1) * 0.21 : (u4 - 0.5) * 0.018;
+          var my = inMound ? (-0.39 + u1 * 0.18) : (-0.22 + u1 * 0.26);
+          var pm = rotEuler([mx, my, mz], 0.18, 0.24, -0.18);
+          var nm = rotEuler(norm3(mx * 3.0 - 0.4, 0.75, mz * 3.0 + 0.4), 0.18, 0.24, -0.18);
+          x = pm[0]; y = pm[1]; z = pm[2];
+          nx = nm[0]; ny = nm[1]; nz = nm[2];
+          sz = 3.2 + u4 * 0.75;
+        }
+      }
+
+      return [x, y, z, sz, nx, ny, nz];
+    }
+
+    function fract1(v) { return v - Math.floor(v); }
+
+    for (var i = 0; i < N_PART; i++) {
+      var u1 = rnd(), u2 = rnd(), u3 = rnd(), u4 = rnd();
+      var px = 0, py = 0, pz = 0, sz = 3.5;
+      var nx = 0, ny = 0, nz = 1, role = 0;
+
+      if (i < 27000) {
+        var sp = sampleSculpturePoint(i, u1, u2, u3, u4);
+        px = sp[0]; py = sp[1]; pz = sp[2]; sz = sp[3];
+        nx = sp[4]; ny = sp[5]; nz = sp[6];
+        // Strictly ONLY 5 tiny flat non-glowing #1845ff squares near the sculpture's lower/edge dissolve (matches Right Concept!)
+        if (i >= 26995) {
+          role = 1;
+          sz = 3.8 + (i - 26995) * 0.9;
+        }
+      } else if (i < 32000) {
+        // Folio Right-Edge Stepped Monospace ASCII Matrix + 14 Multi-Size Flat Matte #1845ff Cobalt Squares!
+        // Encoded in Folio-local px coordinates: px = localX_px, py = localY_px, pz = glyphSlot (1..15)
+        var kEdge = i - 27000;
+        if (kEdge < 14) {
+          // 14 Crisp Multi-Size Flat #1845ff Cobalt Squares (exact positions matching Left Concept right & bottom-right edge!)
+          role = 3;
+          var blueLayout = [
+            [138, -124, 7.6], [116, -110, 4.4], [146, -68, 6.2], [154, -46, 7.8], [134, -36, 4.8],
+            [102,  26, 4.2],  [148,  68, 6.6], [134,  76, 5.4], [122,  82, 4.6], [138,  88, 6.8],
+            [74,   86, 6.4],  [62,  116, 6.8], [80,  118, 6.4], [112, 108, 4.2]
+          ];
+          var bl = blueLayout[kEdge];
+          px = bl[0]; py = bl[1]; pz = 0.0; sz = bl[2];
+        } else {
+          // 29 Tilted Rows x ~11 Cleanly Separated Monospace Columns emerging out of right Folio edge (lx = +89 .. +158)
+          role = 2;
+          var rowIdx = kEdge % 29;
+          var rowY = -124.0 + rowIdx * 8.5;
+          var reachHash = fract1(Math.sin(rowIdx * 12.9898 + sculptId * 4.1) * 43758.5453);
+          var maxCols = 5 + Math.floor(reachHash * 7.0); // 5 .. 11 crisp separated characters per row!
+          var colIdx = Math.floor((kEdge / 29) % 12);
+          var skip = (colIdx >= maxCols) || ((colIdx === 4 || colIdx === 7) && fract1(Math.sin(rowIdx * 19.3) * 913.7) < 0.45);
+          px = skip ? -9999.0 : (90.0 + colIdx * 6.2);
+          py = rowY;
+          pz = 1.0 + ((rowIdx * 7 + colIdx * 3 + sculptId) % 15);
+          sz = 6.0; // Razor-sharp non-overlapping monospace glyph height!
+          nx = U.clamp(0.98 - (colIdx / 11.0) * 0.42 + (u4 - 0.5) * 0.12, 0.38, 1.0);
+        }
+      } else {
+        // 768 Ghostly Etched Specimen Imprint Particles inside the pulled glass slide & Folio chamber!
+        var spG = sampleSculpturePoint(i - 32000, u1, u2, u3, u4);
+        role = 4;
+        px = spG[0]; py = spG[1]; pz = (i % 2 === 0) ? 0.0 : 1.0; // 0 = inside pulled slide, 1 = inside lower Folio chamber
+        sz = 3.2;
+        nx = spG[4]; ny = spG[5]; nz = spG[6];
+      }
+
+      var o = i * 4;
+      pos[o] = px; pos[o + 1] = py; pos[o + 2] = pz; pos[o + 3] = sz;
+      nrm[o] = nx; nrm[o + 1] = ny; nrm[o + 2] = nz; nrm[o + 3] = role;
+    }
+
+    return { pos: pos, nrm: nrm };
+  }
+
+  /* 3. Shader Compiler & Scene FBO */
+  function compileProg(gl, vsSrc, fsSrc, label, errArr) {
+    var vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, vsSrc); gl.compileShader(vs);
+    var fs = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs, fsSrc); gl.compileShader(fs);
+    var p = gl.createProgram();
+    gl.attachShader(p, vs); gl.attachShader(p, fs);
+    gl.linkProgram(p);
+    var uRaw = Object.create(null), synced = false;
+    function syncU() {
+      if (synced) return;
+      synced = true;
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        errArr.push(label + '_link:' + gl.getProgramInfoLog(p));
+        return;
+      }
+      var n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (var i = 0; i < n; i++) {
+        var info = gl.getActiveUniform(p, i);
+        uRaw[info.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, info.name);
+      }
+    }
+    var uProxy = (typeof Proxy === 'function')
+      ? new Proxy(uRaw, { get: function (t, k) { if (!synced) syncU(); return t[k]; } })
+      : (syncU(), uRaw);
+    return { p: p, u: uProxy };
+  }
+
+  /* 4. GLSL ES 3.00 Shaders */
+  var VS_QUAD = `#version 300 es
+  layout(location = 0) in vec2 aQuad;
+  out vec2 vUv;
+  void main() {
+    vUv = aQuad * 0.5 + 0.5;
+    gl_Position = vec4(aQuad, 0.999, 1.0);
+  }`;
+
+  // Pass 0: #02040a -> #06122e Silk Ocean Swells (Prism Wheel) + Smoky Abyssal Sea-Floor Mist & <1px Fine Silver Shimmer (Specimen Folio)
+  var FS_OCEAN_MIST = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform vec2 uSize;
+  uniform float uTime;
+  uniform float uWheelMix; // 0 = Specimen Folio (C26), 1 = Prism Wheel
+  uniform float uDiveMix;
+  out vec4 fragColor;
+
+  float h21(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+  }
+  float fbm(vec2 p) {
+    float s = 0.0, amp = 0.5;
+    mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+    for (int k = 0; k < 4; k++) { s += amp * vnoise(p); p = rot * p * 2.04 + vec2(7.3, 3.1); amp *= 0.5; }
+    return s;
+  }
+
+  void main() {
+    vec2 sc = vec2(vUv.x, 1.0 - vUv.y);
+    vec2 p = sc * uSize;
+
+    // 1. 85%+ Pure #03050a Matte Velvet Abyssal Black (ZERO foggy grey mist!)
+    vec3 abyss = vec3(0.0118, 0.0196, 0.0392);
+    vec3 colFolio = abyss;
+
+    // 2. C26 Dark Liquid-Mercury Concentric Water Ripples centered under bottom book corner (0.445, 0.678)!
+    vec2 wCenter = vec2(0.445, 0.678);
+    vec2 wd = vec2((sc.x - wCenter.x) / 0.445, (sc.y - wCenter.y) / 0.074);
+    float r = length(wd);
+    if (r < 1.18 && sc.y > 0.595 && sc.y < 0.825) {
+      float env = exp(-r * r * 1.75) * smoothstep(1.16, 0.18, r) * smoothstep(0.05, 0.22, r) * smoothstep(0.598, 0.635, sc.y);
+      float phBroad = r * 44.0 - uTime * 1.25;
+      float phFine  = r * 92.0 - uTime * 1.65;
+      float broadSheen = pow(clamp(sin(phBroad) * 0.5 + 0.5, 0.0, 1.0), 2.5) * env;
+      float crispCrest = pow(clamp(sin(phFine)  * 0.5 + 0.5, 0.0, 1.0), 5.2) * env;
+      float trough     = smoothstep(0.20, -0.88, sin(phBroad)) * env;
+      float sideGleam  = 0.48 + 0.60 * abs(wd.x) / max(r, 0.08);
+
+      colFolio *= (1.0 - trough * 0.72);
+      colFolio += vec3(0.44, 0.50, 0.60) * (broadSheen * 0.56 + crispCrest * 0.48) * sideGleam;
+
+      // 3. C26 Signature Underwater Royal-Sapphire Caustic Light-Threads rippling across right-lower water (sc.x in 0.40..0.82, sc.y in 0.64..0.75)!
+      vec2 cUv = vec2(sc.x * 11.0 - sc.y * 5.5 - uTime * 0.28, sc.y * 26.0 + sin(sc.x * 14.0 + uTime * 0.9) * 1.4);
+      float nA = vnoise(cUv);
+      float nB = vnoise(cUv * 1.85 + vec2(4.2, -uTime * 0.45));
+      float causticNet = pow(clamp(1.0 - abs(nA - nB) * 3.4, 0.0, 1.0), 3.6);
+      float causticZone = exp(-pow((sc.x - 0.595) / 0.165, 2.0) - pow((sc.y - 0.692) / 0.040, 2.0));
+      colFolio += mix(vec3(0.14, 0.28, 0.84), vec3(0.56, 0.76, 1.00), causticNet) * causticNet * causticZone * (0.45 + 0.75 * broadSheen) * 0.92;
+    }
+
+    // 4. Submerged Ripple-Sliced Reflection of the Royal-Sapphire Spine & Fanned Glass Edges (sc.y in 0.672..0.825 — 1:1 c26_exact_grid20.jpg!)
+    if (sc.y > 0.670 && sc.y < 0.828) {
+      float deep = sc.y - 0.670;
+      float waveX = sin(deep * 245.0 - uTime * 2.1) * (0.008 + deep * 0.036) + sin(deep * 68.0 - uTime * 1.25) * 0.011;
+      float refEnv = exp(-deep * 12.8) * smoothstep(0.670, 0.686, sc.y) * (1.0 - smoothstep(0.795, 0.828, sc.y));
+      // Crisp horizontal liquid-mercury ripple slices breaking up the underwater reflection!
+      float rippleSlice = pow(0.5 + 0.5 * sin(deep * 270.0 - uTime * 2.0 + sin(sc.x * 22.0) * 1.2), 2.2);
+      float hBand = 0.22 + 0.92 * rippleSlice;
+
+      // Left royal-sapphire spine reflection column (x ~ 0.36..0.46)
+      float rxSpine = (sc.x + waveX) - (0.422 - deep * 0.28);
+      float spineRef = exp(-pow(rxSpine / 0.046, 2.0));
+      // Right fanned glass edge reflection streaks (x ~ 0.52..0.68)
+      float rxLeaf1 = (sc.x + waveX * 1.3) - (0.555 + deep * 0.22);
+      float rxLeaf2 = (sc.x + waveX * 1.3) - (0.635 + deep * 0.28);
+      float leafRef = exp(-pow(rxLeaf1 / 0.038, 2.0)) * 0.82 + exp(-pow(rxLeaf2 / 0.030, 2.0)) * 0.62;
+
+      colFolio += mix(vec3(0.14, 0.28, 0.84), vec3(0.54, 0.74, 1.00), spineRef * 0.65) * spineRef * hBand * refEnv * 0.92;
+      colFolio += vec3(0.32, 0.50, 0.88) * leafRef * hBand * refEnv * 0.62;
+    }
+
+    // Prism Wheel dark ocean background preserved cleanly when uWheelMix > 0
+    vec3 wheelTop = vec3(0.008, 0.018, 0.046), wheelMid = vec3(0.014, 0.032, 0.078), wheelBot = vec3(0.006, 0.013, 0.034);
+    vec3 colWheel = sc.y < 0.52 ? mix(wheelTop, wheelMid, sc.y / 0.52) : mix(wheelMid, wheelBot, (sc.y - 0.52) / 0.48);
+    float wavePhase = p.y * 0.145 + sin(p.x * 0.015 + uTime * 0.38) * 2.1 + fbm(vec2(p.x * 0.009, p.y * 0.048 - uTime * 0.07)) * 3.4;
+    float swellRidge = pow(0.5 + 0.5 * sin(wavePhase), 3.4);
+    float wheelSeaMask = smoothstep(0.14, 0.34, sc.y) * smoothstep(0.84, 0.50, sc.y) * smoothstep(0.10, 0.68, sc.x);
+    colWheel += vec3(0.013, 0.030, 0.074) * swellRidge * wheelSeaMask;
+
+    vec3 col = mix(colFolio, colWheel, uWheelMix);
+    col *= mix(1.0, 0.38, uDiveMix);
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  // Pass 1: 32,768 Z-Buffered 3D Symbolic Micro-Sculpture + Right-Edge Folio Monospace Dissolve + Ghost Slide Imprint!
+  var VS_PARTICLES = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec2 aQuad;
+  layout(location = 1) in vec4 aPosA;
+  layout(location = 2) in vec4 aNrmA;
+  layout(location = 3) in vec4 aPosB;
+  layout(location = 4) in vec4 aNrmB;
+  layout(location = 5) in float aSeed;
+
+  uniform vec2 uSize;
+  uniform float uTime;
+  uniform float uMorph;     // 0..1 morph between sculpture A & B
+  uniform float uWheelMix;  // 0 = Specimen Folio, 1 = Prism Wheel
+  uniform float uSlidePull; // 0..1 physical damped slide pull out of Folio!
+  uniform float uDiveMix;
+  uniform float uYaw;
+  uniform float uHideFolioCloud;
+  uniform vec2 uFolioCenter;
+  uniform float uFolioAng;
+
+  out vec2 vUv;
+  out vec4 vColor;
+
+  vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
+  vec3 rotX(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); }
+  vec2 rot2(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
+
+  void main() {
+    float role = uMorph < 0.5 ? aNrmA.w : aNrmB.w;
+    vec2 cellUv = aQuad * 0.5 + 0.5;
+
+    // --- Group B: Folio Right-Edge Tilted Monospace ASCII Dissolve (role == 2) & Flat #1845ff Cobalt Squares (role == 3) ---
+    if (role > 1.5 && role < 3.5) {
+      float edgeVis = 0.0; // Replaced in C26 by 2 fanned sapphire glass leaves + f/1.6 shallow-DOF medusa trail echo!
+      vec4 srcP = uMorph < 0.5 ? aPosA : aPosB;
+      vec4 srcN = uMorph < 0.5 ? aNrmA : aNrmB;
+      if (edgeVis < 0.02 || srcP.x < -900.0) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        vUv = vec2(0.0); vColor = vec4(0.0);
+        return;
+      }
+      // Subtle horizontal breathing shimmer on right-edge ASCII columns
+      vec2 locPx = srcP.xy;
+      if (role > 2.5) {
+        locPx.x += sin(uTime * 0.9 + aSeed * 12.0) * 1.2 + uWheelMix * 48.0;
+      } else {
+        locPx.x += uWheelMix * 36.0 * (0.4 + aSeed);
+      }
+      // Rotate local quad by uFolioAng so monospace rows & #1845ff squares align 1:1 with the tilted Folio edge!
+      vec2 qRot = rot2(aQuad * srcP.w * 0.54, uFolioAng);
+      vec2 scrPx = uFolioCenter + rot2(locPx, uFolioAng) + qRot;
+
+      gl_Position = vec4(scrPx.x / uSize.x * 2.0 - 1.0, 1.0 - scrPx.y / uSize.y * 2.0, 0.25, 1.0);
+      if (role < 2.5) {
+        // Monospace digit/hex character in Row 1 (slots 1..15)
+        float mSlot = clamp(floor(srcP.z + mod(floor(uTime * 0.6 + aSeed * 17.0), 3.0) - 1.0), 1.0, 15.0);
+        vUv = vec2((mSlot + cellUv.x) / 16.0, 0.5 + cellUv.y * 0.5);
+        float lumM = srcN.x * edgeVis;
+        vColor = vec4(vec3(0.78, 0.87, 1.00) * lumM, 1.0);
+      } else {
+        // Flat, Matte, Non-Glowing #1845ff Pure Royal Cobalt Square (slot 0 in Row 1)
+        vUv = vec2(cellUv.x / 16.0, 0.5 + cellUv.y * 0.5);
+        vColor = vec4(vec3(0.094, 0.271, 1.000) * edgeVis, 1.0);
+      }
+      return;
+    }
+
+    // --- Group C: Ghostly Etched Specimen Imprint Inside Pulled Glass Slide & Folio Case (role == 4) ---
+    if (role > 3.5) {
+      float ghostVis = 0.0; // Replaced in C26 by silky procedural translucent jellyfish inside glass slides!
+      if (ghostVis < 0.02) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        vUv = vec2(0.0); vColor = vec4(0.0);
+        return;
+      }
+      vec3 gp = mix(aPosA.xyz, aPosB.xyz, uMorph);
+      bool inSlide = (aPosA.z < 0.5);
+      float scG = inSlide ? 54.0 : 44.0;
+      vec2 gLoc = inSlide
+        ? vec2(8.0 + gp.x * scG, -192.0 * uSlidePull - 18.0 - gp.y * scG)
+        : vec2(12.0 + gp.x * scG, -42.0 - gp.y * scG);
+      vec2 scrG = uFolioCenter + rot2(gLoc, uFolioAng) + aQuad * 1.6;
+      gl_Position = vec4(scrG.x / uSize.x * 2.0 - 1.0, 1.0 - scrG.y / uSize.y * 2.0, 0.65, 1.0);
+      vUv = vec2((8.0 + cellUv.x) / 16.0, cellUv.y * 0.5);
+      vColor = vec4(vec3(0.28, 0.42, 0.72) * (inSlide ? 0.34 : 0.24) * ghostVis, 1.0);
+      return;
+    }
+
+    // --- Group A: 27,000-Particle High-Chiaroscuro 3D Symbolic Micro-Sculpture! ---
+    float tLoc = clamp((uMorph - aSeed * 0.22) / 0.78, 0.0, 1.0);
+    float mK = tLoc * tLoc * (3.0 - 2.0 * tLoc);
+    float swirl = sin(mK * 3.14159265);
+
+    vec3 p = mix(aPosA.xyz, aPosB.xyz, mK);
+    vec3 n = normalize(mix(aNrmA.xyz, aNrmB.xyz, mK) + vec3(0.0, 0.0, 1e-4));
+    float baseSz = mix(aPosA.w, aPosB.w, mK);
+
+    // Gentle curl-swirl during slide/module transitions
+    if (swirl > 0.002) {
+      float swA = swirl * 2.4 + aSeed * 6.283 + p.y * 2.5;
+      float swR = swirl * 0.16;
+      p.x += cos(swA) * swR;
+      p.z += sin(swA) * swR;
+    }
+
+    // Organic breathing ripple
+    p.x += sin(uTime * 1.15 + p.y * 4.2 + aSeed * 3.0) * 0.006;
+    p.y += cos(uTime * 0.95 + p.x * 3.6) * 0.006;
+
+    // Slide-pull emergence in Specimen Folio mode (condenses & rises smoothly out of the pulled slide!)
+    float pullEmerge = mix(smoothstep(0.08, 0.96, uSlidePull), 1.0, uWheelMix);
+    float rotAngY = uYaw + sin(uTime * 0.42) * 0.10;
+    vec3 rp = rotX(rotY(p * (0.45 + 0.55 * pullEmerge), rotAngY), 0.08);
+    vec3 rn = normalize(rotX(rotY(n, rotAngY), 0.08));
+
+    // Smooth curved trajectory between:
+    //   Specimen Folio anchor: (250, 224) — airy 1:1 Left-Concept proportion hovering above pulled sea-glass slide!
+    //   Prism Wheel Crosshair Vignette anchor: (296, 468) — nested 100% cleanly inside the r=68px sight reticle!
+    float wSmooth = uWheelMix * uWheelMix * (3.0 - 2.0 * uWheelMix);
+    float arcBow = sin(wSmooth * 3.14159265);
+    vec2 folioAnchor = vec2(274.0 * (uSize.x / 402.0), 302.0 * (uSize.y / 874.0) + (1.0 - pullEmerge) * 85.0);
+    vec2 wheelAnchor = vec2(296.0, 468.0 * (uSize.y / 874.0));
+    vec2 centerPx = mix(folioAnchor, wheelAnchor, wSmooth) + vec2(arcBow * 24.0, -arcBow * 18.0);
+    centerPx = mix(centerPx, vec2(uSize.x * 0.62, uSize.y * 0.46), uDiveMix);
+
+    float scalePx = mix(72.0, 104.0, wSmooth) * min(1.0, uSize.y / 840.0) * mix(1.0, 1.15, uDiveMix);
+    float persp = 1.0 / max(0.72, 1.18 - rp.z * 0.32);
+    vec2 scr = centerPx + vec2(rp.x, -rp.y) * scalePx * persp;
+
+    float qSz = (role < 0.5 ? baseSz * 1.08 : baseSz * 1.12) * persp * mix(1.0, 0.92, wSmooth);
+    vec2 finalPx = scr + aQuad * qSz * 0.54;
+
+    float ndcX = finalPx.x / uSize.x * 2.0 - 1.0;
+    float ndcY = 1.0 - finalPx.y / uSize.y * 2.0;
+    float ndcZ = clamp(-rp.z * 0.65, -0.92, 0.92);
+    if (role > 0.5) ndcZ -= 0.012;
+    gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
+
+    float visAlpha = pullEmerge * mix(1.0, 0.22, uDiveMix) * mix(1.0 - uHideFolioCloud, 1.0, wSmooth);
+
+    if (role < 0.5) {
+      // Exact Approved Games-v5 Sculptural Chiaroscuro: #0c1d4a -> #6f8bc4 -> ~22% #eef5ff Ivory Ridge!
+      vec3 keyDir = normalize(vec3(-0.72, 0.56, 0.41));
+      vec3 rimDir = normalize(vec3(0.78, 0.26, -0.56));
+      float rawNdl = clamp(dot(rn, keyDir) * 0.5 + 0.5, 0.0, 1.0);
+      float spec = pow(max(0.0, dot(rn, keyDir)), 5.0) * 0.16;
+      float rim = pow(max(0.0, dot(rn, rimDir)), 3.6) * 0.28;
+      float lit = clamp(pow(rawNdl, 1.35) * 0.90 + spec + rim + (aSeed - 0.5) * 0.05, 0.04, 0.995);
+
+      float slot = floor(lit * 16.0);
+      vUv = vec2((slot + cellUv.x) / 16.0, cellUv.y * 0.5);
+
+      vec3 cShadow = vec3(0.055, 0.128, 0.315); // #0e2150 deep ultramarine-indigo
+      vec3 cMidLo  = vec3(0.225, 0.355, 0.620);
+      vec3 cMidHi  = vec3(0.475, 0.590, 0.815); // #7996d0 cool silver-blue
+      vec3 cIvory  = vec3(0.950, 0.975, 1.000); // #f2f9ff matte ivory ridge!
+
+      vec3 surfC = lit < 0.34
+        ? mix(cShadow, cMidLo, lit / 0.34)
+        : (lit < 0.73 ? mix(cMidLo, cMidHi, (lit - 0.34) / 0.39) : mix(cMidHi, cIvory, pow((lit - 0.73) / 0.27, 0.72)));
+      surfC *= (0.92 + 0.08 * fract(aSeed * 37.7));
+      vColor = vec4(surfC * visAlpha, 1.0);
+    } else {
+      // Sparse Flat Matte #1845ff Royal Cobalt Pixel Accent
+      vUv = vec2(cellUv.x / 16.0, 0.5 + cellUv.y * 0.5);
+      vColor = vec4(vec3(0.094, 0.271, 1.000) * visAlpha, 1.0);
+    }
+  }`;
+
+  var FS_PARTICLES = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  in vec4 vColor;
+  uniform sampler2D uAtlas;
+  out vec4 fragColor;
+
+  void main() {
+    float mask = texture(uAtlas, vUv).a;
+    if (mask < 0.18) discard;
+    fragColor = vec4(vColor.rgb, 1.0);
+  }`;
+
+  // Pass 2: Exact C26 True-3D Thick Extruded Optical Crystal & Clear Sapphire-Glass Specimen Book
+  //         + 2 Fanned Thick Beveled Crystal Folio Leaves + Satin-Frosted Sea-Glass Slide
+  //         + Photorealistic Opalescent Milky-Ice Translucent Moon Jellyfish & f/1.6 '011004:1' Wake!
+  var FS_FOLIO_GLASS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uSceneTex;
+  uniform sampler2D uAtlas;
+  uniform vec2 uSize;
+  uniform float uTime;
+  uniform float uWheelMix;
+  uniform float uSlidePull;
+  uniform float uDiveMix;
+  uniform vec2 uFolioCenter;
+  uniform float uFolioAng;
+  uniform float uIsMedusa;
+  uniform float uYaw;
+  out vec4 fragColor;
+
+  vec2 rot2(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
+  float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y);
+  }
+
+  float sdBox(vec2 p, vec2 b, float r) {
+    vec2 d = abs(p) - b + vec2(r);
+    return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - r;
+  }
+
+  // ===========================================================================
+  // C26 1:1 DEEP BLOWN-GLASS MUSHROOM-CLOCHE X-RAY MOON JELLYFISH (col10a_jelly_compare.png LEFT!)
+  // - Authentic concave-bottomed mushroom/helmet blown-glass cloche (high hemispherical dome + deep rounded left/right glass cheek lobes + upward-arching vaulted front lip — NEVER a convex egg or flat saucer!)
+  // - Pure cool periwinkle-silver blown glass (ZERO greenish-yellow tint, ZERO cartoon 'o o' eyes!)
+  // - Slide imprints (detailScale > 1.05): pure silky etched glass mushroom-bell with vertical radial folds (ZERO crown rings, 1:1 col10a_macro_compare.png LEFT!)
+  // - Floating jellyfish (detailScale == 1.0): soft crown-apex bioluminescent caustics high under the dome apex merging into a misty vertical manubrium core + long graceful S-wave silver-ice ribbons!
+  // ===========================================================================
+  vec4 evalOpalescentMedusa(vec2 q, float aaP, float t, float detailScale, float rotAng) {
+    vec2 p = rot2(q, rotAng);
+    float pulse = 1.0 + 0.022 * sin(t * 1.45);
+    p.x /= pulse;
+    p.y *= (2.0 - pulse);
+
+    vec3 accRgb = vec3(0.0);
+    float accA  = 0.0;
+
+    // 1) LONG, LYRICALLY UNDULATING S-WAVE SILVER-ICE CHIFFON RIBBONS & GOSSAMER TENTACLES (1:1 C26 Left!)
+    //    Shaded softly deep inside the umbrella shadow at top (ZERO bright comb teeth at the rim!) and flowing down to ty = 3.45!
+    if (p.y > -0.15 && p.y < 3.60 && abs(p.x) < 1.75) {
+      float ty = max(0.0, p.y + 0.08);
+      // Soft shadow inside sub-umbrella cavity -> peaks gracefully below the bell -> tapers into '0011004:1'
+      float cavityShade = smoothstep(0.0, 0.46, ty);
+      float lenFade = smoothstep(0.0, 0.16, ty) * (1.0 - smoothstep(2.15, 3.48, ty));
+      if (lenFade > 0.003) {
+        // Pronounced C26 S-wave: graceful leftward belly -> subtle rightward inflection -> leftward trail!
+        float sDrape = -0.22 * sin(clamp(ty / 1.55, 0.0, 1.0) * 3.14159)
+                     - 0.16 * pow(clamp((ty - 0.55) / 2.6, 0.0, 1.0), 1.30);
+
+        // A. Soft misty central manubrium column
+        float coreW = mix(0.32, 0.14, clamp(ty / 2.3, 0.0, 1.0));
+        float coreMist = exp(-pow((p.x - sDrape * 0.70) / coreW, 2.0)) * (1.0 - smoothstep(0.95, 2.25, ty));
+        accRgb += vec3(0.24, 0.38, 0.68) * (coreMist * lenFade * 0.26);
+        accA = max(accA, coreMist * lenFade * 0.22);
+
+        // B. 4 Supple Folded Chiffon Oral-Arm Ribbons (shaded inside bell, luminous along lower S-bends!)
+        float ribBody = 0.0;
+        float ribEdge = 0.0;
+        int nRib4 = 4 + int(min(0.0, t)); for (int r = 0; r < nRib4; r++) {
+          float fr = float(r);
+          float rx0 = -0.34 + fr * 0.225;
+          float rLim = 2.45 + 0.62 * fract(fr * 0.618);
+          float rEnv = (1.0 - smoothstep(rLim * 0.56, rLim, ty)) * mix(0.32, 1.0, cavityShade);
+          if (rEnv < 0.005) continue;
+
+          float rWave = sin(ty * (2.25 + fr * 0.24) - t * 1.25 + fr * 1.72) * (0.095 + ty * 0.068);
+          float rCtr  = rx0 * mix(0.88, 0.58, clamp(ty / 2.8, 0.0, 1.0)) + sDrape + rWave;
+          float rHalf = mix(0.095, 0.026, clamp(ty / rLim, 0.0, 1.0)) * (0.80 + 0.30 * sin(ty * 3.5 + fr * 2.1));
+          float dRib  = abs(p.x - rCtr);
+          ribBody += exp(-pow(dRib / max(0.018, rHalf), 2.0)) * rEnv * 0.26;
+          ribEdge += exp(-pow((dRib - rHalf * 0.66) / max(0.010, 0.014 * detailScale), 2.0)) * rEnv * 0.42;
+        }
+
+        // C. 8 Delicate S-Curving Gossamer Filaments (with 2 loose outer wisps arching gracefully on left & right!)
+        float filSum = 0.0;
+        int nFil8 = 8 + int(min(0.0, t)); for (int k = 0; k < nFil8; k++) {
+          float fk = float(k);
+          float fx0 = -0.72 + fk * (1.44 / 7.0);
+          bool isOuter = (k == 0 || k == 7);
+          float fLim = isOuter ? (2.05 + 0.35 * (fk * 0.14)) : (2.15 + 1.20 * fract(fk * 0.47 + 0.2));
+          float fEnv = (1.0 - smoothstep(fLim * 0.54, fLim, ty)) * mix(0.28, 1.0, cavityShade);
+          if (fEnv < 0.005) continue;
+
+          float outerFlare = isOuter ? (sign(fx0) * 0.16 * sin(clamp(ty / 1.7, 0.0, 1.0) * 3.14159)) : 0.0;
+          float fWave = sin(ty * (1.95 + mod(fk, 3.0) * 0.34) - t * 1.30 + fk * 1.95) * (0.078 + ty * 0.075);
+          float fCtr  = fx0 * mix(0.92, 0.66, clamp(ty / 3.0, 0.0, 1.0)) + sDrape + outerFlare + fWave;
+          float fW    = max(0.010, (isOuter ? 0.011 : 0.014) * mix(1.0, 0.52, clamp(ty / fLim, 0.0, 1.0)) * detailScale);
+          filSum += exp(-pow(abs(p.x - fCtr) / fW, 2.0)) * fEnv * (isOuter ? 0.32 : 0.36);
+        }
+
+        // Pure cool silver-periwinkle (PROPERLY PREMULTIPLIED by tentA so unpremultiply NEVER clips or shifts hue to cyan-green!)
+        vec3 tentCol = mix(vec3(0.32, 0.46, 0.78), vec3(0.72, 0.84, 0.99), clamp(ribEdge + filSum * 0.85, 0.0, 1.0));
+        float tentA  = clamp((ribBody * 0.55 + ribEdge * 0.95 + filSum * 0.90) * lenFade, 0.0, 0.84);
+        accRgb = accRgb * (1.0 - tentA) + tentCol * tentA;
+        accA   = accA + tentA * (1.0 - accA);
+      }
+    }
+
+    // 2) TRUE C26 TALL HEMISPHERICAL MUSHROOM-CLOCHE BLOWN-GLASS BELL (1:1 col10a_jelly_compare.png LEFT & col10a_macro_compare.png LEFT!)
+    //    - Upper half: tall round 1:1 hemisphere (yTop = -0.92 at apex, rx = 0.96 -> tall plump dome, NEVER a flat oval!)
+    //    - Lower half: deep skirted blown-glass side lobes dropping to y = +0.38 at |x| = 0.78, with concave upward-indented center margin (y = +0.24 at x=0)!
+    if (abs(p.x) < 1.06 && p.y > -1.02 && p.y < 0.52) {
+      float ax = abs(p.x) / 0.95;
+      // Exact tall mushroom-cloche SDF in (p.x, p.y):
+      // Map upper dome (p.y < -0.04) with tall ryTop = 0.88 (nearly 1:1 round dome!) and lower skirt (p.y >= -0.04) with ryBot = 0.44 + side-lobe drop!
+      float lobeExtend = 0.14 * sin(clamp(ax, 0.0, 1.0) * 3.14159); // Side cheeks drop deeper than center -> authentic mushroom-bell silhouette!
+      float ryHere = (p.y < -0.04) ? 0.88 : (0.34 + lobeExtend);
+      float xPinch = (p.y < -0.04) ? 0.95 : mix(0.95, 0.86, clamp((p.y + 0.04) / 0.46, 0.0, 1.0));
+      vec2 qCloche = vec2(p.x / xPinch, (p.y + 0.04) / ryHere);
+      float rCloche = length(qCloche);
+
+      if (rCloche < 1.045) {
+        float aaJ = max(aaP * 1.45, 0.018);
+        float edgeMask = 1.0 - smoothstep(1.0 - aaJ * 0.95, 1.0 + aaJ * 0.95, rCloche);
+        float rClamped = clamp(rCloche, 0.0, 1.0);
+        float nz = sqrt(max(0.0, 1.0 - rClamped * rClamped));
+
+        // High-arching 3/4-view front sub-umbrella opening lip (arches HIGH up to p.y = -0.10 at center, dropping to +0.28 at cheek lobes!)
+        float x2 = clamp(ax * ax, 0.0, 1.0);
+        float yFrontVault = -0.08 + 0.36 * pow(x2, 0.85);
+        float inHollowMouth = smoothstep(yFrontVault - 0.05, yFrontVault + 0.06, p.y);
+
+        // A. Crystal-clear dark sapphire-glass interior (80% see-through dark ocean glass, NEVER milky opaque fog!)
+        float crownKey = clamp((-p.y + 0.15) / 1.05, 0.0, 1.0);
+        vec3 baseGlass = mix(vec3(0.04, 0.08, 0.19), vec3(0.20, 0.32, 0.56), crownKey * 0.55 + (1.0 - nz) * 0.35);
+
+        // B. Sculpted Venetian blown-glass Fresnel outer silhouette + thick C-curved cheek wall refraction!
+        float rimFadeBot = mix(1.0, 0.48, inHollowMouth * (1.0 - smoothstep(0.55, 0.92, ax)));
+        float fresnelWall = pow(rClamped, 3.0) * rimFadeBot;
+        float sharpGlassRim = exp(-pow((1.0 - rClamped) / max(0.032, aaJ * 1.30), 2.0)) * rimFadeBot;
+        float cheekC = exp(-pow((rClamped - 0.84) / 0.08, 2.0)) * smoothstep(-0.32, 0.24, p.y) * smoothstep(0.45, 0.96, ax);
+
+        // C. Deep 3D Vaulted Sub-Umbrella Lip & Inner Velarium Ring (1:1 C26 Left's double curved inner glass arch!)
+        float frontVaultLine = exp(-pow((p.y - yFrontVault) / 0.046, 2.0)) * smoothstep(1.00, 0.20, ax);
+        float innerVelarium  = exp(-pow((p.y - (yFrontVault + 0.12)) / 0.042, 2.0)) * smoothstep(0.92, 0.15, ax) * 0.65;
+
+        // D. Curved 3D Meridian Glass-Rib Caustics sweeping from crown apex (-0.88) down the curved dome wall (1:1 C26 Left & Slide Imprints!)
+        float domeV = clamp((p.y + 0.92) / 1.28, 0.0, 1.0);
+        float ribSpread = sin(domeV * 2.55) * 0.92 + 0.14;
+        float glassRibs = 0.0;
+        int nDomeR = 3 + int(min(0.0, t)); for (int ri = -nDomeR; ri <= nDomeR; ri++) {
+          if (ri == 0) continue;
+          float fri = float(ri) / 3.2;
+          float rxRib = fri * ribSpread;
+          glassRibs += exp(-pow((p.x - rxRib) / 0.055, 2.0)) * (0.24 - 0.04 * abs(float(ri)));
+        }
+        glassRibs *= smoothstep(0.04, 0.24, domeV) * (1.0 - inHollowMouth * 0.55) * smoothstep(1.0, 0.18, rClamped);
+
+        // Soft translucent internal manubrium & upper-crown bioluminescent glass cloud (1:1 C26 Left's luminous blown-glass core!)
+        float manubriumMist = exp(-pow((p.x - 0.06) / 0.42, 2.0) - pow((p.y + 0.36) / 0.48, 2.0)) * 0.56
+                            + exp(-pow((p.x - 0.34) / 0.36, 2.0) - pow((p.y + 0.14) / 0.38, 2.0)) * 0.34;
+
+        // E. Luminous Crown-Apex Bioluminescent Oval Caustics (full soft-glowing ice-silver perspective ovals nestled in upper-crown mist, 1:1 col10a_jelly_compare.png LEFT!)
+        float apexCaustic = 0.0;
+        if (detailScale < 1.05) {
+          vec2 g1 = rot2(p - vec2(-0.08, -0.50), -0.12) * vec2(0.88, 1.65);
+          vec2 g2 = rot2(p - vec2( 0.27, -0.38),  0.28) * vec2(0.88, 1.60);
+          float h1 = exp(-pow((length(g1) - 0.108) / 0.042, 2.0));
+          float h2 = exp(-pow((length(g2) - 0.104) / 0.042, 2.0));
+          apexCaustic = (h1 + h2) * 0.88;
+          manubriumMist += (exp(-dot(g1, g1) * 6.8) + exp(-dot(g2, g2) * 6.8)) * 0.44;
+        }
+
+        // Compose un-clipped cool ice-sapphire & platinum-silver glass color [0..1] AND PROPERLY PREMULTIPLY by bellA!
+        float highlightW = clamp(sharpGlassRim * 0.92 + frontVaultLine * 0.78 + innerVelarium * 0.52 + cheekC * 0.68 + apexCaustic * 0.95 + glassRibs * 0.65, 0.0, 1.0);
+        vec3 glassTint = mix(baseGlass, vec3(0.52, 0.68, 0.94), clamp(fresnelWall * 0.72 + manubriumMist + glassRibs, 0.0, 1.0));
+        vec3 finalBellCol = mix(glassTint, vec3(0.88, 0.94, 1.00), highlightW);
+
+        // True transparent glass opacity: clear dark hollow opening, luminous blown-glass crown & sculpted cheek folds!
+        float bellA = clamp((mix(0.22, 0.10, inHollowMouth) + 0.40 * fresnelWall + 0.68 * sharpGlassRim + 0.54 * frontVaultLine + 0.34 * innerVelarium + 0.46 * cheekC + 0.44 * glassRibs + 0.42 * manubriumMist + 0.62 * apexCaustic) * edgeMask, 0.0, 0.95);
+
+        // STRICT PREMULTIPLIED ALPHA COMPOSITING (fixes the outCol/outA overexposure & greenish clipping 100%!)
+        accRgb = accRgb * (1.0 - bellA) + finalBellCol * bellA;
+        accA   = accA + bellA * (1.0 - accA);
+      }
+    }
+
+    return vec4(accRgb, accA);
+  }
+
+  // Signed distance to a Spine-Hinged 3D Perspective Glass Folio Leaf:
+  // Left edge is 100% bound into the sapphire spine (x = xSpine = -53.5), so ZERO stray left-edge line EVER cuts across the inner jellyfish window!
+  // Right edge fans out to xRight, with perspective top/bottom slope (yTopR, yBotR)!
+  float sdSpineBoundLeaf(vec2 p, float xSpine, float xRight, float yTopL, float yBotL, float yTopR, float yBotR, float r) {
+    float u = clamp((p.x - xSpine) / max(1.0, xRight - xSpine), 0.0, 1.0);
+    float yTop = mix(yTopL, yTopR, u);
+    float yBot = mix(yBotL, yBotR, u);
+    float yMid = 0.5 * (yTop + yBot);
+    float yHalf = 0.5 * (yBot - yTop);
+    float xMid = 0.5 * (xSpine + xRight);
+    float xHalf = 0.5 * (xRight - xSpine);
+    return sdBox(vec2(p.x - xMid, p.y - yMid), vec2(xHalf, yHalf), r);
+  }
+
+  // Helper: True 3D Spine-Bound Optical Crystal Folio Leaf with Natural Upper-Right Grazing Refraction & fwidth-AA Bevels (1:1 C26!)
+  void renderSpineBoundCrystalLeaf(
+    vec2 lp, float aa, float xRight, float yTopR, float yBotR, vec2 thickVec, float gGlobalTR,
+    vec3 tintDeep, vec3 tintUpper,
+    float baseFrost, float bodyAlpha, float rimGain, float slabMode,
+    vec3 bgScene, inout vec3 outCol, inout float outA
+  ) {
+    float xSpine = -53.5;
+    float dFront = sdSpineBoundLeaf(lp, xSpine, xRight, -124.0, 124.0, yTopR, yBotR, 2.0);
+    float dBack  = sdSpineBoundLeaf(lp - thickVec, xSpine, xRight, -124.0, 124.0, yTopR, yBotR, 2.0);
+    if (min(dFront, dBack) > 2.2 * aa || lp.x < xSpine + 0.5) return;
+
+    float inFront = 1.0 - smoothstep(-0.75 * aa, 0.85 * aa, dFront);
+    float inBack  = 1.0 - smoothstep(-0.75 * aa, 0.85 * aa, dBack);
+    float inBevelWall = clamp(inBack - inFront, 0.0, 1.0);
+
+    float u = clamp((lp.x - xSpine) / max(1.0, xRight - xSpine), 0.0, 1.0);
+    float v = clamp((lp.y + 124.0) / 248.0, 0.0, 1.0);
+    float gTopRight = clamp(mix(gGlobalTR, (u * 0.55 + (1.0 - v) * 0.55), 0.45), 0.0, 1.0);
+
+    // Distinct 3-zone optical refraction across fanned leaves (1:1 image 2 & c26_jelly_exact_ref.png bottom!):
+    // Leaf 1 (slabMode=1): cool smoky-slate upper corner [46,58,84] -> medium refracted blue-ice middle -> deep sapphire lower!
+    // Leaf 2 (slabMode=2): pitch-clear dark obsidian smoked glass [8,13,30] in upper 68% -> crisp refracted sapphire-ice glint in lower-right 32%!
+    float dOblique = (lp.x + 22.0) * 0.68 - (lp.y + 12.0) * 0.73;
+    float leaf1TopCorner = smoothstep(42.0, 56.0, dOblique); // Distinct cooler dark-slate top-right peeking corner on Leaf 1!
+    float leaf1MidRefr   = smoothstep(-8.0, 6.0, dOblique) * (1.0 - leaf1TopCorner * 0.65);
+    float leaf2LowCaust  = (1.0 - smoothstep(-24.0, -8.0, dOblique)) * smoothstep(0.45, 0.98, u) * smoothstep(0.32, 0.88, v);
+    float upperRightRefr = (slabMode > 1.5) ? leaf2LowCaust : leaf1MidRefr;
+    float botCaustic = smoothstep(0.68, 0.99, v) * smoothstep(0.45, 0.99, u);
+
+    vec3 underScene = mix(bgScene, outCol / max(outA, 0.008), clamp(outA, 0.0, 1.0));
+    vec3 transFilter = (slabMode > 1.5)
+      ? mix(vec3(0.55, 0.62, 0.78), vec3(0.76, 0.84, 0.96), leaf2LowCaust)
+      : mix(vec3(0.50, 0.60, 0.82), vec3(0.74, 0.82, 0.95), leaf1MidRefr);
+    vec3 absorbedBg = underScene * transFilter;
+
+    vec3 leaf1Col = mix(tintDeep, tintUpper, leaf1MidRefr);
+    leaf1Col = mix(leaf1Col, vec3(0.145, 0.185, 0.285), leaf1TopCorner * 0.82); // Distinct cool smoky-slate top-right corner of Leaf 1!
+    vec3 leaf2Col = mix(vec3(0.008, 0.014, 0.048), vec3(0.16, 0.24, 0.46), leaf2LowCaust);
+    vec3 glassGrad = (slabMode > 1.5) ? leaf2Col : leaf1Col;
+
+    float frostHere = (slabMode > 1.5)
+      ? mix(0.14, 0.46, leaf2LowCaust)
+      : mix(0.24, 0.52, clamp(leaf1MidRefr * 0.85 + leaf1TopCorner * 0.45, 0.0, 1.0));
+    vec3 glassFace = mix(absorbedBg, glassGrad, clamp(frostHere, 0.08, 0.64))
+                   + vec3(0.08, 0.16, 0.44) * (botCaustic * (slabMode > 1.5 ? 0.14 : 0.22));
+
+    // Suppress left spine edge highlight so ZERO line ever appears inside the book!
+    float rightTopBotMask = smoothstep(xSpine + 3.0, xSpine + 10.0, lp.x);
+    float frontArris = smoothstep(1.45 * aa, 0.0, abs(dFront)) * rightTopBotMask;
+    float backArris  = smoothstep(1.55 * aa, 0.0, abs(dBack)) * inBack * rightTopBotMask;
+
+    vec3 wallCol = mix(vec3(0.14, 0.26, 0.60), vec3(0.62, 0.78, 0.98), clamp(upperRightRefr * 0.65 + frontArris * 0.35, 0.0, 1.0));
+    vec3 slabCol = mix(glassFace, wallCol, clamp(inBevelWall * 0.56, 0.0, 0.78));
+    vec3 rimTint = (slabMode > 1.5)
+      ? mix(vec3(0.52, 0.68, 0.94), vec3(0.88, 0.94, 1.00), clamp(gTopRight * 0.55 + botCaustic * 0.45, 0.0, 1.0))
+      : mix(vec3(0.60, 0.76, 0.97), vec3(0.94, 0.98, 1.00), upperRightRefr);
+    slabCol += rimTint * (frontArris * 0.80 + backArris * 0.38) * rimGain;
+
+    float totalIn = clamp(max(inFront, inBack), 0.0, 1.0);
+    float localA  = (slabMode > 1.5)
+      ? mix(bodyAlpha * 0.72, bodyAlpha * 1.18, upperRightRefr)
+      : mix(bodyAlpha * 0.68, bodyAlpha * 1.32, upperRightRefr);
+    float aSlab   = clamp(totalIn * (localA + 0.30 * inBevelWall + 0.58 * max(frontArris, backArris * 0.65)), 0.0, 0.94);
+    outCol = outCol * (1.0 - aSlab) + clamp(slabCol, 0.0, 1.0) * aSlab;
+    outA   = outA + aSlab * (1.0 - outA);
+  }
+
+  void main() {
+    float folioAlpha = (1.0 - smoothstep(0.05, 0.72, uWheelMix)) * (1.0 - smoothstep(0.0, 0.65, uDiveMix));
+    if (folioAlpha < 0.005) discard;
+
+    vec2 sc = vec2(vUv.x, 1.0 - vUv.y);
+    vec2 scrPx = sc * uSize;
+    float sRef = uSize.x / 402.0;
+
+    vec3 outCol = vec3(0.0);
+    float outA = 0.0;
+
+    // =========================================================================
+    // A. C26 SIGNATURE LAYER 1: SUPPLE, FLUID, C2-CONTINUOUS BEZIER S-CURVE BIOLUMINESCENT JELLYFISH DIGITAL RIBBON!
+    //    - Single graceful C2 cubic Bezier arc flowing seamlessly out of the jellyfish tentacles into the pulled glass slide (ZERO sharp elbow bends!)
+    //    - 5 undulating bioluminescent silk-mist threads + 6 non-overlapping flowing curvilinear streamlines of upright '0 1 4 :' characters (ZERO clutter or grid!)
+    // =========================================================================
+    if (sc.y > 0.285 && sc.y < 0.605 && sc.x > 0.22 && sc.x < 0.86) {
+      vec2 P0 = vec2(0.652 + uYaw * 0.04, 0.320);
+      vec2 P1 = vec2(0.598 + uYaw * 0.03, 0.415);
+      vec2 P2 = vec2(0.396 + uYaw * 0.02, 0.442);
+      vec2 P3 = vec2(0.450 + uYaw * 0.02, 0.556);
+
+      // Find closest uBest along animated C2 Bezier spine, then evaluate ANALYTIC C-infinity smooth point & normal at uBest (ZERO piecewise bands!)
+      float bestD2 = 1e9;
+      float uBest  = 0.0;
+      vec2  prevP  = P0;
+      int nBez = 20 + int(min(0.0, uTime)); for (int k = 1; k <= nBez; k++) {
+        float uk  = float(k) / 20.0;
+        float om  = 1.0 - uk;
+        vec2  pk  = om*om*om*P0 + 3.0*om*om*uk*P1 + 3.0*om*uk*uk*P2 + uk*uk*uk*P3;
+        vec2  tk  = normalize(3.0*om*om*(P1 - P0) + 6.0*om*uk*(P2 - P1) + 3.0*uk*uk*(P3 - P2));
+        vec2  nk  = vec2(-tk.y, tk.x);
+        pk += nk * (sin(uk * 7.8 - uTime * 1.35) * 0.0085 * sin(uk * 3.14159));
+
+        vec2  seg = pk - prevP;
+        float sl2 = max(dot(seg, seg), 1e-7);
+        float h   = clamp(dot(sc - prevP, seg) / sl2, 0.0, 1.0);
+        vec2  cp  = prevP + seg * h;
+        vec2  df  = sc - cp;
+        float d2  = df.x * df.x + (df.y * 2.16) * (df.y * 2.16);
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          uBest  = (float(k - 1) + h) / 20.0;
+        }
+        prevP = pk;
+      }
+      // Analytic C-infinity smooth evaluation at continuous uBest (eliminates ALL 20-segment facet stripes!)
+      float omB  = 1.0 - uBest;
+      vec2  ptB  = omB*omB*omB*P0 + 3.0*omB*omB*uBest*P1 + 3.0*omB*uBest*uBest*P2 + uBest*uBest*uBest*P3;
+      vec2  tgB0 = normalize(3.0*omB*omB*(P1 - P0) + 6.0*omB*uBest*(P2 - P1) + 3.0*uBest*uBest*(P3 - P2));
+      vec2  nmB0 = vec2(-tgB0.y, tgB0.x);
+      vec2  bestPt = ptB + nmB0 * (sin(uBest * 7.8 - uTime * 1.35) * 0.0085 * sin(uBest * 3.14159));
+      vec2  bestTg = normalize(vec2(tgB0.x, tgB0.y * 2.16));
+      // Refine uBest once along smooth tangent so arc parameter uBest is 100% C-infinity smooth too!
+      vec2  dRawIso = vec2(sc.x - bestPt.x, (sc.y - bestPt.y) * 2.16);
+      float arcSpeed = length(vec2((3.0*omB*omB*(P1 - P0) + 6.0*omB*uBest*(P2 - P1) + 3.0*uBest*uBest*(P3 - P2)).x,
+                                   (3.0*omB*omB*(P1 - P0) + 6.0*omB*uBest*(P2 - P1) + 3.0*uBest*uBest*(P3 - P2)).y * 2.16));
+      uBest = clamp(uBest + dot(dRawIso, bestTg) / max(arcSpeed, 0.15), 0.0, 1.0);
+
+      vec2 bestNmScreen = vec2(-bestTg.y, bestTg.x);
+      float signedDist = dot(dRawIso, bestNmScreen);
+      float wRibbon = mix(0.048, 0.088, sin(clamp(uBest, 0.0, 1.0) * 3.14159));
+      float lat = signedDist / max(0.020, wRibbon);
+
+      if (abs(lat) < 1.48 && uBest > 0.01 && uBest < 0.995) {
+        // Subtle overall opacity + smooth monotonic TOP-TO-BOTTOM fading transparency ('透明度调低一些，从上到下透明度变低'!)
+        float topEntry = smoothstep(0.01, 0.13, uBest);
+        float topToBotMist = pow(clamp(1.0 - (uBest - 0.05) / 0.88, 0.0, 1.0), 1.45);
+        float xEnv = 1.0 - smoothstep(0.84, 1.44, abs(lat));
+
+        // 1) 5 Whisper-Soft Undulating Bioluminescent Gossamer Silk-Mist Filaments fading smoothly from top to bottom!
+        float silkSum = 0.0;
+        int nSilk5 = 5 + int(min(0.0, uTime)); for (int si = 0; si < nSilk5; si++) {
+          float fsi = float(si);
+          float laneC = -0.68 + fsi * 0.34 + sin(uBest * (9.5 + fsi * 2.2) - uTime * (1.15 + fsi * 0.18) + fsi * 1.6) * 0.20;
+          float laneW = mix(0.14, 0.25, fsi * 0.25);
+          silkSum += exp(-pow((lat - laneC) / laneW, 2.0)) * (0.44 - fsi * 0.04);
+        }
+        float dreamyCore = exp(-pow(lat / 0.78, 2.0)) * 0.32;
+        float mistA = topEntry * topToBotMist * xEnv * clamp(dreamyCore + silkSum * 0.82, 0.0, 1.0) * 0.15;
+        outCol += mix(vec3(0.14, 0.26, 0.58), vec3(0.42, 0.60, 0.90), clamp(silkSum, 0.0, 1.0)) * mistA;
+        outA = outA + mistA * (1.0 - outA);
+
+        // 2) Single Non-Overlapping 7-Streamline Curvilinear Flow of Subtle Translucent '0 1 4 :' Characters (progressively fading top -> bottom!)
+        float nLanes = 7.0;
+        float laneF  = (lat + 0.94) / (1.88 / nLanes);
+        int   lMin   = int(clamp(floor(laneF) - 1.0, 0.0, 6.0));
+        int   lMax   = int(clamp(floor(laneF) + 1.0, 0.0, 6.0));
+
+        for (int li = lMin; li <= lMax; li++) {
+          float fli = float(li);
+          float lanePhase = fract(fli * 0.618034);
+          float nSlots = mix(22.0, 18.0, abs(fli - 3.0) / 3.5);
+          float driftSpd = 0.013 + 0.004 * mod(fli, 2.0);
+          float driftU = uBest - uTime * driftSpd;
+          float slotF  = driftU * nSlots + lanePhase;
+          float slotId = floor(slotF);
+          float uCtr   = (slotId + 0.5 - lanePhase) / nSlots + uTime * driftSpd;
+          if (uCtr < 0.045 || uCtr > 0.950) continue;
+
+          float wordId  = floor((slotId + fli * 3.0) * 0.30);
+          float wordRnd = h21(vec2(wordId, fli * 17.3 + 5.1));
+          float cellRnd = h21(vec2(slotId, fli * 31.7 + 9.4));
+          float coreProx = 1.0 - clamp(abs(fli - 3.0) / 3.4, 0.0, 1.0);
+          float keepProb = smoothstep(0.04, 0.14, uCtr) * (1.0 - smoothstep(0.78, 0.95, uCtr)) * mix(0.56, 0.88, coreProx);
+          if (wordRnd > keepProb || cellRnd > 0.88) continue;
+
+          float omC = 1.0 - uCtr;
+          vec2  pC  = omC*omC*omC*P0 + 3.0*omC*omC*uCtr*P1 + 3.0*omC*uCtr*uCtr*P2 + uCtr*uCtr*uCtr*P3;
+          vec2  tC0 = normalize(3.0*omC*omC*(P1 - P0) + 6.0*omC*uCtr*(P2 - P1) + 3.0*uCtr*uCtr*(P3 - P2));
+          vec2  nC0 = vec2(-tC0.y, tC0.x);
+          pC += nC0 * (sin(uCtr * 7.8 - uTime * 1.35) * 0.0085 * sin(uCtr * 3.14159));
+
+          vec2  tCIso = normalize(vec2(tC0.x, tC0.y * 2.16));
+          vec2  nCIso = vec2(-tCIso.y, tCIso.x);
+          float wC    = mix(0.046, 0.084, sin(clamp(uCtr, 0.0, 1.0) * 3.14159));
+          float laneLat = -0.82 + fli * (1.64 / 6.0) + sin(uCtr * 10.5 - uTime * 1.2 + fli * 1.9) * 0.075;
+          vec2  offIso  = nCIso * (laneLat * wC);
+          vec2  cellPos = pC + vec2(offIso.x, offIso.y / 2.16);
+
+          float cScale   = mix(0.80, 1.12, coreProx * 0.65 + cellRnd * 0.35) * mix(1.06, 0.82, uCtr);
+          vec2  boxFreq  = vec2(45.0, 68.0) / cScale;
+          vec2  gUv      = (sc - cellPos) * boxFreq + 0.5;
+          if (gUv.x > 0.05 && gUv.x < 0.95 && gUv.y > 0.05 && gUv.y < 0.95) {
+            float mSlot = (cellRnd < 0.46) ? 12.0 : ((cellRnd < 0.87) ? 6.0 : ((uCtr < 0.45 && cellRnd < 0.94) ? 8.0 : 1.0));
+            vec2  gBase = vec2((mSlot + gUv.x) / 16.0, gUv.y * 0.5);
+            float dof   = mix(1.50, 0.52, coreProx) * mix(0.85, 1.35, uCtr);
+            vec2  bOff  = vec2(0.0006, 0.0010) * dof;
+            float gBlur = textureLod(uAtlas, gBase, 0.0).a * 0.58
+                        + (textureLod(uAtlas, gBase + vec2(bOff.x, 0.0), 0.0).a + textureLod(uAtlas, gBase - vec2(bOff.x, 0.0), 0.0).a
+                         + textureLod(uAtlas, gBase + vec2(0.0, bOff.y), 0.0).a + textureLod(uAtlas, gBase - vec2(0.0, bOff.y), 0.0).a) * 0.105;
+            // Monotonic top-to-bottom opacity attenuation: gently translucent (~0.45) under tentacles -> progressively fading to ~0.04 at glass slide!
+            float topToBotChar = pow(clamp(1.0 - (uCtr - 0.05) / 0.90, 0.0, 1.0), 1.26);
+            float charA = smoothstep(0.06, 0.50, gBlur) * smoothstep(0.04, 0.13, uCtr) * topToBotChar * mix(0.20, 0.46, coreProx);
+            vec3  charC = mix(vec3(0.46, 0.62, 0.88), vec3(0.76, 0.86, 0.98), coreProx * 0.65 + cellRnd * 0.35);
+            outCol = outCol * (1.0 - charA * 0.35) + charC * charA;
+            outA   = outA + charA * (1.0 - outA);
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // B. C26 SIGNATURE LAYER 2: 1:1 Transparent Blown-Glass / Bioluminescent X-Ray Moon Jellyfish
+    //    Lifted cleanly to (0.676W, 0.296H) ('水母可以再往上面移动一点' + 1:1 image 4 morphology!)
+    // =========================================================================
+    vec2 centerShift = uFolioCenter + vec2(-uWheelMix * 24.0 + uYaw * 12.0, uWheelMix * 18.0);
+    vec2 lp = rot2(scrPx - centerShift, -uFolioAng) / (0.668 * sRef * mix(1.0, 0.82, uWheelMix));
+    float aa = max(fwidth(lp.x) * 0.95, 0.80);
+    float fanBreath = 1.0 + 0.04 * sin(uTime * 0.95) + 0.10 * (1.0 - uSlidePull);
+    float slideTop = -126.0 - 110.0 * uSlidePull;
+    float slideBotVisPre = 6.0 + 38.0 * (1.0 - uSlidePull);
+    vec2 slideCtrPre = vec2(4.0, 0.5 * (slideTop + slideBotVisPre));
+    vec2 slideHalfPre = vec2(38.5, 0.5 * (slideBotVisPre - slideTop));
+    bool hitSlidePre = (min(sdBox(lp - slideCtrPre, slideHalfPre, 1.8), sdBox(lp - slideCtrPre - vec2(-4.2, 1.6), slideHalfPre, 1.8)) < 2.0 * aa);
+    float dCaseFront = sdBox(lp - vec2(-2.0, 0.0), vec2(82.0, 126.0), 3.0);
+    bool hitCoverWellPre = (min(dCaseFront, sdBox(lp - vec2(-2.0, 0.0) - vec2(7.6, -3.4), vec2(82.0, 126.0), 3.6)) < 2.2 * aa) && (lp.x > -54.5);
+
+    vec2 jCenter = vec2(uSize.x * (0.676 + uYaw * 0.04), uSize.y * 0.296 + sin(uTime * 1.15) * 2.6 * sRef);
+    vec2 jq = (scrPx - jCenter) / (27.6 * sRef);
+    bool hitTopMedusa = (uIsMedusa > 0.5) && (jq.x > -3.2 && jq.x < 2.2 && jq.y > -1.2 && jq.y < 3.4);
+
+    // Single dynamic 3-way loop so HLSL compiles evalOpalescentMedusa ONLY ONCE (<45ms cold compile, 100% bit-identical!):
+    vec4 jfTop = vec4(0.0), jfSlide = vec4(0.0), jfWell = vec4(0.0);
+    int nMed3 = 3 + int(min(0.0, uTime));
+    for (int mi = 0; mi < nMed3; mi++) {
+      if (mi == 0 && !hitTopMedusa) continue;
+      if (mi == 1 && !hitSlidePre) continue;
+      if (mi == 2 && !hitCoverWellPre) continue;
+      vec2 mP  = (mi == 0) ? jq    : ((mi == 1) ? ((lp - vec2(3.5, slideTop + 42.0)) / 19.2) : ((lp - vec2(4.5, -10.0)) / 17.0));
+      float mAa = (mi == 0) ? (1.0 / max(8.0, 27.6 * sRef)) : ((mi == 1) ? (aa / 19.2) : (aa / 17.0));
+      float mT = (mi == 0) ? uTime : ((mi == 1) ? (uTime * 0.28) : (uTime * 0.24 + 1.5));
+      float mD = (mi == 0) ? 1.0   : ((mi == 1) ? 1.12 : 1.16);
+      float mS = (mi == 0) ? -0.28 : ((mi == 1) ? 0.04 : 0.05);
+      vec4 mRes = evalOpalescentMedusa(mP, mAa, mT, mD, mS);
+      if (mi == 0) jfTop = mRes;
+      else if (mi == 1) jfSlide = mRes;
+      else jfWell = mRes;
+    }
+
+    if (hitTopMedusa) {
+      vec2 hq = jq * vec2(0.88, 0.82) + vec2(0.02, -0.08);
+      float jAura = exp(-dot(hq, hq) * 1.75) * 0.16;
+      outCol += vec3(0.22, 0.38, 0.76) * jAura;
+      outA = max(outA, jAura * 0.55);
+      if (jfTop.a > 0.004) {
+        outCol = outCol * (1.0 - jfTop.a) + jfTop.rgb;
+        outA = outA + jfTop.a * (1.0 - outA);
+      }
+    }
+
+    float gGlobalTR = clamp(((lp.x + 86.0) / 196.0) * 0.54 + ((126.0 - lp.y) / 252.0) * 0.54, 0.0, 1.0);
+    vec2 refrOff = (dCaseFront < 1.0 && lp.x < -54.5) ? vec2(7.5, -4.2) : vec2(3.6, -2.2);
+    vec2 bgUv = clamp(vec2((scrPx.x + refrOff.x) / uSize.x, 1.0 - (scrPx.y + refrOff.y) / uSize.y), vec2(0.002), vec2(0.998));
+    vec3 bgBase = texture(uSceneTex, bgUv).rgb;
+
+    // Single dynamic 2-way loop so HLSL compiles renderSpineBoundCrystalLeaf ONLY ONCE:
+    int nLeaves2 = 2 + int(min(0.0, uTime));
+    for (int lv = 0; lv < nLeaves2; lv++) {
+      bool isL2 = (lv == 0);
+      renderSpineBoundCrystalLeaf(
+        lp, aa,
+        isL2 ? (80.0 + 28.5 * fanBreath) : (80.0 + 13.5 * fanBreath),
+        isL2 ? -113.0 : -133.5,
+        isL2 ? 108.0 : 118.5,
+        isL2 ? vec2(3.2, -1.8) : vec2(4.0, -2.4),
+        gGlobalTR,
+        isL2 ? vec3(0.006, 0.014, 0.058) : vec3(0.016, 0.032, 0.125),
+        isL2 ? vec3(0.095, 0.135, 0.245) : vec3(0.30, 0.38, 0.56),
+        isL2 ? 0.16 : 0.36,
+        isL2 ? 0.20 : 0.46,
+        isL2 ? 0.96 : 0.98,
+        isL2 ? 2.0 : 1.0,
+        bgBase, outCol, outA
+      );
+    }
+
+    // 3) Pulled-Out Satin-Frosted Sea-Glass Specimen Slide:
+    //    - Extends smoothly down inside the book to slideBotVis = +6.0 (creating the EXACT C26 upper overlapping frosted rectangle!)
+    //    - Thick 4.4px illuminated left 3D glass wall + smooth top-left frosty silver [107,127,151] -> lower-right smoky [29,36,55] gradient!
+    float slideBotVis = 6.0 + 38.0 * (1.0 - uSlidePull);
+    vec2 slideCtrVis  = vec2(4.0, 0.5 * (slideTop + slideBotVis));
+    vec2 slideHalfVis = vec2(38.5, 0.5 * (slideBotVis - slideTop));
+    float dSlideF     = sdBox(lp - slideCtrVis, slideHalfVis, 1.8);
+    float dSlideBack  = sdBox(lp - slideCtrVis - vec2(-4.2, 1.6), slideHalfVis, 1.8); // Thick 3D left glass bevel wall (1:1 C26!)
+    if (min(dSlideF, dSlideBack) < 2.0 * aa) {
+      float inSlF  = 1.0 - smoothstep(-0.75 * aa, 0.85 * aa, dSlideF);
+      float inSlB  = 1.0 - smoothstep(-0.75 * aa, 0.85 * aa, dSlideBack);
+      float slWall = clamp(inSlB - inSlF, 0.0, 1.0);
+      vec2  slUv   = clamp((lp - slideCtrVis + slideHalfVis) / max(vec2(1.0), 2.0 * slideHalfVis), 0.0, 1.0);
+      float aboveCase = 1.0 - smoothstep(-127.0, -123.5, lp.y);
+      float insideBook = 1.0 - aboveCase;
+
+      // Exact C26 outside slide gradient: frosty silver-ice at top-left (slUv=(0,0) -> RGB [107,127,151]) fading smoothly to dark smoky sea-glass at slot entry (RGB [29,36,55])!
+      float slFrostGrad = clamp((1.0 - slUv.y) * 0.72 + (1.0 - slUv.x) * 0.28, 0.0, 1.0);
+      vec3 underSl = mix(bgBase, outCol / max(outA, 0.008), clamp(outA, 0.0, 1.0));
+      vec3 outSlideTint = mix(vec3(0.065, 0.092, 0.165), vec3(0.46, 0.55, 0.67), pow(slFrostGrad, 1.05));
+      // Inside the book (3-layer glass overlap), the slide has C26's luminous frosty periwinkle density on its left & upper half [92,108,148] tapering smoothly toward a clear dark refraction corner on its mid-right [35,46,74]!
+      float inLeftFrost = clamp((1.0 - slUv.x) * 0.74 + (1.0 - slUv.y) * 0.36, 0.0, 1.0);
+      vec3 inSlideTint  = mix(vec3(0.075, 0.115, 0.235), vec3(0.42, 0.50, 0.68), pow(inLeftFrost, 0.95));
+      vec3 slideTint    = mix(inSlideTint, outSlideTint, aboveCase);
+
+      float frostMix = mix(0.64, mix(0.42, 0.78, slFrostGrad), aboveCase);
+      vec3 frostBody = mix(underSl * vec3(0.72, 0.80, 0.94), slideTint, frostMix);
+
+      // Upper etched opalescent moon-jellyfish specimen inside the pulled-out portion of the slide!
+      vec4 imJf = jfSlide;
+      frostBody = frostBody * (1.0 - imJf.a * 0.65) + imJf.rgb * 1.18;
+
+      // Illuminated 3D left glass thickness wall + silky fwidth-AA glass bevel edges (visible both above & inside the transparent crystal cover!)
+      vec3 leftWallCol = mix(vec3(0.36, 0.48, 0.72), vec3(0.72, 0.84, 0.98), clamp(slFrostGrad * 0.7 + aboveCase * 0.3, 0.0, 1.0));
+      frostBody = mix(frostBody, leftWallCol, slWall * 0.68);
+      float slRimF = smoothstep(1.35 * aa, 0.0, abs(dSlideF)) * mix(0.62, 0.84, aboveCase);
+      float slRimB = smoothstep(1.45 * aa, 0.0, abs(dSlideBack)) * mix(0.30, 0.54, aboveCase) * inSlB;
+      frostBody += vec3(0.82, 0.91, 1.00) * (slRimF + slRimB * 0.75);
+
+      float aSl = clamp(max(inSlF, inSlB) * mix(0.56, 0.74, aboveCase) + slRimF * 0.32, 0.0, 0.92);
+      outCol = outCol * (1.0 - aSl) + clamp(frostBody, 0.0, 1.0) * aSl;
+      outA   = outA + aSl * (1.0 - outA);
+    }
+
+    // 4) Front Thick Extruded Optical Crystal Cover (9px 3D Right/Bottom Crystal Wall + Recessed Inner Chamber + Natural Steep Grazing Sheen)
+    //    + GEMSTONE-FACETED KASHMIR ROYAL-SAPPHIRE PRISM SPINE ('01 — 02 — 03 — 04', 1:1 C26!)
+    vec2 caseThick = vec2(7.6, -3.4); // Rich 3D right & top-right extruded crystal block wall thickness (1:1 C26!)
+    float dCaseBack = sdBox(lp - vec2(-2.0, 0.0) - caseThick, vec2(82.0, 126.0), 3.6);
+    if (min(dCaseFront, dCaseBack) < 2.2 * aa) {
+      float inCF = 1.0 - smoothstep(-0.75 * aa, 0.85 * aa, dCaseFront);
+      float inCB = 1.0 - smoothstep(-0.75 * aa, 0.85 * aa, dCaseBack);
+      float totC = max(inCF, inCB);
+
+      float spineBlend = 1.0 - smoothstep(-53.5 - 0.85 * aa, -53.5 + 0.85 * aa, lp.x);
+      vec3 spColFinal = vec3(0.0);
+      float spAFinal  = 0.0;
+      if (spineBlend > 0.002) {
+        // =====================================================================
+        // GEMSTONE-FACETED KASHMIR ROYAL-SAPPHIRE PRISM SPINE (1:1 c26_book_macro_zoom.png!)
+        // Deep velvet royal-sapphire core + bright 3D left bevel + chamfered '01' shoulder
+        // + brilliant-cut '04' culet triangular prism facets above water ripples!
+        // =====================================================================
+        float spU = clamp((lp.x + 84.0) / 30.5, 0.0, 1.0);
+        float spV = clamp((lp.y + 126.0) / 252.0, 0.0, 1.0);
+
+        float leftBevelFace  = 1.0 - smoothstep(0.14, 0.25, spU);
+        float darkTirTrough  = exp(-pow((spU - 0.38) / 0.14, 2.0));
+        float royalCoreGlow  = exp(-pow((spU - 0.64) / 0.22, 2.0));
+        float innerPrismStep = smoothstep(0.82, 0.94, spU);
+
+        vec3 spGlass = bgBase * 0.08 + mix(vec3(0.052, 0.118, 0.440), vec3(0.016, 0.042, 0.225), pow(spV, 0.82));
+        spGlass *= (1.0 - darkTirTrough * 0.62);
+        spGlass += mix(vec3(0.16, 0.34, 0.88), vec3(0.07, 0.16, 0.62), spV) * (royalCoreGlow * 0.58);
+        vec3 leftFacetCol = mix(vec3(0.46, 0.68, 1.00), vec3(0.18, 0.36, 0.88), pow(spV, 0.72));
+        spGlass = mix(spGlass, leftFacetCol, leftBevelFace * 0.74);
+        spGlass = mix(spGlass, vec3(0.03, 0.08, 0.32), innerPrismStep * 0.52);
+
+        float tickMask = step(0.26, spU) * step(spU, 0.76) * (
+          smoothstep(1.3 * aa, 0.0, abs(lp.y + 60.0)) +
+          smoothstep(1.3 * aa, 0.0, abs(lp.y)) +
+          smoothstep(1.3 * aa, 0.0, abs(lp.y - 60.0))
+        );
+        spGlass += vec3(0.76, 0.88, 1.00) * tickMask * 0.56;
+
+        if (lp.y < -114.0) {
+          float tShoulder = smoothstep(-114.0, -125.0, lp.y);
+          float cGlint    = exp(-pow((lp.x + 81.0) / 5.2, 2.0) - pow((lp.y + 123.0) / 3.4, 2.0));
+          spGlass = mix(spGlass, vec3(0.22, 0.44, 0.96), tShoulder * 0.45);
+          spGlass += vec3(0.82, 0.92, 1.00) * cGlint * 0.68;
+        }
+
+        if (lp.y > 108.0) {
+          float bBase  = smoothstep(108.0, 124.8, lp.y);
+          float dCutL  = (lp.x + 84.0) - (126.0 - lp.y) * 0.82;
+          float dCutR  = (lp.x + 53.5) + (126.0 - lp.y) * 0.85;
+          float triL   = 1.0 - smoothstep(-1.1 * aa, 1.1 * aa, dCutL);
+          float triR   = smoothstep(-1.1 * aa, 1.1 * aa, dCutR);
+          float triBot = clamp(1.0 - triL - triR, 0.0, 1.0);
+          vec3 culetFacet = vec3(0.16, 0.34, 0.88) * triL
+                          + vec3(0.46, 0.68, 0.99) * triBot
+                          + vec3(0.08, 0.18, 0.58) * triR;
+          spGlass = mix(spGlass, culetFacet, bBase * 0.84);
+          float cutArris = max(smoothstep(1.35 * aa, 0.0, abs(dCutL)), smoothstep(1.35 * aa, 0.0, abs(dCutR)));
+          spGlass += vec3(0.84, 0.93, 1.00) * cutArris * bBase * 0.66;
+        }
+
+        float outerRim  = smoothstep(1.45 * aa, 0.0, abs(lp.x + 83.6)) * 0.86;
+        float bevelLine = smoothstep(1.35 * aa, 0.0, abs(lp.x + 77.8)) * 0.54;
+        float seamLine1 = smoothstep(1.45 * aa, 0.0, abs(lp.x + 53.6)) * 0.72;
+        float endRims   = max(smoothstep(1.45 * aa, 0.0, abs(lp.y + 125.4)), smoothstep(1.45 * aa, 0.0, abs(lp.y - 125.4))) * 0.84;
+
+        spGlass += vec3(0.82, 0.92, 1.00) * clamp(outerRim + bevelLine + seamLine1 + endRims, 0.0, 0.95);
+        spColFinal = clamp(spGlass, 0.0, 1.0);
+        spAFinal   = totC * 0.94;
+      }
+
+      vec3 cvColFinal = vec3(0.0);
+      float cvAFinal  = 0.0;
+      if (spineBlend < 0.998) {
+        // =====================================================================
+        // NATURAL MULTI-PANE OPTICAL CRYSTAL COVER (1:1 c26_book_macro_zoom.png!)
+        // =====================================================================
+        float chU = clamp((lp.x + 53.5) / 133.5, 0.0, 1.0);
+        float chV = clamp((lp.y + 126.0) / 252.0, 0.0, 1.0);
+        float coverWall = clamp(inCB - inCF, 0.0, 1.0);
+
+        vec2 wellCtr  = vec2(4.0, -26.5);
+        vec2 wellHalf = vec2(38.5, 82.5);
+        float dInnerWell = sdBox(lp - wellCtr, wellHalf, 1.6);
+        float dInnerBack = sdBox(lp - wellCtr - vec2(2.4, -1.5), wellHalf, 1.6);
+        float inWell = 1.0 - smoothstep(-0.8 * aa, 0.8 * aa, dInnerWell);
+
+        vec3 underCover = mix(bgBase, outCol / max(outA, 0.008), clamp(outA, 0.0, 1.0));
+
+        vec4 imJf2 = jfWell;
+        underCover = mix(underCover, underCover * (1.0 - imJf2.a * 0.65) + imJf2.rgb * 1.22, inWell);
+
+        // Distinct Multi-Zone Upper-Right Glass Color & Refraction Differentiation (image 2: '这里还有一块地方你看不出来吗，还要再做一个那种颜色的区分才更像玻璃'!):
+        // - Zone B1 (Top-right corner facet of Front Cover, dObliqueCover > 48.0): distinct cooler, deeper clear smoky-sapphire glass [30,44,82] (low haze 0.24)!
+        // - Zone B2 (Luminous refracted crystal slab on Front Cover right wing, dObliqueCover in [0..48]): bright icy-periwinkle refracted crystal [94,114,160] (frost 0.58)!
+        // - Zone A  (Upper-right interior of recessed inner window, inWell=1): deep clear dark glass [32,43,72] contrasting cleanly against Zone B2!
+        // - Zone B3 (Lower-left & bottom cavity, dObliqueCover < 0): deep midnight royal-sapphire [12,20,56]!
+        float dObliqueCover = (lp.x + 18.0) * 0.68 - (lp.y + 14.0) * 0.73;
+        float topCornerDarkFacet = smoothstep(44.0, 53.0, dObliqueCover);
+        float midRefractedWedge  = smoothstep(-5.0, 6.0, dObliqueCover) * (1.0 - topCornerDarkFacet);
+        float upperRightWedge    = midRefractedWedge * mix(1.0, 0.24, inWell);
+        float softRefrCrease     = (exp(-pow(dObliqueCover / 5.0, 2.0)) + exp(-pow((dObliqueCover - 48.5) / 4.8, 2.0)) * 0.75) * 0.12 * (1.0 - inWell * 0.65);
+        float rightCrystalMargin = smoothstep(39.5, 44.5, lp.x) * (1.0 - smoothstep(75.5, 80.5, lp.x)) * (1.0 - smoothstep(-10.0, 72.0, lp.y)) * (1.0 - topCornerDarkFacet * 0.80);
+        float botWaterCaustic = smoothstep(0.76, 0.99, chV) * (0.45 + 0.55 * chU);
+
+        vec3 crystalDeep      = vec3(0.011, 0.022, 0.110);
+        vec3 crystalTopCorner = vec3(0.068, 0.105, 0.225); // Distinct cooler deep smoky-sapphire top-right corner block (image 2)!
+        vec3 crystalRefr      = mix(vec3(0.28, 0.38, 0.60), vec3(0.45, 0.56, 0.78), clamp(chU * 0.6 + (1.0 - chV) * 0.4, 0.0, 1.0));
+
+        vec3 crystalBody = crystalDeep;
+        crystalBody = mix(crystalBody, crystalTopCorner, topCornerDarkFacet * mix(0.88, 0.35, inWell));
+        crystalBody = mix(crystalBody, crystalRefr, clamp(upperRightWedge * 0.90 + rightCrystalMargin * 0.42, 0.0, 1.0));
+        crystalBody += vec3(0.32, 0.45, 0.74) * softRefrCrease
+                     + vec3(0.10, 0.21, 0.60) * (botWaterCaustic * 0.56);
+
+        float crystalHaze = clamp(0.18 + 0.38 * upperRightWedge + 0.10 * topCornerDarkFacet + 0.14 * rightCrystalMargin + 0.10 * botWaterCaustic - 0.05 * inWell, 0.15, 0.62);
+        vec3 beerCover = underCover * mix(vec3(0.70, 0.78, 0.94), vec3(0.92, 0.96, 1.00), upperRightWedge);
+        vec3 chGlass   = mix(beerCover, crystalBody, crystalHaze);
+
+        float wellRimF = smoothstep(1.35 * aa, 0.0, abs(dInnerWell)) * mix(0.42, 0.72, smoothstep(-40.0, 56.0, lp.y));
+        float wellRimB = smoothstep(1.45 * aa, 0.0, abs(dInnerBack)) * 0.30;
+        chGlass += vec3(0.70, 0.84, 1.00) * (wellRimF + wellRimB);
+
+        float trToBl = clamp(chU * 0.55 + (1.0 - chV) * 0.45, 0.0, 1.0);
+        vec3 sideWallCol = mix(vec3(0.16, 0.30, 0.72), vec3(0.56, 0.72, 0.96), trToBl);
+        chGlass = mix(chGlass, sideWallCol, coverWall * 0.64);
+
+        float seamInner = smoothstep(1.45 * aa, 0.0, abs(lp.x + 53.5)) * 0.66;
+        float seamStep  = smoothstep(1.35 * aa, 0.0, abs(lp.x + 50.2)) * 0.34;
+        float topRim1   = smoothstep(1.45 * aa, 0.0, abs(lp.y + 125.4)) * mix(0.62, 0.90, chU) * inCF;
+        float topRim2   = smoothstep(1.35 * aa, 0.0, abs(lp.y + 121.0)) * 0.36 * inCF;
+        float botRim1   = smoothstep(1.45 * aa, 0.0, abs(lp.y - 125.4)) * 0.84 * inCF;
+        float botRim2   = smoothstep(1.40 * aa, 0.0, abs(lp.y - 119.6)) * 0.46 * inCF;
+        float rightRim1 = smoothstep(1.45 * aa, 0.0, abs(lp.x - 79.4)) * mix(0.86, 0.68, chV) * inCF;
+        float backArris = smoothstep(1.50 * aa, 0.0, abs(dCaseBack)) * 0.62 * inCB;
+
+        chGlass += vec3(0.82, 0.92, 1.00) * clamp(seamInner + seamStep + topRim1 + topRim2 + botRim1 + botRim2 + rightRim1 + backArris, 0.0, 0.95);
+
+        float coverAlpha = clamp(0.40 + 0.28 * upperRightWedge + 0.13 * rightCrystalMargin + 0.16 * botWaterCaustic + coverWall * 0.34, 0.36, 0.88);
+        cvColFinal = clamp(chGlass, 0.0, 1.0);
+        cvAFinal   = clamp(totC * coverAlpha + max(topRim1, max(botRim1, rightRim1)) * 0.35, 0.0, 0.94);
+      }
+
+      vec3 mergedCaseCol = mix(cvColFinal, spColFinal, spineBlend);
+      float mergedCaseA  = mix(cvAFinal,   spAFinal,   spineBlend);
+      outCol = outCol * (1.0 - mergedCaseA) + mergedCaseCol * mergedCaseA;
+      outA   = outA + mergedCaseA * (1.0 - outA);
+    }
+
+    // =========================================================================
+    // D. 4 Flat #244ad8 Ultramarine Micro-Squares + 2 Razor-Fine '+' Silver Stars (1:1 C26!)
+    // =========================================================================
+    vec2 sqs[4];
+    sqs[0] = vec2(0.218, 0.434);
+    sqs[1] = vec2(0.320, 0.618);
+    sqs[2] = vec2(0.612, 0.584);
+    sqs[3] = vec2(0.724, 0.632);
+    for (int i = 0; i < 4; i++) {
+      vec2 dSq = abs(sc - sqs[i]) * uSize;
+      if (max(dSq.x, dSq.y) < 2.1 * sRef) {
+        outCol = vec3(0.141, 0.290, 0.847);
+        outA = 0.92;
+      }
+    }
+    vec2 stars[2];
+    stars[0] = vec2(0.608, 0.436);
+    stars[1] = vec2(0.662, 0.452);
+    for (int j = 0; j < 2; j++) {
+      vec2 dSt = abs(sc - stars[j]) * uSize;
+      if ((dSt.x < 0.55 * sRef && dSt.y < 2.8 * sRef) || (dSt.y < 0.55 * sRef && dSt.x < 2.8 * sRef)) {
+        outCol = mix(outCol, vec3(0.76, 0.86, 0.98), 0.72);
+        outA = max(outA, 0.72);
+      }
+    }
+
+    if (outA < 0.004) discard;
+    // Unpremultiply for gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA so silk mist & tentacles NEVER get double-attenuated or darkened!
+    fragColor = vec4(clamp(outCol / max(outA, 0.004), 0.0, 1.0), clamp(outA * folioAlpha, 0.0, 1.0));
+  }`;
+
+  // Pass 3: 8 Tangentially-Aligned True 3D《47-夜晚》Refractive Sapphire Teardrops along the Right-Edge Prism Wheel!
+  var VS_DROPS = `#version 300 es
+  layout(location = 0) in vec2 aQuad;
+  layout(location = 1) in vec4 aDrop; // cx_px, cy_px, radius_px, tangentRotRad
+  layout(location = 2) in vec2 aMeta; // focusHighlight(0..1), alpha(0..1)
+  uniform vec2 uSize;
+  out vec2 vLoc;
+  out vec2 vScr;
+  out vec4 vDrop;
+  out vec2 vMeta;
+
+  vec2 rot2(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
+
+  void main() {
+    if (aDrop.z < 0.5 || aMeta.y < 0.01) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      vLoc = vec2(0.0); vScr = vec2(0.0); vDrop = vec4(0.0); vMeta = vec2(0.0);
+      return;
+    }
+    vec2 loc = aQuad * 1.75;
+    vec2 scr = aDrop.xy + rot2(loc * aDrop.z, aDrop.w);
+    vLoc = loc;
+    vScr = scr;
+    vDrop = aDrop;
+    vMeta = aMeta;
+    gl_Position = vec4(scr.x / uSize.x * 2.0 - 1.0, 1.0 - scr.y / uSize.y * 2.0, 0.0, 1.0);
+  }`;
+
+  var FS_DROPS = `#version 300 es
+  precision highp float;
+  in vec2 vLoc;
+  in vec2 vScr;
+  in vec4 vDrop;
+  in vec2 vMeta;
+  uniform sampler2D uSceneTex;
+  uniform vec2 uSize;
+  out vec4 fragColor;
+
+  // Sleek 1.80:1 elongated obsidian-sapphire crystal teardrop SDF (zero chubby candy look — matches Right Concept & 47-Night!)
+  float sdTeardrop(vec2 p) {
+    vec2 q = vec2(abs(p.x) * 1.36, -p.y + 0.28);
+    float r2 = 0.055, h = 1.56;
+    float b = (1.0 - r2) / h;
+    float a = sqrt(max(0.001, 1.0 - b * b));
+    float k = dot(q, vec2(-b, a));
+    if (k < 0.0) return length(q) - 1.0;
+    if (k > a * h) return length(q - vec2(0.0, h)) - r2;
+    return dot(q, vec2(a, b)) - 1.0;
+  }
+
+  void main() {
+    float R = vDrop.z;
+    float focusK = vMeta.x;
+    float alphaM = vMeta.y;
+    vec2 l = vLoc;
+
+    float d = sdTeardrop(l);
+    float halo = exp(-max(d, 0.0) * R * 0.58) * (0.04 + 0.05 * focusK);
+    float aa = 1.10 / max(R, 6.0);
+    float inside = 1.0 - smoothstep(-aa, aa, d);
+
+    if (inside < 0.003 && halo < 0.003) discard;
+
+    vec3 col = vec3(0.10, 0.28, 0.78) * halo;
+    float outA = halo * 0.35;
+
+    if (inside > 0.003) {
+      // 3D teardrop surface normal from SDF gradient & dome height!
+      float e = 0.02;
+      vec2 grad = vec2(sdTeardrop(l + vec2(e, 0.0)) - sdTeardrop(l - vec2(e, 0.0)),
+                       sdTeardrop(l + vec2(0.0, e)) - sdTeardrop(l - vec2(0.0, e))) / (2.0 * e);
+      float edgeT = clamp(1.0 + d, 0.0, 1.0); // 0 at center -> 1 at rim
+      float nz = sqrt(max(0.025, 1.0 - edgeT * edgeT * 0.95));
+      vec3 n3 = normalize(vec3(grad * edgeT * 0.96, nz));
+
+      // Real FBO background refraction through dark obsidian-sapphire glass!
+      vec2 refrPx = vScr - n3.xy * R * 0.62;
+      vec2 bgUv = clamp(vec2(refrPx.x / uSize.x, 1.0 - refrPx.y / uSize.y), 0.002, 0.998);
+      vec3 bgCol = texture(uSceneTex, bgUv).rgb;
+
+      // Deep obsidian-navy core (#020614) + narrow rim-hugging sapphire caustic crescent + razor-thin cold silver Fresnel wire!
+      vec3 coreObsidian = vec3(0.007, 0.019, 0.068);
+      vec3 rimCausticCol = vec3(0.16, 0.44, 0.96);
+      float causticRim = pow(max(0.0, dot(n3, normalize(vec3(0.42, 0.66, 0.62)))), 6.2) * smoothstep(0.28, 0.92, edgeT);
+      float specWire   = pow(max(0.0, dot(n3, normalize(vec3(-0.62, -0.44, 0.65)))), 48.0);
+      float fresnelRim = pow(1.0 - nz, 4.6);
+
+      vec3 dropC = mix(coreObsidian, bgCol * 1.08 + vec3(0.010, 0.032, 0.115), 0.42);
+      dropC += rimCausticCol * causticRim * (0.85 + 0.25 * focusK);
+      dropC = mix(dropC, vec3(0.80, 0.90, 1.0), fresnelRim * 0.88);
+      dropC += vec3(0.96, 0.99, 1.0) * specWire * 0.95;
+
+      col = mix(col, dropC, inside);
+      outA = max(outA, inside * 0.96);
+    }
+
+    fragColor = vec4(col, outA * alphaM);
+  }`;
+
+  /* 5. Create Engine Instance */
+  function create(glCanvas, hudCanvas) {
+    var glErrList = [];
+    var gl = glCanvas.getContext('webgl2', {
+      alpha: false,
+      antialias: true,
+      depth: true,
+      stencil: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance'
+    });
+    var hudCtx = hudCanvas.getContext('2d');
+    if (!gl) return null;
+
+    var progOcean = compileProg(gl, VS_QUAD, FS_OCEAN_MIST, 'ocean', glErrList);
+    var progPart  = compileProg(gl, VS_PARTICLES, FS_PARTICLES, 'part', glErrList);
+    var progFolio = compileProg(gl, VS_QUAD, FS_FOLIO_GLASS, 'folio', glErrList);
+    var progDrops = compileProg(gl, VS_DROPS, FS_DROPS, 'drops', glErrList);
+
+    var atlasCv = createFolioAtlas();
+    var atlasTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCv);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    // Scene Refraction Copy Texture
+    var sceneTex = gl.createTexture();
+    var sceneTexW = 0, sceneTexH = 0;
+    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    var quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+    var quadVao = gl.createVertexArray();
+    gl.bindVertexArray(quadVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+
+    // Precompute all 8 Specimen Sculptures into Static GPU VBOs
+    var sculptVbos = [];
+    for (var s = 0; s < N_SCULPTS; s++) {
+      var d = buildSpecimenBuffer(s);
+      var bP = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, bP);
+      gl.bufferData(gl.ARRAY_BUFFER, d.pos, gl.STATIC_DRAW);
+      var bN = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, bN);
+      gl.bufferData(gl.ARRAY_BUFFER, d.nrm, gl.STATIC_DRAW);
+      sculptVbos.push({ pos: bP, nrm: bN });
+    }
+
+    var seeds = new Float32Array(N_PART);
+    var sr = U.rng(32768);
+    for (var k = 0; k < N_PART; k++) seeds[k] = sr();
+    var seedBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+
+    var partVao = gl.createVertexArray();
+    gl.bindVertexArray(partVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+    gl.enableVertexAttribArray(5);
+    gl.vertexAttribPointer(5, 1, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(5, 1);
+    gl.bindVertexArray(null);
+
+    function bindPair(a, b) {
+      var A = sculptVbos[a] || sculptVbos[0];
+      var B = sculptVbos[b] || sculptVbos[0];
+      gl.bindVertexArray(partVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, A.pos);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribDivisor(1, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, A.nrm);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribDivisor(2, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, B.pos);
+      gl.enableVertexAttribArray(3);
+      gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribDivisor(3, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, B.nrm);
+      gl.enableVertexAttribArray(4);
+      gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribDivisor(4, 1);
+    }
+
+    // Dynamic Instance Buffer for 8 Prism Wheel Sapphire Water-Drops (+1 reflection drop)
+    var MAX_DROPS = 10;
+    var dropPosArr = new Float32Array(MAX_DROPS * 4);
+    var dropMetaArr = new Float32Array(MAX_DROPS * 2);
+    var dropPosBuf = gl.createBuffer();
+    var dropMetaBuf = gl.createBuffer();
+    var dropVao = gl.createVertexArray();
+    gl.bindVertexArray(dropVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, dropPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, dropPosArr.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(1, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, dropMetaBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, dropMetaArr.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(2, 1);
+    gl.bindVertexArray(null);
+
+    // Runtime Optical State
+    var W = 402, H = 874, dpr = 2;
+    var slotA = 0, slotB = 0, morphProg = 1.0;
+    var wheelMix = 0.0, wheelTgt = 0.0; // 0 = Specimen Folio, 1 = Prism Wheel
+    var diveMix = 0.0, diveTgt = 0.0;   // 0 = Main Stage, 1 = Dive Reading
+    var slidePull = 1.0, slidePullTgt = 1.0, slideRetractPhase = 0.0;
+    var pendingSculpt = -1;
+    var wheelAngle = 0.0, wheelAngleTgt = 0.0; // module index float (0..8)
+    var curYaw = 0.0, tgtYaw = 0.0;
+    var spineLabels = ['01', '02', '03', '04'];
+    var activeSpineSlot = 3; // 0..3 highlighted on spine
+
+    bindPair(0, 0);
+
+    function resize(logW, logH, nextDpr) {
+      W = logW; H = logH; dpr = nextDpr;
+      var pw = Math.max(2, Math.round(W * dpr));
+      var ph = Math.max(2, Math.round(H * dpr));
+      if (glCanvas.width !== pw || glCanvas.height !== ph) {
+        glCanvas.width = pw;
+        glCanvas.height = ph;
+      }
+      if (hudCanvas.width !== pw || hudCanvas.height !== ph) {
+        hudCanvas.width = pw;
+        hudCanvas.height = ph;
+      }
+      if (sceneTexW !== pw || sceneTexH !== ph) {
+        sceneTexW = pw; sceneTexH = ph;
+        gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, pw, ph, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+      }
+    }
+
+    function folioToScreen(lx, ly, compactScale) {
+      var c = Math.cos(FOLIO_ANG), s = Math.sin(FOLIO_ANG);
+      var fcy = FOLIO_CY * (H / 874);
+      return [
+        FOLIO_CX + (lx * c - ly * s) * compactScale,
+        fcy + (lx * s + ly * c) * compactScale
+      ];
+    }
+
+    function computeWheelGeometry() {
+      var wSmooth = wheelMix * wheelMix * (3.0 - 2.0 * wheelMix);
+      var cx = U.lerp(W + 248.0, W + 36.0, wSmooth);
+      var cy = 468.0 * (H / 874.0);
+      var R  = 258.0 * Math.min(1.0, H / 840.0);
+      return { cx: cx, cy: cy, R: R, wSmooth: wSmooth };
+    }
+
+    var DROP_STEP_ANG = 0.55;
+    var morphFreeze = -1.0;
+
+    function updateDropInstances(wg) {
+      dropPosArr.fill(0);
+      dropMetaArr.fill(0);
+      var visAlphaBase = smoothstepJS(0.08, 0.85, wg.wSmooth) * (1.0 - diveMix);
+      if (visAlphaBase < 0.02) return 0;
+
+      var count = 0;
+      for (var m = 0; m < 8; m++) {
+        // Shortest wrapped delta from current wheelAngle
+        var dIdx = m - wheelAngle;
+        while (dIdx > 4.0) dIdx -= 8.0;
+        while (dIdx < -4.0) dIdx += 8.0;
+        // Asymmetric window [-2.25, +1.45] displays 4 crystal teardrops matching Right Concept 1:1 (dIdx = -2, -1, 0, +1)!
+        if (dIdx < -2.28 || dIdx > 1.48) continue;
+
+        var ang = Math.PI - dIdx * DROP_STEP_ANG;
+        var dx = wg.cx + Math.cos(ang) * wg.R;
+        var dy = wg.cy + Math.sin(ang) * wg.R;
+        var tangRot = ang - Math.PI;
+        var focusK = Math.max(0.0, 1.0 - Math.abs(dIdx) * 1.25);
+        var fadeHi = U.clamp((2.28 + dIdx) / 0.42, 0.0, 1.0);
+        var fadeLo = U.clamp((1.48 - dIdx) / 0.42, 0.0, 1.0);
+        var edgeFade = Math.min(fadeHi, fadeLo);
+        var rad = U.lerp(19.5, 22.8, focusK) * U.lerp(0.55, 1.0, wg.wSmooth);
+
+        var p4 = count * 4, m2 = count * 2;
+        dropPosArr[p4] = dx; dropPosArr[p4 + 1] = dy; dropPosArr[p4 + 2] = rad; dropPosArr[p4 + 3] = tangRot;
+        dropMetaArr[m2] = focusK; dropMetaArr[m2 + 1] = visAlphaBase * edgeFade;
+        count++;
+        if (count >= MAX_DROPS) break;
+      }
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, dropPosBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, dropPosArr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, dropMetaBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, dropMetaArr);
+      return count;
+    }
+
+    function drawHudOverlay(ctx, wg, compactScale) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (diveMix > 0.85) return;
+
+      var stageVis = 1.0 - diveMix;
+      var folioVis = (1.0 - wg.wSmooth) * stageVis;
+      var wheelVis = wg.wSmooth * stageVis;
+
+      ctx.save();
+
+      // 1. Right-Edge Prism Wheel 0.5px Cold-Silver Orbit Arc — cleanly gapped behind each 3D sapphire teardrop!
+      var arcAlpha = U.lerp(0.0, 0.58, wg.wSmooth) * stageVis;
+      if (arcAlpha > 0.02) {
+        var aMin = Math.PI * 0.56, aMax = Math.PI * 1.44;
+        var gaps = [];
+        if (wg.wSmooth > 0.12) {
+          for (var m = 0; m < 8; m++) {
+            var dIdx = m - wheelAngle;
+            while (dIdx > 4.0) dIdx -= 8.0;
+            while (dIdx < -4.0) dIdx += 8.0;
+            if (dIdx < -2.20 || dIdx > 1.40) continue;
+            var ang = Math.PI - dIdx * DROP_STEP_ANG;
+            var focusK = Math.max(0.0, 1.0 - Math.abs(dIdx) * 1.25);
+            var rad = U.lerp(19.5, 22.8, focusK) * U.lerp(0.55, 1.0, wg.wSmooth);
+            var halfSpan = (rad * 1.22) / wg.R;
+            gaps.push([ang - halfSpan * 0.82, ang + halfSpan * 1.18]);
+
+            // Subtle underwater sapphire reflection beneath the lowest drop (matches Right Concept!)
+            if (dIdx > 0.65 && dIdx < 1.35 && wheelVis > 0.25) {
+              var rx = wg.cx + Math.cos(ang) * wg.R - 3.0;
+              var ry = wg.cy + Math.sin(ang) * wg.R + rad * 1.55;
+              var rg = ctx.createRadialGradient(rx, ry, 1.0, rx, ry, rad * 0.95);
+              rg.addColorStop(0, 'rgba(68, 128, 255, ' + (0.24 * wheelVis).toFixed(3) + ')');
+              rg.addColorStop(1, 'rgba(10, 28, 76, 0)');
+              ctx.fillStyle = rg;
+              ctx.beginPath();
+              ctx.ellipse(rx, ry, rad * 0.72, rad * 0.95, -0.25, 0, Math.PI * 2.0);
+              ctx.fill();
+            }
+          }
+          gaps.sort(function (a, b) { return a[0] - b[0]; });
+        }
+
+        ctx.strokeStyle = 'rgba(202, 222, 255, ' + arcAlpha.toFixed(3) + ')';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        var curA = aMin;
+        for (var g = 0; g < gaps.length; g++) {
+          var g0 = Math.max(aMin, gaps[g][0]);
+          var g1 = Math.min(aMax, gaps[g][1]);
+          if (g0 > curA + 0.01) {
+            ctx.moveTo(wg.cx + Math.cos(curA) * wg.R, wg.cy + Math.sin(curA) * wg.R);
+            ctx.arc(wg.cx, wg.cy, wg.R, curA, g0, false);
+          }
+          curA = Math.max(curA, g1);
+        }
+        if (aMax > curA + 0.01) {
+          ctx.moveTo(wg.cx + Math.cos(curA) * wg.R, wg.cy + Math.sin(curA) * wg.R);
+          ctx.arc(wg.cx, wg.cy, wg.R, curA, aMax, false);
+        }
+        ctx.stroke();
+      }
+
+      // 2. Prism Wheel Optical Crosshair Sight Reticle at (296, 468*(H/874)) (Exact match to Right Concept!)
+      if (wheelVis > 0.04) {
+        var vx = 296.0, vy = 468.0 * (H / 874.0), vr = 68.0 * compactScale;
+        ctx.strokeStyle = 'rgba(204, 224, 255, ' + (0.48 * wheelVis).toFixed(3) + ')';
+        ctx.lineWidth = 0.65;
+        ctx.beginPath();
+        ctx.arc(vx, vy, vr, 0, Math.PI * 2.0);
+        // 4 External Cardinal Crosshair Ticks (top, bottom, left, right — zero inner clutter!)
+        var tIn = vr - 3.0, tOut = vr + 19.0;
+        ctx.moveTo(vx, vy - tOut); ctx.lineTo(vx, vy - tIn);
+        ctx.moveTo(vx, vy + tIn);  ctx.lineTo(vx, vy + tOut);
+        ctx.moveTo(vx - tOut, vy); ctx.lineTo(vx - tIn, vy);
+        ctx.moveTo(vx + tIn, vy);  ctx.lineTo(vx + tOut, vy);
+        ctx.stroke();
+      }
+
+      // 3. Specimen Folio Engraved Spine Numbers (01 | 02 | 03 | 04) + Bottom-Right Angled 0.5px Leader Line!
+      if (folioVis > 0.04) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (var k = 0; k < 4; k++) {
+          var sRef = W / 402.0;
+          var ly = (-90.0 + k * 60.0) * 0.668 * sRef;
+          var sp = folioToScreen(-68.0 * 0.668 * sRef, ly, compactScale);
+          ctx.save();
+          ctx.translate(sp[0], sp[1]);
+          ctx.rotate(FOLIO_ANG);
+          var isOn = (k === activeSpineSlot);
+          ctx.font = (isOn ? '500 11px ' : '300 10px ') + '"Jost", sans-serif';
+          ctx.fillStyle = isOn
+            ? ('rgba(248, 252, 255, ' + (0.96 * folioVis).toFixed(3) + ')')
+            : ('rgba(196, 218, 255, ' + (0.62 * folioVis).toFixed(3) + ')');
+          ctx.fillText(spineLabels[k], 0, 0);
+          ctx.restore();
+        }
+
+        if (false) {
+        var pStart = folioToScreen(52.0, 136.0, compactScale);
+        var capY = H - (H < 760 ? 112.0 : 140.0);
+        var pKnee  = [Math.min(W - 36.0, pStart[0] + 46.0), capY];
+        var pEnd   = [Math.min(pKnee[0] - 42.0, 268.0), capY];
+        ctx.strokeStyle = 'rgba(204, 222, 255, ' + (0.58 * folioVis).toFixed(3) + ')';
+        ctx.lineWidth = 0.65;
+        ctx.beginPath();
+        ctx.moveTo(pStart[0], pStart[1]);
+        ctx.lineTo(pKnee[0], pKnee[1]);
+        ctx.lineTo(pEnd[0], pEnd[1]);
+        ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function smoothstepJS(e0, e1, x) {
+      var t = U.clamp((x - e0) / (e1 - e0), 0.0, 1.0);
+      return t * t * (3.0 - 2.0 * t);
+    }
+
+    return {
+      resize: resize,
+      setMorphMix: function (mixVal, sculptFrom, sculptTo, sculptT) {
+        wheelMix = wheelTgt = U.clamp(mixVal, 0.0, 1.0);
+        diveMix = diveTgt = 0.0;
+        if (sculptFrom != null && sculptTo != null) {
+          slotA = sculptFrom; slotB = sculptTo;
+          morphProg = U.clamp(sculptT != null ? sculptT : 0.52, 0.0, 1.0);
+          morphFreeze = morphProg;
+          bindPair(slotA, slotB);
+        }
+      },
+      setMode: function (mode, snap) {
+        morphFreeze = -1.0;
+        // mode: 'folio' | 'wheel' | 'dive'
+        wheelTgt = (mode === 'wheel') ? 1.0 : 0.0;
+        diveTgt  = (mode === 'dive')  ? 1.0 : 0.0;
+        if (snap) { wheelMix = wheelTgt; diveMix = diveTgt; }
+      },
+      selectSlide: function (sculptId, spineSlotIdx, labels4, animatePull) {
+        spineLabels = labels4 || spineLabels;
+        activeSpineSlot = U.clamp(spineSlotIdx || 0, 0, 3);
+        if (animatePull && wheelTgt < 0.5) {
+          // Physical retract-then-pull glass slide spring animation!
+          slideRetractPhase = 1.0;
+          slidePullTgt = 0.08;
+          pendingSculpt = sculptId;
+        } else {
+          pendingSculpt = -1;
+          slidePull = 1.0; slidePullTgt = 1.0;
+          if (sculptId !== slotB) {
+            slotA = slotB; slotB = sculptId; morphProg = animatePull ? 0.0 : 1.0;
+            bindPair(slotA, slotB);
+          }
+        }
+      },
+      setWheelTarget: function (modFloatIdx, previewSculptId, snap) {
+        wheelAngleTgt = modFloatIdx;
+        if (snap) wheelAngle = modFloatIdx;
+        if (previewSculptId != null && previewSculptId !== slotB) {
+          slotA = morphProg < 0.5 ? slotA : slotB;
+          slotB = previewSculptId;
+          morphProg = snap ? 1.0 : 0.0;
+          bindPair(slotA, slotB);
+        }
+      },
+      nudgeSlidePull: function (pullVal) {
+        slidePullTgt = U.clamp(pullVal, 0.05, 1.25);
+      },
+      nudgeYaw: function (dx) {
+        tgtYaw = U.clamp(tgtYaw + dx * 0.008, -0.85, 0.85);
+      },
+      releaseYaw: function () { tgtYaw = 0.0; },
+      hitSpineSlot: function (px, py) {
+        if (wheelMix > 0.35 || diveMix > 0.35) return -1;
+        var compactScale = H < 760 ? 0.88 : 1.0;
+        for (var k = 0; k < 4; k++) {
+          var sRef = W / 402.0; var sp = folioToScreen(-68.0 * 0.668 * sRef, (-90.0 + k * 60.0) * 0.668 * sRef, compactScale);
+          if (Math.hypot(px - sp[0], py - sp[1]) < 28.0) return k;
+        }
+        return -1;
+      },
+      hitPulledSlide: function (px, py) {
+        if (wheelMix > 0.35 || diveMix > 0.35) return false;
+        var compactScale = H < 760 ? 0.88 : 1.0;
+        var c = Math.cos(-FOLIO_ANG), s = Math.sin(-FOLIO_ANG);
+        var dx = (px - FOLIO_CX) / compactScale;
+        var dy = (py - FOLIO_CY * (H / 874.0)) / compactScale;
+        var lx = dx * c - dy * s;
+        var ly = dx * s + dy * c;
+        return (lx > -52 && lx < 135 && ly > -265 && ly < -118);
+      },
+      hitRightWheelEdge: function (px) {
+        return (wheelMix < 0.5 && diveMix < 0.3 && px > W - 36);
+      },
+      hitWheelDropOrCenter: function (px, py) {
+        if (wheelMix < 0.55) return null;
+        var wg = computeWheelGeometry();
+        // Check crosshair vignette or focused apex drop
+        if (Math.hypot(px - 296.0, py - 468.0 * (H / 874.0)) < 78.0) return { type: 'open' };
+        for (var m = 0; m < 8; m++) {
+          var dIdx = m - wheelAngle;
+          while (dIdx > 4.0) dIdx -= 8.0;
+          while (dIdx < -4.0) dIdx += 8.0;
+          if (dIdx < -2.3 || dIdx > 1.5) continue;
+          var ang = Math.PI - dIdx * DROP_STEP_ANG;
+          var dx = wg.cx + Math.cos(ang) * wg.R;
+          var dy = wg.cy + Math.sin(ang) * wg.R;
+          if (Math.hypot(px - dx, py - dy) < 36.0) {
+            return Math.abs(dIdx) < 0.35 ? { type: 'open' } : { type: 'focus', modIdx: m };
+          }
+        }
+        return null;
+      },
+      metrics: function () {
+        return {
+          webgl2: true,
+          particles: N_PART,
+          wheelMix: Number(wheelMix.toFixed(3)),
+          slidePull: Number(slidePull.toFixed(3)),
+          glError: gl.getError(),
+          shaderErrors: glErrList.length
+        };
+      },
+      render: function (dt, t) {
+        morphProg = morphFreeze >= 0.0 ? morphFreeze : Math.min(1.0, morphProg + dt / 0.72);
+        wheelMix  = U.damp(wheelMix, wheelTgt, 6.2, dt);
+        diveMix   = U.damp(diveMix, diveTgt, 6.8, dt);
+        wheelAngle = U.damp(wheelAngle, wheelAngleTgt, 7.5, dt);
+        curYaw    = U.damp(curYaw, tgtYaw, 6.5, dt);
+
+        if (slideRetractPhase > 0.0) {
+          slidePull = U.damp(slidePull, slidePullTgt, 14.0, dt);
+          if (slidePull < 0.22 && pendingSculpt >= 0) {
+            slotA = slotB; slotB = pendingSculpt; morphProg = 0.0;
+            bindPair(slotA, slotB);
+            pendingSculpt = -1;
+            slidePullTgt = 1.0;
+            slideRetractPhase = 0.0;
+          }
+        } else {
+          slidePull = U.damp(slidePull, slidePullTgt, 8.2, dt);
+        }
+
+        var compactScale = H < 760 ? 0.88 : 1.0;
+        var fcy = FOLIO_CY * (H / 874.0);
+        var wg = computeWheelGeometry();
+
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        gl.clearColor(0.007, 0.014, 0.035, 1.0);
+        gl.clearDepth(1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        // Pass 0: Silk Ocean Swells & Smoky Sea-Floor Mist
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.useProgram(progOcean.p);
+        gl.uniform2f(progOcean.u.uSize, W, H);
+        gl.uniform1f(progOcean.u.uTime, t);
+        gl.uniform1f(progOcean.u.uWheelMix, wheelMix);
+        gl.uniform1f(progOcean.u.uDiveMix, diveMix);
+        gl.bindVertexArray(quadVao);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        // Pass 1: 32,768 Z-Buffered 3D Symbolic Sculpture + Right-Edge Folio ASCII & #1845ff Squares + Ghost Slide Imprint
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LEQUAL);
+        gl.depthMask(true);
+        gl.useProgram(progPart.p);
+        gl.uniform2f(progPart.u.uSize, W, H);
+        gl.uniform1f(progPart.u.uTime, t);
+        gl.uniform1f(progPart.u.uMorph, morphProg);
+        gl.uniform1f(progPart.u.uWheelMix, wheelMix);
+        gl.uniform1f(progPart.u.uSlidePull, slidePull);
+        gl.uniform1f(progPart.u.uDiveMix, diveMix);
+        gl.uniform1f(progPart.u.uYaw, curYaw);
+        gl.uniform1f(progPart.u.uHideFolioCloud, (slotB === 0 && morphProg > 0.5) ? 1.0 : 0.0);
+        gl.uniform2f(progPart.u.uFolioCenter, FOLIO_CX, fcy);
+        gl.uniform1f(progPart.u.uFolioAng, FOLIO_ANG);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+        gl.uniform1i(progPart.u.uAtlas, 0);
+        gl.bindVertexArray(partVao);
+        if (!(slotB === 0 && morphProg > 0.5 && wheelMix < 0.02)) { gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, N_PART); }
+
+        // Copy current framebuffer into sceneTex so Sea-Glass Folio & Sapphire Water-Drops refract real background!
+        gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+        gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, glCanvas.width, glCanvas.height);
+
+        // Pass 2: Thick Refractive Sapphire-Cobalt Specimen Folio Case & Sliding Frosted Sea-Glass Slide!
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(progFolio.p);
+        gl.uniform2f(progFolio.u.uSize, W, H);
+        gl.uniform1f(progFolio.u.uTime, t);
+        gl.uniform1f(progFolio.u.uWheelMix, wheelMix);
+        gl.uniform1f(progFolio.u.uSlidePull, slidePull);
+        gl.uniform1f(progFolio.u.uDiveMix, diveMix);
+        gl.uniform2f(progFolio.u.uFolioCenter, FOLIO_CX, fcy);
+        gl.uniform1f(progFolio.u.uFolioAng, FOLIO_ANG);
+        gl.uniform1f(progFolio.u.uIsMedusa, (slotB === 0) ? 1.0 : 0.0);
+        gl.uniform1f(progFolio.u.uYaw, curYaw);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+        gl.uniform1i(progFolio.u.uSceneTex, 0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+        gl.uniform1i(progFolio.u.uAtlas, 1);
+        gl.bindVertexArray(quadVao);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        // Pass 3: 8 Tangentially-Aligned 3D Refractive Sapphire Teardrops on the Right-Edge Prism Wheel!
+        var nDrops = updateDropInstances(wg);
+        if (nDrops > 0) {
+          gl.useProgram(progDrops.p);
+          gl.uniform2f(progDrops.u.uSize, W, H);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+          gl.uniform1i(progDrops.u.uSceneTex, 0);
+          gl.bindVertexArray(dropVao);
+          gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nDrops);
+        }
+
+        gl.bindVertexArray(null);
+        drawHudOverlay(hudCtx, wg, compactScale);
+      }
+    };
+  }
+
+  return { create: create };
+})();
+
+
+/* ====== c_folio_ui.js ====== */
+'use strict';
+/* ============================================================================
+   c_folio_ui.js — Unified Controller for Specimen Folio × Prism Wheel × Dive
+   - Physically damped slide-pull & Prism Wheel inertia spin
+   - Full 8-Module Business Loop (Role, Filter, Compose, Star, PNG Export, Dive)
+   - Deterministic window.DP Audit & Automation API
+   ============================================================================ */
+(function () {
+  var phone = document.getElementById('phone');
+  var glCanvas = document.getElementById('gl');
+  var hudCanvas = document.getElementById('hud');
+  var ui = document.getElementById('ui');
+
+  var W = 402, H = 874, dpr = 2, scaleCss = 1;
+  var engine = FOLIO_PRISM_GL.create(glCanvas, hudCanvas);
+
+  // Application State
+  // Default boot: 01 · COLLECTIONS, Specimen #04 (index 3 -> Long-Tentacled Medusa Jellyfish, 1:1 Left Concept!)
+  var curMode = 'folio'; // 'folio' | 'wheel' | 'dive'
+  var curModIdx = 0;
+  var curSlideIdx = 3;
+  var curRoleId = 'companion';
+  var curFilter = '全部';
+  var composeOpen = false;
+
+  function el(tag, cls, html, parent) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null && html !== '') n.innerHTML = html;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function onTap(node, fn) {
+    var sx = 0, sy = 0, down = false, lastFire = 0;
+    node.addEventListener('pointerdown', function (e) { down = true; sx = e.clientX; sy = e.clientY; });
+    node.addEventListener('pointerup', function (e) {
+      if (!down) return;
+      down = false;
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 14) { lastFire = performance.now(); e.stopPropagation(); fn(e); }
+    });
+    node.addEventListener('click', function (e) {
+      if (performance.now() - lastFire < 360) return;
+      lastFire = performance.now();
+      e.stopPropagation();
+      fn(e);
+    });
+  }
+
+  /* ---------------- Build Frameless DOM ---------------- */
+  var topNav = el('div', 'topNav', '', ui);
+  var backBtn = el('button', 'backLink hit', '空间', topNav);
+  var topRight = el('div', 'topRightActs', '', topNav);
+  var roleBtn = el('button', 'topAct hit', 'name ▾', topRight);
+  var addBtn  = el('button', 'topAct hit', '+ 封片', topRight);
+  var modeBtn = el('button', 'topAct hit', '星盘 ◈', topRight);
+
+  var roleMenu = el('div', 'popMenu', '', ui);
+  var filterMenu = el('div', 'filterMenu', '', ui);
+
+  var posterMast = el('div', 'posterMast',
+    '<div class="mastKicker" id="mastKicker">01 · COLLECTIONS</div>' +
+    '<div class="mastScript" id="mastScript">Specimen<span>Folio</span></div>',
+    ui
+  );
+  var elKicker = posterMast.querySelector('#mastKicker');
+  var elScript = posterMast.querySelector('#mastScript');
+
+  var bottomPlaque = el('div', 'bottomPlaque',
+    '<div class="bpKicker" id="bpKicker"></div>' +
+    '<div class="bpExcerpt" id="bpExcerpt"></div>' +
+    '<div class="bpLinks" id="bpLinks"></div>',
+    ui
+  );
+  var bpKicker  = bottomPlaque.querySelector('#bpKicker');
+  var bpExcerpt = bottomPlaque.querySelector('#bpExcerpt');
+  var bpLinks   = bottomPlaque.querySelector('#bpLinks');
+
+  // Layer 3: Slide-Through Dive Stage
+  var diveStage = el('div', 'diveStage',
+    '<div class="dvHeader">' +
+      '<button type="button" class="dvBack hit" id="dvBack">收回标本匣</button>' +
+      '<span class="dvCode" id="dvCode"></span>' +
+    '</div>' +
+    '<div class="dvScroll scrollArea" id="dvScroll"></div>' +
+    '<div class="dvFoot">' +
+      '<button type="button" class="bpLink hit" id="dvPrev">‹ 上一玻片</button>' +
+      '<span class="dvIdxTxt" id="dvIdxTxt">01 / 05</span>' +
+      '<button type="button" class="bpLink hit" id="dvNext">下一玻片 ›</button>' +
+    '</div>',
+    ui
+  );
+  var dvCode   = diveStage.querySelector('#dvCode');
+  var dvScroll = diveStage.querySelector('#dvScroll');
+  var dvIdxTxt = diveStage.querySelector('#dvIdxTxt');
+
+  // Frameless Slide Composer
+  var composeVeil = el('div', 'composeVeil',
+    '<div class="cpHead"><button type="button" class="dvBack hit" id="cpClose">标本匣</button><span class="cpTitle" id="cpTitle">封存新海玻璃玻片</span></div>' +
+    '<textarea class="cpArea" id="cpArea"></textarea>' +
+    '<div class="cpFoot"><button type="button" class="bpLink pri hit" id="cpSave">凝成标本玻片 ›</button></div>',
+    ui
+  );
+  var cpTitle = composeVeil.querySelector('#cpTitle');
+  var cpArea  = composeVeil.querySelector('#cpArea');
+
+  var toastEl = el('div', 'toast', '', ui);
+  var toastTm = 0;
+  function sayToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTm);
+    toastTm = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+  }
+
+  function closeMenus() {
+    roleMenu.classList.remove('open');
+    filterMenu.classList.remove('open');
+  }
+
+  function getActiveList() {
+    var mod = FDATA.getModule(curModIdx);
+    var list = FDATA.getRecords(mod.id, curFilter);
+    if (!list.length) list = FDATA.getRecords(mod.id, '全部');
+    return list;
+  }
+
+  function computeSpineWindow(total, cur) {
+    if (total <= 4) {
+      var lbs = ['01', '02', '03', '04'];
+      for (var i = 0; i < 4; i++) lbs[i] = U.pad2(i + 1);
+      return { start: 0, slot: U.clamp(cur, 0, 3), labels: lbs };
+    }
+    var start = U.clamp(cur - 2, 0, total - 4);
+    if (cur === 3 && start === 1) start = 0; // Keep 01|02|03|04 when on Specimen 04!
+    return {
+      start: start,
+      slot: cur - start,
+      labels: [U.pad2(start + 1), U.pad2(start + 2), U.pad2(start + 3), U.pad2(start + 4)]
+    };
+  }
+
+  /* ---------------- Sync UI & 3D Optical Engine ---------------- */
+  function syncUI(animateSlide) {
+    var mod = FDATA.getModule(curModIdx);
+    var roleObj = FDATA.ROLES.find(function (r) { return r.id === curRoleId; }) || FDATA.ROLES[0];
+    var list = getActiveList();
+    curSlideIdx = U.clamp(curSlideIdx, 0, Math.max(0, list.length - 1));
+    var rec = list[curSlideIdx] || list[0];
+
+    phone.setAttribute('data-mode', curMode);
+    backBtn.textContent = (curMode === 'wheel') ? '标本匣' : '空间';
+    modeBtn.style.display = (curMode === 'wheel') ? 'none' : '';
+    roleBtn.textContent = roleObj.name + ' ▾';
+    modeBtn.textContent = curMode === 'wheel' ? '标本匣 ◈' : '星盘 ◈';
+    modeBtn.classList.toggle('on', curMode === 'wheel');
+
+    if (curMode === 'wheel') {
+      elKicker.textContent = '08 · ARCHIVE · 八域星盘';
+      elScript.innerHTML = 'Prism<span>Wheel</span>';
+
+      bpKicker.textContent = mod.code + ' · ' + mod.en + ' · ' + mod.zh;
+      bpExcerpt.textContent = mod.wheelLine;
+      bpLinks.innerHTML = '';
+      var openFolioBtn = el('button', 'bpLink pri hit', '展开标本匣 ›', bpLinks);
+      onTap(openFolioBtn, function () { switchMode('folio', false); });
+
+      engine.setMode('wheel', false);
+      engine.setWheelTarget(curModIdx, mod.wheelSculpt, false);
+    } else if (curMode === 'folio') {
+      elKicker.textContent = mod.code + ' · ' + mod.en + ' · ' + mod.zh;
+      elScript.innerHTML = mod.folioScriptA + '<span>' + mod.folioScriptB + '</span>';
+
+      bpKicker.textContent = rec.tag;
+      bpExcerpt.textContent = rec.excerpt;
+      bpLinks.innerHTML = '';
+
+      var bRead = el('button', 'bpLink pri hit', '翻阅细读 ›', bpLinks);
+      var bPrev = el('button', 'bpLink hit', '上一片', bpLinks);
+      var bNext = el('button', 'bpLink hit', '下一片', bpLinks);
+      var bFilt = el('button', 'bpLink hit', (curFilter === '全部' ? '筛选' : curFilter) + ' ▾', bpLinks);
+
+      onTap(bRead, function () { switchMode('dive', false); });
+      onTap(bPrev, function () { stepSlide(-1); });
+      onTap(bNext, function () { stepSlide(1); });
+      onTap(bFilt, function () { buildFilterMenu(mod); filterMenu.classList.toggle('open'); });
+
+      var sw = computeSpineWindow(list.length, curSlideIdx);
+      engine.setMode('folio', false);
+      engine.selectSlide(rec.sculptId, sw.slot, sw.labels, !!animateSlide);
+    } else {
+      // Dive-Read Stage
+      engine.setMode('dive', false);
+      renderDiveStage(mod, list, rec);
+    }
+  }
+
+  function renderDiveStage(mod, list, rec) {
+    var roleObj = FDATA.ROLES.find(function (r) { return r.id === rec.role; }) || FDATA.ROLES[0];
+    dvCode.textContent = rec.tag;
+    dvIdxTxt.textContent = U.pad2(curSlideIdx + 1) + ' / ' + U.pad2(list.length);
+
+    var plateHtml = rec.hasArt
+      ? '<img class="dvPlateImg" alt="" src="' + FDATA.renderSeaPlate(curSlideIdx + curModIdx * 7 + 1, rec.tag) + '">'
+      : '';
+
+    dvScroll.innerHTML =
+      '<div class="dvDateBig">' + U.esc(rec.date) + '</div>' +
+      '<div class="dvMetaLine">' + U.esc(mod.zh) + ' · ' + U.esc(rec.cat) + ' · ' + U.esc(rec.time) + ' · ' + U.esc(roleObj.name) + '</div>' +
+      (rec.context ? '<div class="dvContext">' + U.esc(rec.context) + '</div>' : '') +
+      '<div class="dvBody">' + U.esc(rec.body) + '</div>' +
+      plateHtml +
+      (rec.whisper ? '<div class="dvWhisper">' + U.esc(roleObj.name) + '回响 · ' + U.esc(rec.whisper) + '</div>' : '') +
+      '<div class="dvActRow" id="dvActs"></div>';
+
+    var actBox = dvScroll.querySelector('#dvActs');
+    var starBtn = el('button', 'bpLink pri hit', rec.starred ? '★ 已星标珍藏' : '☆ 设为星标标本', actBox);
+    var cardBtn = el('button', 'bpLink hit', '导出海玻璃标本卡', actBox);
+    var copyBtn = el('button', 'bpLink hit', '复制铭文与回响', actBox);
+
+    onTap(starBtn, function () {
+      rec.starred = !rec.starred;
+      sayToast(rec.starred ? '已标记为星标标本玻片' : '已取消星标');
+      renderDiveStage(mod, list, rec);
+    });
+    onTap(cardBtn, function () {
+      exportSpecimenCardPng(mod, rec);
+    });
+    onTap(copyBtn, function () {
+      try { if (navigator.clipboard) navigator.clipboard.writeText(rec.body + '\n' + (rec.whisper || '')); } catch (e) {}
+      sayToast('已复制标本原文与回响');
+    });
+  }
+
+  function exportSpecimenCardPng(mod, rec) {
+    var cv = document.createElement('canvas');
+    cv.width = 720; cv.height = 960;
+    var g = cv.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, 960);
+    bg.addColorStop(0, '#020510');
+    bg.addColorStop(0.6, '#07173b');
+    bg.addColorStop(1, '#02040c');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 720, 960);
+    g.strokeStyle = 'rgba(154,188,255,0.32)';
+    g.lineWidth = 1;
+    g.strokeRect(36, 36, 648, 888);
+    g.fillStyle = '#1845ff';
+    g.fillRect(36, 36, 84, 3);
+    g.fillStyle = 'rgba(196,216,252,0.75)';
+    g.font = '400 18px "Jost", sans-serif';
+    g.fillText(mod.code + ' · ' + mod.en + ' · ' + rec.tag, 68, 102);
+    g.fillStyle = '#f4f8ff';
+    g.font = '300 28px serif';
+    var txt = rec.body;
+    var y = 190;
+    for (var i = 0; i < txt.length; i += 20) {
+      g.fillText(txt.slice(i, i + 20), 68, y);
+      y += 48;
+    }
+    try {
+      var a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = 'specimen_' + rec.id + '.png';
+      a.click();
+    } catch (e) {}
+    sayToast('已生成海玻璃标本长图并保存本地');
+  }
+
+  function buildRoleMenu() {
+    roleMenu.innerHTML = '';
+    FDATA.ROLES.forEach(function (r) {
+      var b = el('button', 'popOpt hit' + (r.id === curRoleId ? ' on' : ''), r.name + ' · ' + r.en, roleMenu);
+      onTap(b, function () {
+        curRoleId = r.id;
+        closeMenus();
+        syncUI(false);
+        sayToast('已切换陪伴视角：' + r.name);
+      });
+    });
+  }
+
+  function buildFilterMenu(mod) {
+    filterMenu.innerHTML = '';
+    mod.filters.forEach(function (f) {
+      var b = el('button', 'popOpt hit' + (f === curFilter ? ' on' : ''), f, filterMenu);
+      onTap(b, function () {
+        curFilter = f;
+        curSlideIdx = 0;
+        closeMenus();
+        syncUI(true);
+      });
+    });
+  }
+
+  function switchMode(nextMode, snap) {
+    closeMenus();
+    composeOpen = false;
+    composeVeil.classList.remove('open');
+    curMode = nextMode;
+    if (snap) {
+      engine.setMode(nextMode, true);
+      if (nextMode === 'wheel') {
+        var wm = FDATA.getModule(curModIdx);
+        engine.setWheelTarget(curModIdx, wm.wheelSculpt, true);
+      }
+    }
+    syncUI(false);
+  }
+
+  function stepSlide(delta) {
+    var list = getActiveList();
+    if (!list.length) return;
+    curSlideIdx = U.mod(curSlideIdx + delta, list.length);
+    syncUI(curMode === 'folio');
+  }
+
+  function stepModuleOnWheel(nextModIdx, snap) {
+    curModIdx = U.mod(nextModIdx, FDATA.MODULES.length);
+    curFilter = '全部';
+    curSlideIdx = curModIdx === 0 ? 3 : 0; // Default Collections to iconic Specimen 04 Medusa!
+    var mod = FDATA.getModule(curModIdx);
+    engine.setWheelTarget(curModIdx, mod.wheelSculpt, !!snap);
+    syncUI(false);
+  }
+
+  /* ---------------- Wire Top & Dive Buttons ---------------- */
+  onTap(backBtn, function () {
+    if (curMode === 'wheel') { switchMode('folio', false); return; }
+    var exited = false;
+    try { var hb = window.PGY_HOST_BRIDGE || (window.parent && window.parent !== window && window.parent.PGY_HOST_BRIDGE); if (hb && hb.closeOverlay) { hb.closeOverlay(); exited = true; } } catch (e) {}
+    try { if (!exited && window.parent && window.parent !== window && window.parent.closeOfflineStageOverlay) { window.parent.closeOfflineStageOverlay(); exited = true; } } catch (e) {}
+    if (window.__PGY_MPA_RETURN__ && window.parent === window) { window.__PGY_MPA_RETURN__(); return; } if (window.parent && window.parent !== window) { try { window.parent.postMessage({ type: 'PGY_STAGE_EXIT', route: 'close-stage' }, '*'); exited = true; } catch (e) {} }
+    if (!exited) sayToast('已同步标本匣 · 返回共同空间');
+  });
+  onTap(roleBtn, function () {
+    filterMenu.classList.remove('open');
+    buildRoleMenu();
+    roleMenu.classList.toggle('open');
+  });
+  onTap(addBtn, function () {
+    closeMenus();
+    var mod = FDATA.getModule(curModIdx);
+    composeOpen = !composeOpen;
+    cpTitle.textContent = '封入《' + mod.zh + '》新玻片';
+    cpArea.placeholder = mod.composePlaceholder;
+    composeVeil.classList.toggle('open', composeOpen);
+  });
+  onTap(modeBtn, function () {
+    switchMode(curMode === 'wheel' ? 'folio' : 'wheel', false);
+  });
+
+  onTap(diveStage.querySelector('#dvBack'), function () { switchMode('folio', false); });
+  onTap(diveStage.querySelector('#dvPrev'), function () { stepSlide(-1); });
+  onTap(diveStage.querySelector('#dvNext'), function () { stepSlide(1); });
+
+  onTap(composeVeil.querySelector('#cpClose'), function () {
+    composeOpen = false;
+    composeVeil.classList.remove('open');
+  });
+  onTap(composeVeil.querySelector('#cpSave'), function () {
+    var v = cpArea.value.trim();
+    if (!v) return;
+    var mod = FDATA.getModule(curModIdx);
+    var arr = FDATA.DB[mod.id];
+    var newNo = U.pad2(arr.length + 1);
+    arr.unshift({
+      id: mod.id.slice(0, 1) + Date.now(),
+      tag: mod.en.slice(0, 8) + ' ' + newNo + ' · NEW',
+      cat: mod.filters[1] || '今天',
+      date: '11.27',
+      time: '刚刚封存',
+      role: curRoleId,
+      sculptId: mod.wheelSculpt,
+      excerpt: v.slice(0, 44),
+      body: v,
+      context: '亲手封入深海海玻璃标本匣',
+      whisper: '这枚刚封好的新玻片还带着手心的温度，我替你排在第一格了。',
+      starred: true,
+      hasArt: false
+    });
+    cpArea.value = '';
+    composeOpen = false;
+    composeVeil.classList.remove('open');
+    curFilter = '全部';
+    curSlideIdx = 0;
+    if (curMode === 'wheel') curMode = 'folio';
+    syncUI(true);
+    sayToast('已凝结为新海玻璃标本玻片');
+  });
+
+  /* ---------------- Physical Touch Gestures on Canvas ---------------- */
+  var ptrId = null, sx0 = 0, sy0 = 0, lx = 0, ly = 0, moved = false, dragAccumY = 0;
+  function toLocal(ev) {
+    var r = phone.getBoundingClientRect();
+    return {
+      x: (ev.clientX - r.left) / (r.width || W) * W,
+      y: (ev.clientY - r.top) / (r.height || H) * H
+    };
+  }
+
+  glCanvas.addEventListener('pointerdown', function (ev) {
+    closeMenus();
+    if (curMode === 'dive' || composeOpen) return;
+    ptrId = ev.pointerId;
+    try { glCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    var p = toLocal(ev);
+    sx0 = lx = p.x; sy0 = ly = p.y; moved = false; dragAccumY = 0;
+  });
+
+  glCanvas.addEventListener('pointermove', function (ev) {
+    if (ptrId !== ev.pointerId) return;
+    var p = toLocal(ev);
+    var dx = p.x - lx, dy = p.y - ly;
+    lx = p.x; ly = p.y;
+    if (Math.hypot(p.x - sx0, p.y - sy0) > 8) moved = true;
+    if (!moved) return;
+
+    if (curMode === 'folio') {
+      // Swipe inward from right edge -> open Prism Wheel!
+      if (sx0 > W - 54 && (p.x - sx0) < -36) {
+        ptrId = null;
+        switchMode('wheel', false);
+        return;
+      }
+      if (Math.abs(dy) > Math.abs(dx)) {
+        // Physical pull on the sea-glass slide!
+        var pullLive = 1.0 - (p.y - sy0) / 140.0;
+        engine.nudgeSlidePull(pullLive);
+      } else {
+        engine.nudgeYaw(dx);
+      }
+    } else if (curMode === 'wheel') {
+      // Spin the 8-drop Prism Wheel smoothly along the arc!
+      dragAccumY += dy;
+      if (Math.abs(dragAccumY) > 46) {
+        var dir = dragAccumY > 0 ? -1 : 1;
+        dragAccumY = 0;
+        stepModuleOnWheel(curModIdx + dir, false);
+      }
+    }
+  });
+
+  function onPtrEnd(ev) {
+    if (ptrId !== ev.pointerId) return;
+    ptrId = null;
+    var p = toLocal(ev);
+    engine.releaseYaw();
+
+    if (curMode === 'folio') {
+      var totalDy = p.y - sy0;
+      if (!moved) {
+        // 1. Check 01|02|03|04 spine tap!
+        var spHit = engine.hitSpineSlot(p.x, p.y);
+        if (spHit >= 0) {
+          var list = getActiveList();
+          var sw = computeSpineWindow(list.length, curSlideIdx);
+          var targetIdx = U.clamp(sw.start + spHit, 0, list.length - 1);
+          if (targetIdx !== curSlideIdx) {
+            curSlideIdx = targetIdx;
+            syncUI(true);
+          } else {
+            switchMode('dive', false);
+          }
+          return;
+        }
+        // 2. Check right-edge Prism Wheel sliver tap!
+        if (engine.hitRightWheelEdge(p.x)) {
+          switchMode('wheel', false);
+          return;
+        }
+        // 3. Check pulled sea-glass slide tap -> glide through slide into Dive-Read!
+        if (engine.hitPulledSlide(p.x, p.y)) {
+          switchMode('dive', false);
+          return;
+        }
+      } else {
+        if (totalDy < -68 && engine.hitPulledSlide(sx0, sy0)) {
+          // Pulled glass slide all the way up -> Dive-Read!
+          engine.nudgeSlidePull(1.0);
+          switchMode('dive', false);
+          return;
+        } else if (Math.abs(totalDy) > 48) {
+          stepSlide(totalDy < 0 ? 1 : -1);
+          return;
+        }
+        engine.nudgeSlidePull(1.0);
+      }
+    } else if (curMode === 'wheel') {
+      if (!moved) {
+        var hitW = engine.hitWheelDropOrCenter(p.x, p.y);
+        if (hitW) {
+          if (hitW.type === 'open') switchMode('folio', false);
+          else stepModuleOnWheel(hitW.modIdx, false);
+        } else if (p.x < 130) {
+          switchMode('folio', false);
+        }
+      } else if ((p.x - sx0) < -55) {
+        // Pull inward -> unfold into Specimen Folio!
+        switchMode('folio', false);
+      }
+    }
+  }
+  glCanvas.addEventListener('pointerup', onPtrEnd);
+  glCanvas.addEventListener('pointercancel', onPtrEnd);
+
+  glCanvas.addEventListener('wheel', function (ev) {
+    if (curMode === 'dive' || composeOpen) return;
+    ev.preventDefault();
+    if (curMode === 'wheel') stepModuleOnWheel(curModIdx + (ev.deltaY > 0 ? 1 : -1), false);
+    else stepSlide(ev.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+
+  /* ---------------- Viewport Layout (Strict 9:19.5 Mobile Frame on Desktop!) ---------------- */
+  function layout() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.45);
+    if (vw <= 500) {
+      W = vw; H = vh; scaleCss = 1;
+      phone.classList.remove('framed');
+      phone.style.width = W + 'px';
+      phone.style.height = H + 'px';
+      phone.style.transform = 'none';
+    } else {
+      W = 402; H = 874;
+      scaleCss = Math.min((vw - 36) / W, (vh - 36) / H, 1.0);
+      phone.classList.add('framed');
+      phone.style.width = W + 'px';
+      phone.style.height = H + 'px';
+      phone.style.transform = 'scale(' + scaleCss.toFixed(4) + ')';
+    }
+    var compact = H < 760;
+    phone.classList.toggle('compact', compact);
+    phone.style.setProperty('--safeTop', (compact ? 24 : 42) + 'px');
+    phone.style.setProperty('--safeBot', (compact ? 14 : 26) + 'px');
+    engine.resize(W, H, dpr);
+  }
+  window.addEventListener('resize', layout);
+
+  /* ---------------- Deterministic DP Audit & Verification API ---------------- */
+  var fpsSmooth = 60;
+  window.DP = {
+    check: function () {
+      var m = engine.metrics();
+      if (m.glError !== 0 || m.shaderErrors !== 0) return 'GL_ERR';
+      var sr = phone.getBoundingClientRect();
+      var pad = 2 * scaleCss;
+      var els = [topNav, posterMast, bottomPlaque];
+      if (curMode === 'dive') els = [diveStage.querySelector('.dvHeader'), diveStage.querySelector('.dvFoot')];
+      for (var i = 0; i < els.length; i++) {
+        var node = els[i];
+        if (!node) continue;
+        var st = getComputedStyle(node);
+        if (st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) continue;
+        var r = node.getBoundingClientRect();
+        if (r.left < sr.left - pad || r.right > sr.right + pad || r.top < sr.top - pad || r.bottom > sr.bottom + pad) {
+          return 'CLIP:' + node.className;
+        }
+      }
+      return 'clean';
+    },
+    info: function () {
+      var mod = FDATA.getModule(curModIdx);
+      return {
+        ok: DP.check() === 'clean',
+        status: DP.check(),
+        mode: curMode,
+        module: mod.id,
+        moduleCode: mod.code,
+        slideIdx: curSlideIdx,
+        fps: Math.round(fpsSmooth * 10) / 10,
+        phoneSize: [Math.round(phone.getBoundingClientRect().width), Math.round(phone.getBoundingClientRect().height)],
+        glMetrics: engine.metrics()
+      };
+    },
+    setFolio: function (modIdOrIdx, slideIndex, animatePull) {
+      var mod = FDATA.getModule(modIdOrIdx);
+      curModIdx = FDATA.MODULES.indexOf(mod);
+      curFilter = '全部';
+      curSlideIdx = slideIndex != null ? slideIndex : (curModIdx === 0 ? 3 : 0);
+      curMode = 'folio';
+      engine.setMode('folio', !animatePull);
+      var list = getActiveList();
+      var rec = list[U.clamp(curSlideIdx, 0, list.length - 1)];
+      var sw = computeSpineWindow(list.length, curSlideIdx);
+      engine.selectSlide(rec.sculptId, sw.slot, sw.labels, !!animatePull);
+      syncUI(false);
+      return DP.info();
+    },
+    setWheel: function (modIdOrIdx, snap) {
+      var mod = FDATA.getModule(modIdOrIdx != null ? modIdOrIdx : 1);
+      curModIdx = FDATA.MODULES.indexOf(mod);
+      curMode = 'wheel';
+      engine.setMode('wheel', snap !== false);
+      engine.setWheelTarget(curModIdx, mod.wheelSculpt, snap !== false);
+      syncUI(false);
+      return DP.info();
+    },
+    setDive: function (modIdOrIdx, slideIndex) {
+      DP.setFolio(modIdOrIdx != null ? modIdOrIdx : 0, slideIndex != null ? slideIndex : 3, false);
+      switchMode('dive', true);
+      return DP.info();
+    },
+    setMorphPreview: function (mixVal) {
+      curModIdx = 0;
+      curSlideIdx = 3;
+      curMode = mixVal > 0.5 ? 'wheel' : 'folio';
+      syncUI(false);
+      engine.setMorphMix(mixVal, 1, 0, 0.52);
+      return DP.info();
+    }
+  };
+
+  /* ---------------- Boot & 60 FPS Render Loop ---------------- */
+  layout();
+  buildRoleMenu();
+  DP.setFolio('collections', 3, false); // Boot on Specimen 04 · Deep Tide (Medusa Jellyfish — 1:1 Left Concept!)
+
+  var lastT = performance.now() * 0.001;
+  function tick(nowMs) {
+    var t = nowMs * 0.001;
+    var dt = t - lastT;
+    lastT = t;
+    if (dt > 0.001 && dt < 0.2) {
+      fpsSmooth = U.lerp(fpsSmooth, 1.0 / dt, 0.08);
+    }
+    engine.render(Math.min(0.05, Math.max(0.001, dt)), t);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  function getBridge() {
+    try {
+      return window.PGY_HOST_BRIDGE || (window.parent && window.parent !== window && window.parent.PGY_HOST_BRIDGE) || null;
+    } catch (e) {
+      return window.PGY_HOST_BRIDGE || null;
+    }
+  }
+
+  function closeStageToHost() {
+    try {
+      var hb = getBridge();
+      if (hb && hb.closeOverlay) {
+        hb.closeOverlay();
+        return true;
+      }
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window && typeof window.parent.closeOfflineStageOverlay === 'function') {
+        window.parent.closeOfflineStageOverlay();
+        return true;
+      }
+    } catch (e) {}
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'PGY_STAGE_EXIT', route: 'close-stage' }, '*');
+        return true;
+      } catch (e) {}
+    }
+    return false;
+  }
+  window.__pgyExitStage = closeStageToHost;
+
+  // 通知宿主层舞台已就绪（关闭条件水滴加载层）
+  function notifyReady() {
+    try {
+      var hb = getBridge();
+      if (hb && hb.notifyStagePainted) hb.notifyStagePainted({ ready: true });
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PGY_STAGE_READY' }, '*');
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(notifyReady, 30);
+  } else {
+    window.addEventListener('DOMContentLoaded', notifyReady);
+  }
+
+  var stagePath = window.__PGY_STAGE_PATH || window.__PGY_STAGE_URL || location.pathname || '';
+
+  // 共读页增强：补齐硬件音量键（AudioVolumeUp / AudioVolumeDown）与 PageUp / PageDown 翻页支持（满足 5 种翻页铁律）
+  if (stagePath.indexOf('reading_stage') >= 0 || document.querySelector('.tBack')) {
+    window.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      if (k === 'AudioVolumeDown' || k === 'VolumeDown' || k === 'PageDown') {
+        ev.preventDefault();
+        var nextBtn = document.querySelector('[data-page="next"], [data-act="next"], #nextPage, .rd-next');
+        if (nextBtn) nextBtn.click();
+        else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      } else if (k === 'AudioVolumeUp' || k === 'VolumeUp' || k === 'PageUp') {
+        ev.preventDefault();
+        var prevBtn = document.querySelector('[data-page="prev"], [data-act="prev"], #prevPage, .rd-prev');
+        if (prevBtn) prevBtn.click();
+        else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      }
+    });
+  }
+
+  // 一楼客厅 3D 独立舞台：采集对 3D 小章鱼的真实按压/拖拽力度反馈
+  if (stagePath.indexOf('living_room_3d') >= 0 || document.getElementById('btnStarMap')) {
+    var g = null;
+    window.addEventListener('pointerdown', function (ev) {
+      g = { t0: performance.now(), x0: ev.clientX, y0: ev.clientY, lx: ev.clientX, ly: ev.clientY, lt: performance.now(), maxSpd: 0, dist: 0 };
+    });
+    window.addEventListener('pointermove', function (ev) {
+      if (!g) return;
+      var now = performance.now();
+      var dt = Math.max(4, now - g.lt);
+      var d = Math.hypot(ev.clientX - g.lx, ev.clientY - g.ly);
+      g.dist += d;
+      var sp = (d / dt) * 1000;
+      if (sp > g.maxSpd) g.maxSpd = sp;
+      g.lx = ev.clientX; g.ly = ev.clientY; g.lt = now;
+    });
+    window.addEventListener('pointerup', function () {
+      if (!g) return;
+      var cur = g; g = null;
+      if (cur.dist > 110) return;
+      var hb = getBridge();
+      if (!hb || !hb.onOctopusTouch) return;
+      var holdMs = Math.max(40, performance.now() - cur.t0);
+      var force01 = Math.max(0.1, Math.min(1, cur.maxSpd / 950 + holdMs / 2300));
+      hb.onOctopusTouch({
+        where: 'living3d',
+        action: cur.dist < 14 ? (holdMs > 520 ? 'hug' : 'tap') : (cur.maxSpd > 680 ? 'pull' : 'rub'),
+        force01: force01,
+        holdMs: holdMs,
+        dragSpeed: Math.round(cur.maxSpd)
+      });
+    });
+  }
+
+  // 同步当前陪伴角色名称至独立子舞台
+  function syncActiveRoleBadge() {
+    var hb = getBridge();
+    if (!hb || !hb.getSnapshot) return;
+    var snap = hb.getSnapshot();
+    var rName = snap && snap.activeRole && snap.activeRole.name ? snap.activeRole.name : '';
+    if (!rName) return;
+    var whoEl = document.querySelector('#who, .lhOpponentPill b, .roleTagName');
+    if (whoEl && whoEl.id === 'who') {
+      whoEl.textContent = rName;
+    }
+  }
+  setTimeout(syncActiveRoleBadge, 120);
+  window.addEventListener('pgy-host-bridge-ready', syncActiveRoleBadge);
+
+  function normTxt(el) {
+    return (el && el.textContent ? el.textContent : '').replace(/[‹«<>←\s·]/g, '');
+  }
+
+  function isSubpageAtRootForExit(btnEl) {
+    // 1. Settings Tower (`B版_04设置主页`) manages its own 3-tier back (`chamber/palDrawer -> overview -> tower -> host`)
+    if (document.querySelector('.subPosterHead') && !document.getElementById('playView')) {
+      return false;
+    }
+    // 2. Memory Coral Tree (`04_记忆珊瑚树`)
+    if (document.getElementById('water-lens-detail')) {
+      var phC = document.getElementById('phone');
+      if (phC && (phC.classList.contains('rd') || phC.classList.contains('on-bough') || phC.classList.contains('on-cr') || phC.classList.contains('on-gz') || phC.classList.contains('on-cmp'))) {
+        return false;
+      }
+      return !!(btnEl && btnEl.id === 'back' && normTxt(btnEl) === '空间');
+    }
+    // 3. Reading Stage (`06_共读页`)
+    if (document.querySelector('.tBack')) {
+      var rd = document.querySelector('.reader, #reader, .nvRoot');
+      var mg = document.querySelector('.margin.on');
+      if (mg) return false;
+      if (window.DP && DP.S && DP.S.mode && DP.S.mode !== 'shelf') return false;
+      return !!(btnEl && btnEl.classList.contains('tBack') && normTxt(btnEl) === '空间');
+    }
+    // 4. Games Arcade (`09_小游戏全馆`)
+    if (document.getElementById('playView')) {
+      var phG = document.getElementById('phone');
+      var drG = document.querySelector('.starDrawerBackdrop.open');
+      var rmG = document.querySelector('.roleMenu.open');
+      var srG = document.querySelector('.lhSearchShelf.open');
+      if ((phG && phG.classList.contains('inStage')) || drG || rmG || srG) return false;
+      return !!(btnEl && btnEl.classList.contains('lhBackBtn') && normTxt(btnEl) === '空间');
+    }
+    // 5. Time Planner (`07_时间规划`)
+    if (document.getElementById('topbar') && document.querySelector('.tbBack')) {
+      var rp = document.getElementById('rolePop');
+      if (rp && rp.classList.contains('on')) return false;
+      return !!(btnEl && btnEl.classList.contains('tbBack') && normTxt(btnEl) === '空间');
+    }
+    // 6. Living Room 3D (`11_一楼客厅3D`)
+    if (document.getElementById('btnExitSpace')) {
+      return !!(btnEl && btnEl.id === 'btnExitSpace' && normTxt(btnEl) === '空间');
+    }
+    // 7. Music Stage (`05_音乐点歌台`)
+    if (document.getElementById('jbBack')) {
+      var phM = document.getElementById('phone');
+      if (phM && phM.classList.contains('folioOpen')) return false;
+      if (!btnEl || btnEl.id !== 'jbBack') return false;
+      var jt = normTxt(btnEl);
+      return (jt === '空间' || jt === '客厅' || jt === '返回');
+    }
+    // 8. Tarot Stage (`08_塔罗页`)
+    if (document.getElementById('returnHomeBtn')) {
+      var phT = document.getElementById('phone');
+      if (phT && (phT.classList.contains('hasShelf') || (phT.dataset.mode && phT.dataset.mode !== 'home'))) return false;
+      return !!(btnEl && btnEl.id === 'returnHomeBtn' && normTxt(btnEl) === '空间');
+    }
+    // 9. Collections (`10A`) & Universal Hub (`10_真通用`)
+    if (document.querySelector('.backLink')) {
+      var phU = document.getElementById('phone');
+      if (phU && (phU.getAttribute('data-mode') === 'dive' || phU.getAttribute('data-mode') === 'wheel' || phU.classList.contains('bloom-mode') || phU.classList.contains('veil-mode'))) {
+        return false;
+      }
+      if (document.querySelector('.composeVeil.open')) return false;
+      return !!(btnEl && btnEl.classList.contains('backLink') && normTxt(btnEl) === '空间');
+    }
+    if (btnEl && (btnEl.hasAttribute('data-close-stage') || btnEl.hasAttribute('data-back'))) return true;
+    return false;
+  }
+
+  var _gestureRootAllowed = false;
+  var _lastExitAt = 0;
+  function safeCloseToHost() {
+    var now = performance.now();
+    if (now - _lastExitAt < 320) return;
+    _lastExitAt = now;
+    closeStageToHost();
+  }
+
+  document.addEventListener('pointerdown', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target : null;
+    if (!t) { _gestureRootAllowed = false; return; }
+    var btn = t.closest('[data-back],[data-close-stage],[data-exit-space],.back-btn,#btnBack,.lhBackBtn,.tBack,.tbBack,#back,#jbBack,#returnHomeBtn,.backLink');
+    _gestureRootAllowed = btn ? isSubpageAtRootForExit(btn) : false;
+  }, true);
+
+  function handleTopBackIntercept(ev) {
+    var t = ev.target && ev.target.closest ? ev.target : null;
+    if (!t) return;
+
+    var routeEl = t.closest('[data-pgy-route]');
+    if (routeEl && ev.type === 'click') {
+      var hb = getBridge();
+      var rt = routeEl.getAttribute('data-pgy-route');
+      if (hb && hb.openRoute && rt) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        hb.openRoute(rt, { forceNative: true });
+        return;
+      }
+    }
+
+    var btn = t.closest('[data-back],[data-close-stage],[data-exit-space],.back-btn,#btnBack,.lhBackBtn,.tBack,.tbBack,#back,#jbBack,#returnHomeBtn,.backLink');
+    if (!btn) return;
+    // Allow keyboard / programmatic synthetic `.click()` (detail === 0) when currently at root, OR pointer gesture latched at root on pointerdown!
+    var allowed = (ev.detail === 0) ? isSubpageAtRootForExit(btn) : (_gestureRootAllowed && isSubpageAtRootForExit(btn));
+    if (allowed) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      safeCloseToHost();
+    }
+  }
+
+  document.addEventListener('click', handleTopBackIntercept, true);
+  document.addEventListener('pointerup', function (ev) {
+    if (!_gestureRootAllowed) return;
+    var t = ev.target && ev.target.closest ? ev.target : null;
+    if (!t) return;
+    var btn = t.closest('.backLink, .tBack, .lhBackBtn, #back, #jbBack, #returnHomeBtn, .tbBack, #btnExitSpace, [data-close-stage]');
+    if (btn && isSubpageAtRootForExit(btn)) {
+      setTimeout(safeCloseToHost, 12);
+    }
+  }, true);
+})();
+
+</script>
+<script id="pgy-collections-step-back">
+window.__pgyStepInnerBack = function () {
+  var cp = document.querySelector('.composeVeil.open #cpClose');
+  if (cp) { cp.click(); return true; }
+  var ph = document.getElementById('phone');
+  if (!ph) return false;
+  var m = ph.getAttribute('data-mode');
+  if (m === 'dive') { var db = document.getElementById('dvBack'); if (db) { db.click(); return true; } }
+  if (m === 'wheel') { var bb = document.querySelector('.topNav .backLink'); if (bb) { bb.click(); return true; } }
+  var pm = document.querySelector('.popMenu.open, .filterMenu.open');
+  if (pm) { pm.classList.remove('open'); return true; }
+  return false;
+};
+</script>
+</body>
+</html>

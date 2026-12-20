@@ -1,0 +1,440 @@
+/* 四一四批·薄荷冰川聊天层次收口。
+   单独后置加载，避免把方案专属层次混进经典主题，也避开四一三批输入框结构调整。 */
+
+/* 四一五批：顶部安全区与角色栏都使用同一块更深的纯色。
+   七八〇批：顶栏底缘 0.5px 白色内高光与发丝边线删除——它们在顶栏与壁纸交界处
+   画出一条肉眼可见的横缝（用户真机点名）；质感只留柔和外投影。 */
+html.theme-pearl-water .chat-topbar {
+  background-color: var(--app-chrome-surface-color, var(--color-chat-top-bg, #d6e1e6)) !important;
+  background-image: none !important;
+  border-bottom: 0;
+  box-shadow: 0 8px 20px -18px color-mix(in srgb, var(--color-surface-shadow, #69768a) 54%, transparent);
+}
+
+/* 右上额度胶囊只比顶栏深一小档；信息层级靠文字，不靠一圈突兀的亮框。
+   只收敛 chat-quota-pill，未点开的文字、两行布局和其他顶栏按钮完全不动。 */
+html.theme-pearl-water .chat-topbar .chat-pill {
+  background: color-mix(in srgb, var(--color-accent, #7896aa) 7%, var(--app-chrome-surface-color, #d6e1e6));
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+html.theme-pearl-water .chat-topbar .chat-quota-pill {
+  background: color-mix(in srgb, var(--color-accent, #7896aa) 8%, var(--app-chrome-surface-color, #d6e1e6));
+  border-color: color-mix(in srgb, var(--color-accent, #7896aa) 18%, transparent);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 气泡不再叠彩色渐变。54%低彩冷白/冰蓝底色 + 13px轻雾是全主题统一材质基线，
+   双方只靠细微色温、发丝边和轻内高光区分，接近iOS冰雾玻璃而不是色块。 */
+html.theme-pearl-water:not(.dark) .bubble-user {
+  background-image: none !important;
+  --bubble-sat: 1.04;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.48),
+    0 13px 30px -21px rgba(45, 72, 91, 0.48),
+    0 4px 12px -9px rgba(50, 83, 102, 0.3);
+}
+html.theme-pearl-water:not(.dark) .bubble-ai {
+  background-image: none !important;
+  --bubble-sat: 1.03;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.52),
+    0 13px 30px -21px rgba(62, 75, 99, 0.44),
+    0 4px 12px -9px rgba(73, 88, 112, 0.26);
+}
+
+/* 夜间仍是月下青玉/银蓝雾玻璃，但同样保持纯净单色，不做塑料渐变。
+   七八〇批：底缘发丝高光与边线同日间一并删除，夜间壁纸交界不再有横缝。 */
+html.theme-pearl-water.dark .chat-topbar {
+  background-color: var(--app-chrome-surface-color, var(--color-chat-top-bg, #151a31)) !important;
+  background-image: none !important;
+  border-bottom: 0;
+  box-shadow: 0 8px 20px -18px rgba(12, 22, 45, 0.56);
+}
+html.theme-pearl-water.dark .chat-topbar .chat-pill {
+  background: color-mix(in srgb, var(--color-accent, #aab2d5) 7%, var(--app-chrome-surface-color, rgba(27, 29, 52, 0.58)));
+  border-color: transparent;
+  box-shadow: none;
+}
+html.theme-pearl-water.dark .chat-topbar .chat-quota-pill {
+  background: color-mix(in srgb, var(--color-accent, #aab2d5) 8%, var(--app-chrome-surface-color, rgba(27, 29, 52, 0.58)));
+  border-color: color-mix(in srgb, var(--color-accent, #aab2d5) 18%, transparent);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.theme-pearl-water.dark .bubble-user {
+  background-image: none !important;
+  --bubble-sat: 1.04;
+  box-shadow:
+    inset 0 0.5px 0 rgba(229, 255, 252, 0.22),
+    0 14px 32px -20px rgba(7, 27, 45, 0.68),
+    0 4px 13px -8px rgba(20, 48, 67, 0.5);
+}
+html.theme-pearl-water.dark .bubble-ai {
+  background-image: none !important;
+  --bubble-sat: 1.03;
+  box-shadow:
+    inset 0 0.5px 0 rgba(242, 247, 255, 0.17),
+    0 14px 32px -20px rgba(5, 13, 31, 0.7),
+    0 4px 13px -8px rgba(12, 21, 43, 0.5);
+}
+
+/* 薄荷冰川白天的心声只留很淡的冰面发丝线；夜间沿用原边框，不在这里覆盖。 */
+html.theme-pearl-water:not(.dark) .inner-voice-glass {
+  border-color: color-mix(in srgb, var(--color-glass-border, #ffffff) 16%, transparent);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14),
+    0 6px 16px -13px color-mix(in srgb, var(--color-rose-warm, #c98276) 16%, transparent);
+}
+
+/* 四一七批：空间/漫游顶部时间条只留一根低对比发丝线。
+   旧规则同时画 border + 顶部白色内高光，在浅色水纹上会像两道白边。 */
+html.theme-pearl-water .app-status-bar {
+  border-top: 0 !important;
+  border-bottom-color: color-mix(in srgb, var(--color-accent, #7896aa) 12%, transparent) !important;
+  box-shadow: 0 6px 16px -16px color-mix(in srgb, var(--color-surface-shadow, #69768a) 32%, transparent) !important;
+}
+html.theme-pearl-water.dark .app-status-bar {
+  border-bottom-color: color-mix(in srgb, var(--color-accent, #aab2d5) 14%, transparent) !important;
+  box-shadow: 0 6px 16px -16px rgba(1, 10, 24, 0.48) !important;
+}
+
+/* 去掉方案早期叠在真实水光上的偏白渐变塑料层。
+   底色透明度仍由用户滑杆/方案值控制；这里只保留低强度发丝边和柔和景深。 */
+html.theme-pearl-water .page-card,
+html.theme-pearl-water .stat-card,
+html.theme-pearl-water .space-card,
+html.theme-pearl-water .glass-card,
+html.theme-pearl-water .glass-v4 {
+  background-image: none !important;
+  border-color: color-mix(in srgb, var(--color-glass-border, #fff) 38%, transparent) !important;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.34),
+    0 12px 28px -23px color-mix(in srgb, var(--color-surface-shadow, #69768a) 42%, transparent) !important;
+}
+html.theme-pearl-water.dark .page-card,
+html.theme-pearl-water.dark .stat-card,
+html.theme-pearl-water.dark .space-card,
+html.theme-pearl-water.dark .glass-card,
+html.theme-pearl-water.dark .glass-v4 {
+  background-image: none !important;
+  border-color: color-mix(in srgb, var(--color-glass-border, #c4cae1) 30%, transparent) !important;
+  box-shadow:
+    inset 0 0.5px 0 rgba(242, 247, 255, 0.18),
+    0 13px 30px -22px rgba(1, 10, 24, 0.58) !important;
+}
+
+/* 四一九批：设置页卡片与聊天抽屉补一层很浅的景深。
+   只绘制固定阴影和0.5px内边，不增加透明度、不叠第二层backdrop-filter。 */
+html.theme-pearl-water .settings-compact .page-card {
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.36),
+    0 16px 34px -25px rgba(45, 68, 89, 0.48),
+    0 4px 12px -9px rgba(58, 76, 96, 0.24) !important;
+}
+html.theme-pearl-water.dark .settings-compact .page-card {
+  box-shadow:
+    inset 0 0.5px 0 rgba(242, 247, 255, 0.19),
+    0 17px 36px -24px rgba(5, 13, 31, 0.68),
+    0 4px 13px -8px rgba(10, 20, 41, 0.46) !important;
+}
+html.theme-pearl-water .chat-drawer-panel {
+  border-color: color-mix(in srgb, var(--color-glass-border, #fff) 28%, transparent);
+  box-shadow:
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.3),
+    0 0 0 0.5px rgba(77, 96, 117, 0.08) !important;
+}
+html.theme-pearl-water .chat-drawer-left {
+  box-shadow:
+    inset -0.5px 0 0 rgba(255, 255, 255, 0.3),
+    15px 0 38px -23px rgba(37, 55, 76, 0.56) !important;
+}
+html.theme-pearl-water .chat-drawer-right {
+  box-shadow:
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.3),
+    -15px 0 38px -23px rgba(37, 55, 76, 0.56) !important;
+}
+html.theme-pearl-water.dark .chat-drawer-left {
+  box-shadow:
+    inset -0.5px 0 0 rgba(242, 247, 255, 0.16),
+    16px 0 40px -22px rgba(4, 11, 27, 0.76) !important;
+}
+html.theme-pearl-water.dark .chat-drawer-right {
+  box-shadow:
+    inset 0.5px 0 0 rgba(242, 247, 255, 0.16),
+    -16px 0 40px -22px rgba(4, 11, 27, 0.76) !important;
+}
+
+/* 漫游仍保持编辑手帐式排版，只在最需要阅读的三处加轻薄磨砂承托。
+   面板透明度低于普通卡片，靠 12px 模糊隔开复杂水纹，不靠厚白底遮住壁纸。 */
+html.theme-pearl-water .roam-frost-heading,
+html.theme-pearl-water .roam-frost-panel {
+  border: 0.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(238, 244, 247, 0.34);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.34),
+    0 12px 28px -25px rgba(55, 78, 102, 0.38);
+  -webkit-backdrop-filter: blur(12px) saturate(1.05);
+  backdrop-filter: blur(12px) saturate(1.05);
+}
+html.theme-pearl-water .roam-frost-heading {
+  margin-inline: -0.2rem;
+  padding: 0.8rem 0.9rem 0.75rem;
+  border-radius: 1.25rem;
+}
+html.theme-pearl-water .roam-frost-panel {
+  padding: 1rem;
+  border-radius: 1.35rem;
+}
+html.theme-pearl-water .roam-frost-panel.roam-control-panel {
+  padding: 0.72rem 0.8rem;
+  border-radius: 1.15rem;
+}
+html.theme-pearl-water.dark .roam-frost-heading,
+html.theme-pearl-water.dark .roam-frost-panel {
+  border-color: rgba(198, 204, 227, 0.22);
+  box-shadow:
+    inset 0 0.5px 0 rgba(242, 247, 255, 0.15),
+    0 13px 30px -23px rgba(1, 10, 24, 0.58);
+}
+/* 一四〇〇批三稿·渐进透明梯（用户 20:17 定案设计：「从上往下，所有卡片……逐渐变透明」，
+   并判二档均匀高透「反倒没有那么好看了，看不清晰了」）：
+   夜间梯度=标题卡 0.72 → 概览卡 0.66/0.60/0.54 → 控制面板 0.48 → 底部动态面板 0.36，
+   从上往下严格递减；顶部保清晰、底部保通透。梯序有契约锁，动值别破坏单调递减。 */
+html.theme-pearl-water.dark .roam-frost-heading {
+  background: rgba(43, 46, 75, 0.7);
+}
+html.theme-pearl-water.dark .roam-control-panel {
+  background: rgba(47, 52, 82, 0.46);
+}
+html.theme-pearl-water.dark .roam-frost-panel:not(.roam-control-panel) {
+  background: rgba(52, 57, 88, 0.34);
+}
+/* 一四九〇批·日间同款渐进透明梯（补齐用户 20:17「所有卡片从上往下逐渐变透明」设计的日面：
+   夜梯上线后日间还是均匀 0.34+实底概览卡，昼夜设计不成对；且用户 19:50「还不够浅透，特别是
+   夜晚模式」的「特别是」暗示白天同样嫌不够透）。日间梯=标题卡 0.52 → 概览卡 0.46/0.40/0.34 →
+   控制面板 0.30 → 底部动态面板 0.24；深字浅底，最透一级对亮壁纸对比度实算仍 ≥6:1。
+   仅薄荷主题日间生效（:not(.dark) 与夜梯零重叠）；DOM 渐变类名原样保留（五八八批契约）。 */
+html.theme-pearl-water:not(.dark) .roam-frost-heading {
+  background: rgba(242, 247, 250, 0.52);
+}
+html.theme-pearl-water:not(.dark) .roam-hero-card {
+  background-image: none !important;
+  background-color: rgba(250, 252, 253, 0.4) !important;
+}
+html.theme-pearl-water:not(.dark) .roam-control-panel {
+  background: rgba(238, 244, 247, 0.3);
+}
+html.theme-pearl-water:not(.dark) .roam-frost-panel:not(.roam-control-panel) {
+  background: rgba(238, 244, 247, 0.24);
+}
+
+/* 九〇〇批曾因「太透看不清」铺 0.94/0.90/0.88 高实度青玉底；
+   一四〇〇批·用户 0812 16:07 方向反转令「夜晚模式颜色再浅一点，再透明一些」→第一档 0.80/0.76/0.72；
+   用户 19:50 复判「还不够浅透，特别是夜晚模式」→第二档走冰霜玻璃路线：
+   实度再大降（0.55/0.48/0.42）+底色再调浅一档——卡片自带 backdrop-blur-md(12px)，
+   九〇〇的近实底曾把磨砂完全盖没，实度降下来后磨砂质感自然浮现托住可读性；
+   三稿（用户 20:17）：二档均匀高透被判「看不清晰」，改渐进透明梯——概览卡居梯第二级
+   0.66/0.60/0.54（对角线内继续顺梯向下变透），二档 text-shadow 一并撤除（疑似糊字帮凶，
+   顶部实度回升后无需投影兜底）。日间与其他主题一概不动；DOM 渐变类名原样保留（五八八批契约），
+   本规则纯显示覆盖。梯序契约：标题卡 > 概览卡三端点 > 控制面板 > 底部动态面板，严格递减。 */
+html.theme-pearl-water.dark .roam-hero-card {
+  background-image: none !important;
+  background-color: rgba(42, 47, 76, 0.58) !important;
+  border-color: rgba(198, 204, 227, 0.24) !important;
+}
+/* 夜间自定义底图轻纱（三稿维持二档值 0.47：自定义图内容不可控，与梯第二级概览卡搭配可读）。 */
+html.theme-pearl-water.dark .roam-hero-card .roam-hero-scrim {
+  background: rgba(14, 16, 35, 0.42) !important;
+}
+
+/* “返回最新消息”也是同一套冰雾玻璃，但图标本身保持正常显色和独立可点热区。 */
+html.theme-pearl-water .scroll-bottom-btn {
+  width: 36px;
+  height: 36px;
+  background: rgba(236, 244, 247, 0.4) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  color: color-mix(in srgb, var(--color-accent-dim, #7896aa) 82%, var(--color-brown, #435164)) !important;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.4),
+    0 9px 22px -15px rgba(47, 69, 94, 0.46) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.04);
+  backdrop-filter: blur(10px) saturate(1.04);
+}
+/* 消息态沿用全局的长条胶囊；上面的主题基础宽度只适用于无计数的圆钮。
+   否则 width:36px 会把「N 条新消息」和箭头挤出按钮背景。 */
+html.theme-pearl-water .scroll-bottom-btn.scroll-bottom-btn--news {
+  width: auto;
+  min-width: 36px;
+  height: 36px;
+}
+html.theme-pearl-water.dark .scroll-bottom-btn {
+  background: rgba(48, 54, 83, 0.42) !important;
+  border-color: rgba(198, 204, 227, 0.26) !important;
+  color: var(--color-accent, #aab2d5) !important;
+  box-shadow:
+    inset 0 0.5px 0 rgba(242, 247, 255, 0.16),
+    0 9px 22px -14px rgba(8, 17, 38, 0.62) !important;
+}
+
+/* 发送是聊天页的主要动作，给它更明确但不过饱和的视觉锚点。 */
+html.theme-pearl-water .chat-sendbtn {
+  border: 0.5px solid color-mix(in srgb, var(--color-send-btn, #5fc8bc) 72%, rgba(255, 255, 255, 0.72));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 8px 18px -10px color-mix(in srgb, var(--color-send-btn, #5fc8bc) 72%, transparent);
+}
+
+/* 四二六批：薄荷方案也必须服从两条独立阴影滑杆。
+   100% 是有清楚景深的完整档，但仍只用一层长扩散阴影，避免阴影边缘像被裁出一圈框。 */
+html.theme-pearl-water:not(.dark) .bubble-user {
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.48),
+    0 11px 30px -20px color-mix(in srgb, rgba(31, 57, 78, 0.54) var(--bubble-shadow-strength-pct, 100%), transparent) !important;
+}
+html.theme-pearl-water:not(.dark) .bubble-ai {
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.52),
+    0 11px 30px -20px color-mix(in srgb, rgba(36, 52, 79, 0.5) var(--bubble-shadow-strength-pct, 100%), transparent) !important;
+}
+html.theme-pearl-water.dark .bubble-user {
+  box-shadow:
+    inset 0 0.5px 0 rgba(229, 255, 252, 0.22),
+    0 12px 32px -20px color-mix(in srgb, rgba(2, 15, 31, 0.7) var(--bubble-shadow-strength-pct, 100%), transparent) !important;
+}
+html.theme-pearl-water.dark .bubble-ai {
+  box-shadow:
+    inset 0 0.5px 0 rgba(242, 247, 255, 0.17),
+    0 12px 32px -20px color-mix(in srgb, rgba(1, 9, 25, 0.72) var(--bubble-shadow-strength-pct, 100%), transparent) !important;
+}
+
+html.theme-pearl-water .page-card,
+html.theme-pearl-water .stat-card,
+html.theme-pearl-water .space-card,
+html.theme-pearl-water .glass-card,
+html.theme-pearl-water .glass-v4 {
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.34),
+    0 12px 28px -23px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #69768a) 42%, transparent) var(--card-shadow-strength-pct, 100%), transparent) !important;
+}
+html.theme-pearl-water.dark .page-card,
+html.theme-pearl-water.dark .stat-card,
+html.theme-pearl-water.dark .space-card,
+html.theme-pearl-water.dark .glass-card,
+html.theme-pearl-water.dark .glass-v4 {
+  box-shadow:
+    inset 0 0.5px 0 rgba(242, 247, 255, 0.18),
+    0 13px 30px -22px color-mix(in srgb, rgba(1, 10, 24, 0.58) var(--card-shadow-strength-pct, 100%), transparent) !important;
+}
+html.theme-pearl-water .chat-drawer-left {
+  box-shadow:
+    inset -0.5px 0 0 rgba(255, 255, 255, 0.3),
+    15px 0 38px -23px color-mix(in srgb, rgba(37, 55, 76, 0.56) var(--card-shadow-strength-pct, 100%), transparent) !important;
+}
+html.theme-pearl-water .chat-drawer-right {
+  box-shadow:
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.3),
+    -15px 0 38px -23px color-mix(in srgb, rgba(37, 55, 76, 0.56) var(--card-shadow-strength-pct, 100%), transparent) !important;
+}
+html.theme-pearl-water.dark .chat-drawer-left,
+html.theme-pearl-water.dark .chat-drawer-right {
+  box-shadow:
+    inset 0.5px 0 0 rgba(242, 247, 255, 0.16),
+    0 0 40px -22px color-mix(in srgb, rgba(4, 11, 27, 0.76) var(--card-shadow-strength-pct, 100%), transparent) !important;
+}
+html.theme-pearl-water .roam-frost-heading,
+html.theme-pearl-water .roam-frost-panel {
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.34),
+    0 12px 28px -25px color-mix(in srgb, rgba(55, 78, 102, 0.38) var(--card-shadow-strength-pct, 100%), transparent);
+}
+html.theme-pearl-water.dark .roam-frost-heading,
+html.theme-pearl-water.dark .roam-frost-panel {
+  box-shadow:
+    inset 0 0.5px 0 rgba(242, 247, 255, 0.15),
+    0 13px 30px -23px color-mix(in srgb, rgba(1, 10, 24, 0.58) var(--card-shadow-strength-pct, 100%), transparent);
+}
+
+/* 八二五·澄澜水镜夜间二次收色：深海蓝壁纸之上改用雾紫灰冷玻璃，
+   色相与背景错开但继续透出圆形水纹；白天与其他主题零触碰。 */
+html.theme-pearl-water.dark .home-quota-card .glass-v4,
+html.theme-pearl-water.dark .home-widgets-grid .glass-v4 {
+  background-color: color-mix(in srgb, var(--tile-bg-final, rgba(59, 69, 98, 0.4)) 88%, transparent) !important;
+  border-color: color-mix(in srgb, var(--color-glass-border, #c4cae1) 30%, transparent) !important;
+}
+html.theme-pearl-water.dark .nav-orb {
+  background: color-mix(in srgb, var(--color-nav-orb, #454d6b) 72%, transparent);
+  border-color: color-mix(in srgb, var(--color-orb-ring, #bdc5df) 48%, transparent);
+  box-shadow:
+    inset 0 0.5px 0 rgba(232, 234, 245, 0.24),
+    0 13px 30px -14px rgba(5, 7, 20, 0.7),
+    0 0 0 3px rgba(168, 174, 210, 0.1);
+}
+html.theme-pearl-water.dark .nav-orb-core {
+  background: linear-gradient(155deg, #68718f 0%, #4c5573 58%, #343c59 100%);
+  box-shadow:
+    inset 0 0.5px 0 rgba(232, 234, 245, 0.28),
+    inset 0 -5px 12px rgba(8, 10, 28, 0.28),
+    0 7px 18px -8px rgba(4, 6, 19, 0.68);
+}
+
+/* 五二九批·薄荷冰川昼夜水波。
+   主底图仍只有一张；额外的 26~32KB 昼夜水光纹理只在内置冰川壁纸上加载，
+   用合成线程的 transform + opacity 缓慢漂移，不做 GIF/逐帧解码，也不影响自定义底图。 */
+.theme-water-ripple {
+  position: absolute;
+  inset: -6%;
+  z-index: 1;
+  pointer-events: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation:
+    mint-frost-ripple-drift 12s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate,
+    mint-frost-ripple-breathe 6s ease-in-out infinite alternate;
+}
+
+.theme-water-ripple[data-theme-water-ripple='day'] {
+  --ripple-opacity-low: 0.055;
+  --ripple-opacity-high: 0.12;
+  opacity: var(--ripple-opacity-high);
+  mix-blend-mode: soft-light;
+  filter: saturate(0.78) contrast(1.04) blur(0.25px);
+}
+
+.theme-water-ripple[data-theme-water-ripple='night'] {
+  --ripple-opacity-low: 0.05;
+  --ripple-opacity-high: 0.13;
+  opacity: var(--ripple-opacity-high);
+  mix-blend-mode: screen;
+  filter: saturate(0.86) contrast(1.03) blur(0.35px);
+}
+
+@keyframes mint-frost-ripple-drift {
+  0% { transform: translate3d(-1.4%, -1%, 0) scale(1.045) rotate(-0.18deg); }
+  48% { transform: translate3d(1.15%, 0.55%, 0) scale(1.065) rotate(0.12deg); }
+  100% { transform: translate3d(-0.35%, 1.35%, 0) scale(1.052) rotate(0.28deg); }
+}
+
+@keyframes mint-frost-ripple-breathe {
+  from { opacity: var(--ripple-opacity-low); }
+  to { opacity: var(--ripple-opacity-high); }
+}
+
+/* 跟随系统“减少动态效果”；连续闪退保护触发 no-frost 时也直接撤掉额外合成层。 */
+@media (prefers-reduced-motion: reduce) {
+  .theme-water-ripple {
+    animation: none;
+    will-change: auto;
+    opacity: var(--ripple-opacity-low);
+  }
+}
+
+html.no-frost .theme-water-ripple {
+  display: none;
+}

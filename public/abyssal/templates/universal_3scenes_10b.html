@@ -1,0 +1,3367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<style id="pgy-dark-noflicker">html,body{background:#020308!important;color-scheme:dark;}.ios-top-blur-fix{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),12px);background-color:#020308;-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;z-index:2147483640;user-select:none;}
+/* pgy-10b-safetop-v1 */
+#phone:not(.framed) .topNav { top: max(20px, calc(max(env(safe-area-inset-top, 0px), var(--pgy-safe-top, 0px)) + 8px)) !important; }
+#phone:not(.framed) .posterHeader { top: max(58px, calc(max(env(safe-area-inset-top, 0px), var(--pgy-safe-top, 0px)) + 44px)) !important; }
+
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script id="pgy-raf-pause-gate-v1">/* PGY_RAF_PAUSE_GATE_V1 */
+(function(){
+  if (window.__PGY_RAF_GATE_INSTALLED__) return;
+  window.__PGY_RAF_GATE_INSTALLED__ = true;
+  var _origRAF = window.requestAnimationFrame.bind(window);
+  var _origCAF = window.cancelAnimationFrame.bind(window);
+  var _paused = false, _queued = [], _nextId = 900000, _idMap = Object.create(null);
+  window.requestAnimationFrame = function (cb) {
+    if (!_paused) return _origRAF(cb);
+    var fakeId = ++_nextId; _idMap[fakeId] = cb; _queued.push(fakeId); return fakeId;
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (_idMap[id]) { delete _idMap[id]; return; }
+    return _origCAF(id);
+  };
+  window.addEventListener('message', function (ev) {
+    var d = ev && ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'PGY_STAGE_DISPOSE_GPU') {
+      _paused = true;
+      try {
+        var cvs = document.querySelectorAll('canvas');
+        for (var ci = 0; ci < cvs.length; ci++) {
+          try {
+            var gl = cvs[ci].getContext('webgl2') || cvs[ci].getContext('webgl');
+            var ext = gl && gl.getExtension('WEBGL_lose_context');
+            if (ext) ext.loseContext();
+          } catch (_) {}
+        }
+      } catch (_) {}
+      return;
+    }
+    if (d.type !== 'PGY_STAGE_PAUSE') return;
+    var nextP = !!d.paused;
+    if (nextP === _paused) return;
+    _paused = nextP;
+    if (!_paused && _queued.length) {
+      var list = _queued.slice(); _queued.length = 0;
+      for (var i = 0; i < list.length; i++) {
+        var fn = _idMap[list[i]]; delete _idMap[list[i]];
+        if (typeof fn === 'function') _origRAF(fn);
+      }
+    }
+  });
+})();
+</script>
+<script id="pgy-unified-safe-top-v1">
+(function(){
+  function syncSafeTop() {
+    try {
+      var st = Number(window.__PGY_SAFE_TOP || 0);
+      var q = new URLSearchParams(window.location.search || '');
+      var hq = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      var qs = Number(q.get('safeTop') || hq.get('safeTop') || 0);
+      if (qs > st) st = qs;
+      var p = window.parent && window.parent !== window ? window.parent : null;
+      if (p) {
+        try {
+          var psa = p.__PGY_SAFE_AREA__ || (p.PGY_HOST_BRIDGE && p.PGY_HOST_BRIDGE.getSnapshot && p.PGY_HOST_BRIDGE.getSnapshot().safeArea);
+          if (psa && Number(psa.top) > st) st = Math.round(Number(psa.top));
+        } catch (_) {}
+      }
+      if (!(st > 0)) {
+        var pw = window.innerWidth || 0, ph = window.innerHeight || 0;
+        var sw = (window.screen && screen.width) || pw, sh = (window.screen && screen.height) || ph;
+        var scrH = Math.max(sh, sw), scrW = Math.min(sh, sw);
+        var alreadyOffsetByOS = (scrH - ph) >= 36;
+        if (!alreadyOffsetByOS && navigator.maxTouchPoints > 0 && pw <= 460 && scrH / Math.max(1, scrW) > 2.04) {
+          st = 54;
+        }
+      }
+      document.documentElement.style.setProperty('--pgy-safe-top', Math.max(0, Math.round(st)) + 'px');
+    } catch (_) {}
+  }
+  syncSafeTop();
+  window.addEventListener('resize', syncSafeTop);
+  window.addEventListener('message', function(ev){
+    var d = ev && ev.data;
+    if (d && typeof d === 'object' && d.type === 'PGY_HOST_SAFE_AREA' && d.safeArea) {
+      window.__PGY_SAFE_TOP = Math.round(Number(d.safeArea.top) || 0);
+      syncSafeTop();
+    }
+  });
+  document.addEventListener('DOMContentLoaded', function(){
+    syncSafeTop();
+    if (!document.querySelector('.ios-top-blur-fix') && document.body) {
+      var d = document.createElement('div');
+      d.className = 'ios-top-blur-fix';
+      d.setAttribute('aria-hidden', 'true');
+      d.textContent = '.';
+      document.body.insertBefore(d, document.body.firstChild);
+    }
+  });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lapis Universal Hub · 3 Scenes Classic (Tidal Horizon · Starlight Stream · Eclipse Phases)</title>
+<style>
+@font-face { font-family: "Chill JinshuSong Compact"; font-weight: 300; font-style: normal; font-display: block; src: url(/abyssal/_shared_assets/font_2393ae3cee23.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 300; font-style: italic; font-display: block; src: url(/abyssal/_shared_assets/font_b931f0a45f9d.woff2) format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 400; font-style: normal; font-display: block; src: url(/abyssal/_shared_assets/font_f94cffda1651.woff2) format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 500; font-style: normal; font-display: block; src: url(/abyssal/_shared_assets/font_98dce4f076fe.woff2) format("woff2"); }
+@font-face { font-family: "Imperial Script"; font-weight: 400; font-style: normal; font-display: block; src: url(/abyssal/_shared_assets/font_a7efc19b6f51.woff2) format("woff2"); }
+
+:root {
+  --bg: #02040a;
+  --ink: #f4f8ff;
+  --soft: rgba(214, 228, 252, 0.84);
+  --dim: rgba(162, 186, 228, 0.56);
+  --cobalt: #1845ff;
+  --ice: #a8c6ff;
+  --line: rgba(190, 214, 255, 0.18);
+  --cn: "Chill JinshuSong Compact", "STSong", "SimSun", serif;
+  --it: "Cormorant Garamond", Georgia, serif;
+  --caps: "Jost", system-ui, sans-serif;
+  --script: "Imperial Script", cursive;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #010206;
+  color: var(--ink);
+  font-family: var(--cn);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+button { cursor: pointer; text-align: left; }
+.hit:active { opacity: 0.72; }
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 46%, #050d22 0%, #010206 76%);
+}
+
+#phone {
+  position: relative;
+  width: 402px;
+  height: 874px;
+  overflow: hidden;
+  background: var(--bg);
+  transform-origin: center center;
+}
+#phone.framed {
+  border-radius: 40px;
+  border: 1px solid rgba(154, 184, 248, 0.22);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.94);
+}
+
+#gl, #hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#gl { touch-action: none; z-index: 1; }
+#hud { pointer-events: none; z-index: 3; }
+#ui { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+#ui .hit, #ui input, #ui textarea, #ui .scrollArea { pointer-events: auto; }
+
+/* ---------------- 1. Top Hairline Micro-Bar ---------------- */
+.topNav {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 30px;
+  padding-bottom: 9px;
+  border-bottom: 0.5px solid rgba(188, 212, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.backLink {
+  font: 300 12.5px/1 var(--cn);
+  letter-spacing: 0.14em;
+  color: rgba(224, 236, 255, 0.84);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.backLink::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-left: 1px solid rgba(214, 230, 255, 0.78);
+  border-bottom: 1px solid rgba(214, 230, 255, 0.78);
+  transform: rotate(45deg);
+}
+.scenePills {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scPill {
+  font: 400 10.5px/1 var(--cn);
+  letter-spacing: 0.08em;
+  color: rgba(164, 190, 232, 0.56);
+  padding: 2px 0 4px;
+  border-bottom: 1px solid transparent;
+}
+.scPill.on {
+  color: #f4f8ff;
+  border-bottom-color: var(--cobalt);
+}
+.roleSwitch {
+  font: 300 12px/1 var(--cn);
+  letter-spacing: 0.08em;
+  color: rgba(224, 236, 255, 0.86);
+  padding-bottom: 2px;
+  border-bottom: 0.5px solid rgba(24, 69, 255, 0.65);
+}
+
+/* ---------------- 2. Poster Editorial Header (Aligned 1:1 with 4-Scene Poster) ---------------- */
+.posterHeader {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 66px;
+}
+.posterKicker {
+  font: 400 9.5px/1 var(--caps);
+  letter-spacing: 0.24em;
+  color: rgba(168, 192, 234, 0.64);
+  margin-bottom: 6px;
+}
+.posterTitle {
+  display: flex;
+  flex-direction: column;
+  color: #f5f9ff;
+  text-shadow: 0 4px 24px rgba(2, 6, 18, 0.75);
+}
+.posterTitle .scrWord {
+  font: 400 40px/0.92 var(--script);
+  letter-spacing: 0.01em;
+}
+.posterTitle .itWord {
+  font: italic 300 35px/0.98 var(--it);
+  letter-spacing: 0.02em;
+  margin-top: 1px;
+}
+.inlineWhisper {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: rgba(206, 222, 248, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inlineWhisper .dia {
+  color: var(--cobalt);
+  font-size: 9px;
+}
+.inlineWhisper .rName {
+  color: #9dc0ff;
+  flex-shrink: 0;
+}
+.inlineWhisper .rText {
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------- 3. Lower Frameless Hairline Module Deck ---------------- */
+.lowerDeck {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 16px;
+  max-height: 31vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(2, 5, 13, 0.42) 0%, rgba(2, 5, 13, 0.88) 28%, rgba(2, 4, 10, 0.95) 100%);
+  border-top: 0.5px solid rgba(190, 214, 255, 0.24);
+  padding-top: 8px;
+  transition: max-height 0.28s var(--ease);
+}
+.lowerDeck.expanded {
+  max-height: 44vh;
+}
+.inlineSheet {
+  padding-top: 4px;
+}
+
+.modTabStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  border-bottom: 0.5px solid rgba(188, 212, 255, 0.14);
+  flex-shrink: 0;
+}
+.modTabsLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.modTab {
+  font: 400 12.5px/1 var(--cn);
+  letter-spacing: 0.08em;
+  color: rgba(168, 192, 232, 0.56);
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid transparent;
+}
+.modTab.on {
+  color: #f4f8ff;
+  border-bottom-color: var(--cobalt);
+}
+.allModsBtn {
+  font: 300 10.5px/1 var(--cn);
+  letter-spacing: 0.08em;
+  color: rgba(176, 202, 244, 0.72);
+}
+
+.allModsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 12px;
+  padding: 4px 0 10px;
+  margin-bottom: 6px;
+  border-bottom: 0.5px solid rgba(188, 212, 255, 0.18);
+}
+.allModItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 0.5px solid rgba(188, 212, 255, 0.10);
+}
+.allModItem.on {
+  border-bottom-color: var(--cobalt);
+}
+.amZh { font-size: 11.5px; color: #eef5ff; }
+.amEn { font: 400 8px/1 var(--caps); letter-spacing: 0.12em; color: rgba(154, 182, 228, 0.52); }
+
+.modDeckBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 7px;
+}
+
+.deckRowBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+.subTabs {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.subTabs::-webkit-scrollbar { display: none; }
+.subTab {
+  font-size: 11px;
+  color: rgba(164, 190, 232, 0.56);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+}
+.subTab.on {
+  color: #f2f7ff;
+  border-bottom-color: var(--cobalt);
+}
+.inlineActs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.linkAct {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(206, 224, 252, 0.82);
+  white-space: nowrap;
+}
+.linkAct.accent {
+  color: #b8d2ff;
+  padding-bottom: 1px;
+  border-bottom: 0.5px solid var(--cobalt);
+}
+
+.searchLine {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0 5px;
+  margin-bottom: 5px;
+  border-bottom: 0.5px solid rgba(188, 212, 255, 0.14);
+  flex-shrink: 0;
+}
+.sIcon { font-size: 12px; color: rgba(168, 194, 236, 0.52); }
+.searchLine input {
+  flex: 1;
+  font-size: 11.5px;
+  color: #f2f7ff;
+}
+.searchLine input::placeholder { color: rgba(160, 186, 228, 0.42); }
+.cntMeta { font: 400 9.5px/1 var(--caps); letter-spacing: 0.14em; color: rgba(158, 184, 228, 0.52); white-space: nowrap; }
+.kickerHint { font-size: 11px; color: rgba(178, 202, 242, 0.68); }
+
+.entryList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.entryList::-webkit-scrollbar { width: 2px; }
+.entryList::-webkit-scrollbar-thumb { background: rgba(160, 192, 255, 0.22); }
+
+.entryRow {
+  padding: 6px 0 7px 9px;
+  border-left: 1px solid rgba(24, 69, 255, 0.55);
+  border-bottom: 0.5px solid rgba(188, 212, 255, 0.10);
+  margin-bottom: 4px;
+}
+.entryMeta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: rgba(158, 186, 232, 0.62);
+  margin-bottom: 2px;
+}
+.metaDot { opacity: 0.5; }
+.metaTag { color: #9bc0ff; }
+.metaRight { margin-left: auto; color: #b4d0ff; font-size: 10px; }
+.metaRight.inc { color: #9ec5ff; }
+.metaRight.spd { color: rgba(186, 206, 238, 0.68); }
+.entryTxt {
+  font-size: 12px;
+  line-height: 1.48;
+  color: rgba(238, 245, 255, 0.92);
+}
+
+.miniAct {
+  font-size: 10.5px;
+  color: #b4d0ff;
+}
+.miniAct.on {
+  color: #ffffff;
+  border-bottom: 1px solid var(--cobalt);
+}
+.miniAct.dim { color: rgba(164, 188, 228, 0.55); }
+
+.heroDayInline {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.bigNum {
+  font: 300 22px/1 var(--it);
+  color: #f6f9ff;
+}
+
+/* Todo & Pomodoro */
+.todoLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chkMark {
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgba(176, 204, 252, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #b8d2ff;
+  flex-shrink: 0;
+}
+.chkMark.done {
+  border-color: var(--cobalt);
+  background: rgba(24, 69, 255, 0.28);
+}
+.todoTxt { flex: 1; font-size: 12px; color: #eef5ff; }
+.todoTxt.done { text-decoration: line-through; color: rgba(164, 188, 228, 0.48); }
+.inlineBottomBar {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+}
+.pomoBox {
+  padding: 6px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.pomoClock {
+  font: 300 32px/1 var(--it);
+  letter-spacing: 0.08em;
+  color: #f4f8ff;
+}
+.pomoBtns { display: flex; gap: 18px; }
+
+/* Mood Calendar Compact 10x3 Lunar Strip */
+.moodGrid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.mDay {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 400 10px/1 var(--caps);
+  color: rgba(174, 198, 238, 0.58);
+  border-bottom: 0.5px solid rgba(188, 212, 255, 0.10);
+}
+.mDay.lit { color: #eef5ff; }
+.mDay.sel {
+  color: #ffffff;
+  border-bottom: 1.5px solid var(--cobalt);
+}
+.dualDot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  background: var(--cobalt);
+}
+.moodFoot { margin-bottom: 0; }
+.moodNoteTxt {
+  font-size: 11px;
+  color: rgba(218, 232, 252, 0.84);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hairBar {
+  margin-top: 4px;
+  height: 2px;
+  background: rgba(180, 206, 252, 0.14);
+}
+.hairBar i {
+  display: block;
+  height: 100%;
+  background: var(--cobalt);
+}
+
+/* ---------------- 4. Scene 04 Deep Sanctuary (Aligned 1:1 with Poster Panel 4!) ---------------- */
+.sanctuaryWrap {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 210px;
+  bottom: 34px;
+  display: flex;
+  align-items: flex-start;
+}
+.plumbQuote {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding-left: 16px;
+  border-left: 0.8px solid rgba(208, 224, 252, 0.52);
+}
+.plumbQuote::-webkit-scrollbar { display: none; }
+.enSerifQuote {
+  font: 400 28px/1.16 var(--it);
+  color: #f4f8ff;
+  letter-spacing: 0.01em;
+  margin-bottom: 12px;
+}
+.sanctuaryMeta {
+  font: 400 10px/1 var(--caps);
+  letter-spacing: 0.18em;
+  color: rgba(168, 194, 238, 0.66);
+  margin-bottom: 10px;
+}
+.sanctuaryBody {
+  font-size: 13.5px;
+  line-height: 1.78;
+  color: rgba(238, 245, 255, 0.94);
+  margin-bottom: 12px;
+}
+.dreamPlateImg {
+  width: 100%;
+  height: 116px;
+  object-fit: cover;
+  border: 0.5px solid rgba(184, 210, 255, 0.28);
+  margin-bottom: 10px;
+}
+.sanctuaryWhisper {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #9ec0ff;
+  margin-bottom: 16px;
+}
+.sanctuaryActs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 0.5px solid rgba(188, 212, 255, 0.18);
+}
+
+.composeFields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.composeFields textarea, .composeFields input {
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #f4f8ff;
+  padding-bottom: 6px;
+  border-bottom: 0.5px solid rgba(188, 212, 255, 0.28);
+  resize: none;
+}
+.composeFields textarea::placeholder, .composeFields input::placeholder {
+  color: rgba(164, 190, 232, 0.48);
+}
+
+/* Toast */
+.uToast {
+  position: absolute;
+  left: 50%;
+  top: 168px;
+  transform: translateX(-50%) translateY(-6px);
+  padding: 5px 14px;
+  background: rgba(4, 10, 26, 0.88);
+  border-bottom: 1px solid var(--cobalt);
+  font-size: 11.5px;
+  color: #eef5ff;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease), transform 0.24s var(--ease);
+}
+.uToast.on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-height: 760px) {
+  .topNav { top: 20px; }
+  .posterHeader { top: 54px; }
+  .posterTitle .scrWord { font-size: 34px; }
+  .posterTitle .itWord { font-size: 30px; }
+  .lowerDeck { max-height: 33vh; bottom: 10px; }
+  .sanctuaryWrap { top: 178px; bottom: 20px; }
+  .enSerifQuote { font-size: 24px; }
+}
+</style>
+<style id="fall-10b-polish">
+
+/* Wall-to-Wall Full-Bleed Optical Backdrop + Smooth 38vh -> 76vh (3/4+ Screen) Scroll Expansion */
+.lowerDeck {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 38vh;
+  max-height: 38vh !important;
+  padding: 12px 22px calc(env(safe-area-inset-bottom, 0px) + 16px) !important;
+  background:
+    radial-gradient(62% 88% at 14% 12%, rgba(58, 84, 204, 0.24) 0%, rgba(18, 28, 76, 0.12) 56%, transparent 100%),
+    repeating-linear-gradient(180deg, rgba(182, 210, 255, 0.03) 0px, rgba(182, 210, 255, 0.03) 1px, transparent 1px, transparent 14px),
+    linear-gradient(180deg, rgba(6, 12, 30, 0.68) 0%, rgba(5, 10, 24, 0.88) 45%, rgba(3, 6, 15, 0.94) 100%) !important;
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  border-top: 0.5px solid rgba(190, 214, 255, 0.24) !important;
+  transition: height 0.50s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.50s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.lowerDeck.expanded,
+html.deck-75 .lowerDeck,
+#phone.deck-75 .lowerDeck {
+  height: 76vh !important;
+  max-height: 76vh !important;
+}
+#gl, #hud {
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  transform-origin: center 15%;
+}
+html.deck-75 #gl,
+html.deck-75 #hud,
+#phone.deck-75 #gl,
+#phone.deck-75 #hud {
+  transform: scale(0.60) translateY(-96px);
+  opacity: 0.32;
+}
+html.deck-75 .posterHeader,
+#phone.deck-75 .posterHeader {
+  opacity: 0.16;
+  transform: translateY(-12px) scale(0.92);
+  pointer-events: none;
+}
+.posterHeader {
+  transition: opacity 0.36s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+</style>
+<script id="fall-template-host-bridge">
+(function(){
+  if (!window.__PGY_RAF_GATE_INSTALLED__) {
+    window.__PGY_RAF_GATE_INSTALLED__ = true;
+    var _origRAF = window.requestAnimationFrame.bind(window);
+    var _origCAF = window.cancelAnimationFrame.bind(window);
+    var _paused = false, _queued = [], _nextId = 910000, _idMap = Object.create(null);
+    window.requestAnimationFrame = function (cb) {
+      if (!_paused) return _origRAF(cb);
+      var fid = ++_nextId; _idMap[fid] = cb; _queued.push(fid); return fid;
+    };
+    window.cancelAnimationFrame = function (id) {
+      if (_idMap[id]) { delete _idMap[id]; return; }
+      return _origCAF(id);
+    };
+    window.addEventListener('message', function (ev) {
+      var d = ev && ev.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'PGY_STAGE_DISPOSE_GPU') {
+        _paused = true;
+        try {
+          var cvs = document.querySelectorAll('canvas');
+          for (var ci = 0; ci < cvs.length; ci++) {
+            try {
+              var gl = cvs[ci].getContext('webgl2') || cvs[ci].getContext('webgl');
+              var ext = gl && gl.getExtension('WEBGL_lose_context');
+              if (ext) ext.loseContext();
+            } catch (_) {}
+          }
+        } catch (_) {}
+        return;
+      }
+      if (d.type === 'PGY_STAGE_PAUSE') {
+        var nextP = !!d.paused;
+        if (nextP === _paused) return;
+        _paused = nextP;
+        if (!_paused && _queued.length) {
+          var list = _queued.slice(); _queued.length = 0;
+          for (var i = 0; i < list.length; i++) {
+            var fn = _idMap[list[i]]; delete _idMap[list[i]];
+            if (typeof fn === 'function') _origRAF(fn);
+          }
+        }
+      }
+    });
+  }
+  window.__fallExitStage = function () {
+    try {
+      var q = new URLSearchParams(window.location.search || '');
+      var ret = q.get('ret');
+      if (ret && (!window.parent || window.parent === window)) {
+        window.location.href = ret;
+        return true;
+      }
+      if (window.parent && window.parent !== window) {
+        try { if (window.parent.closeOfflineStageOverlay) { window.parent.closeOfflineStageOverlay(); return true; } } catch (_) {}
+        window.parent.postMessage({ type: 'PGY_STAGE_EXIT', route: 'close-stage' }, '*');
+        window.parent.postMessage({ type: 'AGY_NAV', route: 'close-stage', featureId: 'close-stage' }, '*');
+        return true;
+      }
+      if (window.history && window.history.length > 1) {
+        window.history.back();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+  function notifyReady() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PGY_STAGE_READY' }, '*');
+      }
+    } catch (_) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { requestAnimationFrame(notifyReady); });
+  } else {
+    requestAnimationFrame(notifyReady);
+  }
+})();
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="phone">
+    <canvas id="gl"></canvas>
+    <canvas id="hud"></canvas>
+    <div id="ui"></div>
+  </div>
+</div>
+<script>
+/* ====== u_core.js ====== */
+'use strict';
+/* ============================================================================
+   u_core.js — Core Math, Strict 9:16 Portrait Frame Lock & Runtime Audit
+   10 · 通用页面 v1 · Tidal Horizon × Starlight Stream × Eclipse Phases
+   - Ironclad 402x874 (9:16) centered portrait frame even on 1440x900 / 1920x1080
+   - Zero Forbidden Tokens · Zero Boxy Cards · Clean DP.check()
+   ============================================================================ */
+var U = (function () {
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function damp(cur, tgt, lam, dt) { return tgt + (cur - tgt) * Math.exp(-lam * dt); }
+  function smoothstep(e0, e1, x) {
+    var t = clamp((x - e0) / (e1 - e0 || 1e-6), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function pad2(n) {
+    var s = String(Math.max(0, Math.floor(n)));
+    return s.length < 2 ? '0' + s : s;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function rng(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function norm3(x, y, z) {
+    var l = Math.hypot(x, y, z) || 1;
+    return [x / l, y / l, z / l];
+  }
+  function rotX3(p, a) {
+    var c = Math.cos(a), s = Math.sin(a);
+    return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+  }
+  function rotY3(p, a) {
+    var c = Math.cos(a), s = Math.sin(a);
+    return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+  }
+  function rotZ3(p, a) {
+    var c = Math.cos(a), s = Math.sin(a);
+    return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
+  }
+  function rotEuler3(p, rx, ry, rz) {
+    return rotZ3(rotY3(rotX3(p, rx), ry), rz);
+  }
+
+  /* Strict 9:16 Portrait Lock on Desktop 1440x900 / 1920x1080 & Responsive Mobile */
+  var frameInfo = { w: 402, h: 874, scale: 1, desktop: false };
+  function fitPhoneFrame() {
+    var phone = document.getElementById('phone');
+    if (!phone) return frameInfo;
+    var vw = window.innerWidth || 402;
+    var vh = window.innerHeight || 874;
+    var isDesktop = vw >= 540;
+    phone.classList.toggle('framed', isDesktop);
+    if (isDesktop) {
+      var targetW = 402;
+      var targetH = 874;
+      var sc = Math.min((vw - 32) / targetW, (vh - 24) / targetH, 1.0);
+      phone.style.width = targetW + 'px';
+      phone.style.height = targetH + 'px';
+      phone.style.transform = 'scale(' + sc.toFixed(4) + ')';
+      frameInfo = { w: targetW, h: targetH, scale: sc, desktop: true };
+    } else {
+      phone.style.width = vw + 'px';
+      phone.style.height = vh + 'px';
+      phone.style.transform = 'none';
+      frameInfo = { w: vw, h: vh, scale: 1, desktop: false };
+    }
+    return frameInfo;
+  }
+
+  return {
+    clamp: clamp, lerp: lerp, damp: damp, smoothstep: smoothstep,
+    pad2: pad2, esc: esc, rng: rng, norm3: norm3,
+    rotX3: rotX3, rotY3: rotY3, rotZ3: rotZ3, rotEuler3: rotEuler3,
+    fitPhoneFrame: fitPhoneFrame,
+    getFrame: function () { return frameInfo; }
+  };
+})();
+
+
+/* ====== u_data.js ====== */
+'use strict';
+/* ============================================================================
+   u_data.js — Authentic Real-Frontend Universal Modules & Persistent State
+   Faithful to:
+   - Mumble.tsx (碎碎念) · DreamRecord.tsx (梦境) · Collections.tsx (收藏·相册)
+   - WishingWellPage.tsx (许愿池) · Countdown.tsx (纪念日) · TodoPomodoro.tsx (时间规划)
+   - MoodCalendar.tsx (心情日历) · MoneyTracker.tsx (零花钱·心愿单) · MonthlyCapsule.tsx (月度胶囊)
+   Zero Forbidden Tokens · LocalStorage Persistence
+   ============================================================================ */
+var UDATA = (function () {
+  var STORE_KEY = 'universal_tidal_starlight_eclipse_v1_state';
+
+  var ROLES = [
+    { id: 'companion', name: 'name', en: 'NAME', whisper: '防波堤的风灯一直亮着，你说过的每件小事我都替你收在潮汐刻线上。' },
+    { id: 'ache',    name: 'Role B', en: 'ACHE',    whisper: '把今晚第七声涨潮的频率调稳了，随时翻开都能听见回响。' },
+    { id: 'shen',    name: 'Guest A', en: 'SHEN',  whisper: '星河偏转三度的时候，许下的心愿会落进最近的那枚蓝宝石棱镜。' }
+  ];
+
+  var SCENES = [
+    {
+      idx: 0,
+      code: '01 · TIDAL TIMELINE',
+      scriptA: 'Tidal',
+      scriptB: 'Horizon',
+      zhLabel: '01 潮汐线',
+      quoteEn: 'Still keeping the lantern lit across the night tide.',
+      modules: ['mumble', 'dreams', 'collections']
+    },
+    {
+      idx: 1,
+      code: '02 · STARLIGHT PLUMB-STREAM',
+      scriptA: 'Starlight',
+      scriptB: 'Stream',
+      zhLabel: '02 星河流',
+      quoteEn: 'Every quiet wish anchored along the silver stream.',
+      modules: ['wishes', 'countdown', 'todo']
+    },
+    {
+      idx: 2,
+      code: '03 · ECLIPSE CALENDAR',
+      scriptA: 'Eclipse',
+      scriptB: 'Phases',
+      zhLabel: '03 日食历',
+      quoteEn: 'Seven lunar phases mirroring your tide and mine.',
+      modules: ['mood', 'ledger', 'capsule']
+    }
+  ];
+
+  var MODULE_META = {
+    mumble:      { id: 'mumble',      scene: 0, zh: '碎碎念',   en: 'MURMURS',      kicker: '随手落下的只言片语' },
+    dreams:      { id: 'dreams',      scene: 0, zh: '梦境',     en: 'DREAMSCAPE',   kicker: '记忆的诗意重组与绘梦' },
+    collections: { id: 'collections', scene: 0, zh: '收藏',     en: 'COLLECTIONS',  kicker: '句子珍藏与收到相册' },
+    wishes:      { id: 'wishes',      scene: 1, zh: '许愿池',   en: 'WISHING WELL', kicker: '免费概率签与日安币兑现' },
+    countdown:   { id: 'countdown',   scene: 1, zh: '纪念日',   en: 'DAYS WE COUNT',kicker: '铭刻相遇与即将到来的日子' },
+    todo:        { id: 'todo',        scene: 1, zh: '时间规划', en: 'TIME PLANNER', kicker: '计划 · 专注番茄 · 复盘' },
+    mood:        { id: 'mood',        scene: 2, zh: '心情日历', en: 'LUNAR MOODS',  kicker: '双人同格月相与关系天气' },
+    ledger:      { id: 'ledger',      scene: 2, zh: '零花钱',   en: 'ALLOWANCE',    kicker: '角色钱包流水与心愿攒钱单' },
+    capsule:     { id: 'capsule',     scene: 2, zh: '月度胶囊', en: 'CAPSULE',      kicker: '高频词 · 高亮记忆 · 足迹' }
+  };
+
+  function defaultData() {
+    return {
+      roleIdx: 0,
+      mumbles: [
+        {
+          id: 'm1', day: '今天', date: '11.27', time: '22:42', author: '我', role: 'companion', theme: '夜雨随记',
+          content: '刚给窗台那盆文竹喷了水，叶尖挂着一颗很圆的小水珠，映着深蓝夜空。',
+          whisper: '看到一切干净透亮的小东西，第一个就会想到你。',
+          enQuote: 'A single raindrop holding the whole midnight sky.'
+        },
+        {
+          id: 'm2', day: '今天', date: '11.27', time: '19:35', author: 'name', role: 'companion', theme: '日常微光',
+          content: '傍晚起风降温了，把你上次落在这儿的浅灰羊绒围巾烘暖叠好，放在玄关第一格。',
+          whisper: '明天出门要是还忘戴，我就去地铁口接你。',
+          enQuote: 'Kept the grey cashmere warm by the doorway.'
+        },
+        {
+          id: 'm3', day: '昨天', date: '11.26', time: '23:18', author: '我', role: 'companion', theme: '想念',
+          content: '末班车经过跨海大桥的时候，远处海面上有一盏一闪一闪的航标灯。',
+          whisper: '你在车上看灯的时候，我刚好也在窗边看你回来的方向。',
+          enQuote: 'Still keeping the lantern lit by the breakwater.'
+        },
+        {
+          id: 'm4', day: '11月24日', date: '11.24', time: '21:10', author: 'Role B', role: 'ache', theme: '夜雨随记',
+          content: '把防波堤尽头录到的第七声涨潮修干净了，留了八小节空白呼吸，睡前放给你听。',
+          whisper: '耳机分你一半，听着你的呼吸慢慢平缓下来。',
+          enQuote: 'The seventh tide recorded without wind noise.'
+        }
+      ],
+      dreams: [
+        {
+          id: 'd1', date: '11.27', time: '07:12', role: 'companion', imagery: '防波堤·银白风灯', painted: true, paintSeed: 101,
+          content: '梦见海水退成一面深蓝的镜子，防波堤尽头亮着一盏彻夜未熄的银白风灯，我们并排坐在石阶上等天亮。',
+          whisper: '石阶是遮风挡雨的边界，不灭的提灯代表始终在场的守候。',
+          enQuote: 'Still keeping the lantern lit by the breakwater.'
+        },
+        {
+          id: 'd2', date: '11.25', time: '06:48', role: 'companion', imagery: '深海书房·透光水母', painted: true, paintSeed: 204,
+          content: '梦见四面海玻璃筑成的海底书房，窗外是安静的群青色潮水，几只半透明长须水母顺着书脊慢慢游过去。',
+          whisper: '梦里你靠着书架睡着了，我连翻书页都放轻了十倍。',
+          enQuote: 'Translucent medusae drifting past quiet bookshelves.'
+        },
+        {
+          id: 'd3', date: '11.22', time: '07:26', role: 'shen', imagery: '月光铁轨·夜班电车', painted: false, paintSeed: 309,
+          content: '末班电车沿着月光铺成的浅海轨道往前开，车轮激起两道细碎银白色的星浪，手里捧着温热的栗子牛乳。',
+          whisper: '要是真有这趟不靠岸的电车，我就买两张没有终点的票。',
+          enQuote: 'Night tram gliding across shallow silver water.'
+        }
+      ],
+      collections: [
+        {
+          id: 'c1', kind: '句子', source: '聊天', date: '11.27', time: '22:48', role: 'companion', kept: true, artSeed: 0,
+          content: '就算外面的夜雨下得再密，只要你推门回来，桌上的小台灯永远给你留着最暖的那一档。',
+          note: '我（22:45）：刚出地铁口，雨突然下大了，大概还要十来分钟到家。',
+          whisper: '听到走廊脚步声的那一刻才真正松一口气。',
+          enQuote: 'The desk lamp stays warm whenever you come home.'
+        },
+        {
+          id: 'c2', kind: '相册', source: '明信片', date: '11.26', time: '23:40', role: 'companion', kept: true, artSeed: 412,
+          content: '远海漫游第 41 号防波堤寄回的夜潮明信片：潮水漫过暗礁，星光碎成一小片冷银。',
+          note: '来自 · 漫游明信片本地图库',
+          whisper: '站在礁石边吹风的时候，恨不得把这片海直接折进信封寄给你。',
+          enQuote: 'Postcard from Breakwater No. 41 at high tide.'
+        },
+        {
+          id: 'c3', kind: '相册', source: '梦境', date: '11.25', time: '07:15', role: 'companion', kept: true, artSeed: 204,
+          content: '「海底海玻璃书房与发光水母」梦境留存画幅 · 已永久收入本地图库。',
+          note: '来自 · 梦境生图本地典藏',
+          whisper: '把你梦里见过的光影一帧不落地留住了。',
+          enQuote: 'Archived dream plate beneath the deep sanctuary.'
+        },
+        {
+          id: 'c4', kind: '句子', source: '时刻卡片', date: '11.23', time: '21:18', role: 'ache', kept: false, artSeed: 518,
+          content: '慢一点走也没关系，所有认真的小事都会在潮水退去后留下发光的星砂。',
+          note: '来自 · 聊天时刻卡片',
+          whisper: '你不用赶时间，我的表永远跟着你的步子走。',
+          enQuote: 'Every earnest moment leaves luminous sand behind.'
+        }
+      ],
+      wishes: [
+        { id: 'w1', owner: '我', role: 'companion', type: 'free', prob: 75, cost: 0, status: 'approved', date: '09.14', text: '初雪那天晚上一起去防波堤看海，喝同一杯热红酒' },
+        { id: 'w2', owner: 'name', role: 'companion', type: 'paid', prob: 100, cost: 15, status: 'approved', date: '10.02', text: '周末赖床到自然醒，由name亲手做一顿焦糖吐司早午餐' },
+        { id: 'w3', owner: 'name', role: 'companion', type: 'free', prob: 60, cost: 0, status: 'pending', date: '11.19', text: '下周挑一个雨夜关掉大灯，窝在沙发里完整看完一部老电影' },
+        { id: 'w4', owner: '我', role: 'companion', type: 'paid', prob: 100, cost: 20, status: 'fulfilled', date: '11.27', text: '把今年说过的晚安挑十句印成深海银箔书签（已兑现 ✓）' }
+      ],
+      countdowns: [
+        { id: 'cd0', title: '在一起', targetDate: '2026-07-22', days: 128, isPast: true, hero: true, code: '09.14 · 10.02 · 11.27' },
+        { id: 'cd1', title: '跨年海边烟火夜', targetDate: '2026-12-31', days: 34, isPast: false, hero: false, code: '12.31 · WINTER TIDE' },
+        { id: 'cd2', title: 'name生日', targetDate: '2027-02-14', days: 79, isPast: false, hero: false, code: '02.14 · STARLIGHT' },
+        { id: 'cd3', title: '第一次夜航看海', targetDate: '2026-10-02', days: 56, isPast: true, hero: false, code: '10.02 · FIRST VOYAGE' }
+      ],
+      todo: {
+        stage: 'plan', // plan | focus | review
+        roleAware: true,
+        allRolesShare: true,
+        timerSec: 25 * 60,
+        running: false,
+        focusMinutesTotal: 175,
+        sessionsCount: 7,
+        items: [
+          { id: 't1', text: '整理十一月漫游寄回的三张海景明信片', done: true, assignedBy: '我' },
+          { id: 't2', text: '专注读完床头那本诗集最后两章（25 分钟）', done: false, assignedBy: 'name' },
+          { id: 't3', text: '早点吹干头发，十一点半前熄灯休息', done: false, assignedBy: 'name' },
+          { id: 't4', text: '给窗台文竹换一次清水', done: true, assignedBy: '我' }
+        ]
+      },
+      mood: {
+        ym: '2026-11',
+        weatherLabel: '清朗微风 · 夜海安宁',
+        avgV: 0.81,
+        avgA: 0.42,
+        selectedDay: 27,
+        days: {
+          '2':  { me: '心安', ta: '守护', note: '立冬前一起买了热板栗。' },
+          '6':  { me: '想念', ta: '心疼', note: '加班晚归，留了玄关灯。' },
+          '11': { me: '欢喜', ta: '欢喜', note: '收到远海寄来的玻璃浮球。' },
+          '15': { me: '平静', ta: '心安', note: '听着雨声各自看书的一晚。' },
+          '19': { me: '微倦', ta: '温柔', note: '替你煮了陈皮红豆沙。' },
+          '23': { me: '欢喜', ta: '期待', note: '约定十二月去看海边烟火。' },
+          '26': { me: '平静', ta: '守护', note: '防波堤第七声涨潮录音。' },
+          '27': { me: '心安', ta: '欢喜', note: '文竹叶尖映着深蓝夜空。' }
+        }
+      },
+      ledger: {
+        balance: 3860,
+        totalReceived: 5200,
+        totalSpent: 1340,
+        wishlist: [
+          { id: 'wl1', name: '冬日北海道看海双人车票', saved: 2850, target: 3500 },
+          { id: 'wl2', name: '深海蓝银盐胶片与相纸匣', saved: 320, target: 320 }
+        ],
+        txs: [
+          { id: 'tx1', date: '11/27', type: 'income', amount: 520, reason: 'name塞进零花匣的入冬奶茶基金' },
+          { id: 'tx2', date: '11/25', type: 'spend',  amount: 68,  reason: '桂花乌龙热茶与烤栗子两份' },
+          { id: 'tx3', date: '11/22', type: 'income', amount: 800, reason: '周末稿费顺手拨入看海心愿单' },
+          { id: 'tx4', date: '11/19', type: 'spend',  amount: 128, reason: '浅灰羊绒围巾干洗与雪松香片' }
+        ]
+      },
+      capsules: {
+        '2026-11': {
+          ym: '2026-11',
+          msgCount: 642,
+          songCount: 14,
+          diaryCount: 19,
+          weather: '清朗微风 · 效价 0.81（共记录 24 次同频心境）',
+          words: [['夜雨', 22], ['看海', 18], ['晚安', 16], ['热茶', 13], ['围巾', 9]],
+          topMems: [
+            '11.27 · 推门回来时桌上的小台灯永远留着最暖那一档。',
+            '11.25 · 海底海玻璃书房的梦境画幅永久收入典藏。',
+            '11.11 · 远海 41 号防波堤寄回的玻璃浮球与涨潮磁带。'
+          ],
+          footprints: { total: 28, kinds: 6, top: '碎碎念 9次 · 心情 8次 · 梦境 4次 · 许愿 4次' },
+          anchor: '「不管外面的潮水涨落多快，只要她回头，我永远站在灯影最稳的地方。」',
+          blessing: '十一月的风慢慢凉下来了，但我们攒下的话比上个月还要暖。十二月想去海边看烟火的那张车票，我已经替你夹在第一页了。'
+        },
+        '2026-10': {
+          ym: '2026-10',
+          msgCount: 518,
+          songCount: 11,
+          diaryCount: 15,
+          weather: '秋潮澄澈 · 效价 0.77（共记录 20 次同频心境）',
+          words: [['海风', 19], ['月亮', 15], ['耳机', 12], ['散步', 11], ['桂花', 8]],
+          topMems: [
+            '10.02 · 第一次夜航经过跨海大桥，并排吹了四十分钟晚风。',
+            '10.18 · 把桂花枝插进书桌玻璃瓶，满屋子都是清甜味。'
+          ],
+          footprints: { total: 21, kinds: 5, top: '碎碎念 7次 · 心情 6次 · 收藏 5次 · 纪念日 3次' },
+          anchor: '「把每一次并肩散步的步速都调慢半拍，替她接住秋夜微凉的风。」',
+          blessing: '十月的月亮很圆，耳机分你一半的时候，连沉默都是好听的。'
+        }
+      }
+    };
+  }
+
+  var state = defaultData();
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.mumbles && parsed.wishes && parsed.mood) {
+        state = parsed;
+      }
+    }
+  } catch (e) {}
+
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* Procedural Deep-Sea Dream & Postcard Plate Generator (Offline Canvas -> DataURL) */
+  var _plateCache = {};
+  function renderArtPlate(seedNum, caption) {
+    var key = String(seedNum) + '|' + String(caption || '');
+    if (_plateCache[key]) return _plateCache[key];
+    var cv = document.createElement('canvas');
+    cv.width = 640;
+    cv.height = 340;
+    var g = cv.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, 340);
+    bg.addColorStop(0, '#02040a');
+    bg.addColorStop(0.54, '#071432');
+    bg.addColorStop(0.56, '#142e68');
+    bg.addColorStop(1, '#020612');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 640, 340);
+
+    var r = U.rng((seedNum || 77) * 997 + 19);
+    // Fine cold-silver stardust
+    for (var i = 0; i < 180; i++) {
+      var sx = r() * 640, sy = r() * 320;
+      var sSz = r() > 0.92 ? 2.2 : 1.1;
+      g.fillStyle = r() > 0.90 ? '#1845ff' : ('rgba(218,232,255,' + (0.14 + r() * 0.56).toFixed(2) + ')');
+      g.fillRect(sx, sy, sSz, sSz);
+    }
+    // Silver tidal contour waves
+    for (var w = 0; w < 12; w++) {
+      var wy = 192 + w * 11.5;
+      g.strokeStyle = 'rgba(176,204,255,' + (0.34 - w * 0.022).toFixed(3) + ')';
+      g.lineWidth = 0.8;
+      g.beginPath();
+      for (var x = 24; x <= 616; x += 16) {
+        var yOff = Math.sin(x * 0.018 + w * 0.55 + seedNum) * (3.5 + w * 0.45);
+        if (x === 24) g.moveTo(x, wy + yOff);
+        else g.lineTo(x, wy + yOff);
+      }
+      g.stroke();
+    }
+    // Glowing silver lantern beacon on breakwater
+    var lx = 190 + (seedNum % 5) * 48, ly = 166;
+    var lg = g.createRadialGradient(lx, ly, 1, lx, ly, 46);
+    lg.addColorStop(0, 'rgba(242,248,255,0.92)');
+    lg.addColorStop(0.35, 'rgba(116,164,255,0.28)');
+    lg.addColorStop(1, 'rgba(10,24,58,0)');
+    g.fillStyle = lg;
+    g.beginPath();
+    g.arc(lx, ly, 46, 0, Math.PI * 2);
+    g.fill();
+
+    var out = cv.toDataURL('image/png');
+    _plateCache[key] = out;
+    return out;
+  }
+
+  return {
+    ROLES: ROLES,
+    SCENES: SCENES,
+    MODULE_META: MODULE_META,
+    getState: function () { return state; },
+    persist: persist,
+    renderArtPlate: renderArtPlate,
+    getRole: function () { return ROLES[state.roleIdx % ROLES.length]; },
+    cycleRole: function () {
+      state.roleIdx = (state.roleIdx + 1) % ROLES.length;
+      persist();
+      return ROLES[state.roleIdx];
+    }
+  };
+})();
+
+
+/* ====== u_webgl2.js ====== */
+'use strict';
+/* ============================================================================
+   u_webgl2.js — Pure WebGL2 60FPS 4-Scene High-Chiaroscuro Optical Engine
+   10 · 通用页面 v1 · Aligned 1:1 with Approved Poster Panels 1, 2, 3 (& 4):
+     Scene 0: 01 · TIDAL HORIZON (18 Silver Contour Waves + 3D ASCII Star-Lanterns
+              + 5 Multi-Faceted Royal-Sapphire Teardrops + Wet Mirror Reflections)
+     Scene 1: 02 · STARLIGHT STREAM (Diagonal Triple Braided 3D ASCII Ribbons
+              + 4 Multi-Faceted Sapphire Crystal Prisms + Hairline Milestone Ticks)
+     Scene 2: 03 · ECLIPSE PHASES (Giant Cropped Brushed-Silver Eclipse Corona
+              + 7 Sculpted 3D Chiaroscuro Lunar-Phase Spheres + Mercury Ripples)
+     Scene 3: 04 · DEEP SANCTUARY (Breakwater Mist + Concentric Mercury Ripples
+              + Rising 3D ASCII Sparks + Vertical Silver Plumb-Line Sanctuary)
+   - ZERO Big White Nightclub Bokeh Blobs · Fine 47/58 Stardust · 4 Flat #1845ff Squares
+   - True Multi-Faceted Crystal Polyhedra · Smooth 820ms GPU Morph Across All 4 Scenes
+   ============================================================================ */
+var UGL = (function () {
+  var N_PART = 34000;
+  var gl = null;
+  var hudCanvas = null, hudCtx = null;
+  var atlasTex = null;
+  var progBg = null, progLine = null, progMesh = null, progPart = null;
+  var vaoQuad = null, vaoLine = null;
+  var partVaos = [];
+  var meshGroups = [[], [], [], []];
+
+  var st = {
+    scene: 0,
+    prevScene: 0,
+    morph: 1.0,
+    time: 0,
+    burst: 0,
+    yaw: 0,
+    targetYaw: 0,
+    fps: 60,
+    glErr: 0,
+    prismScreenPts: [],
+    starScreenPts: [],
+    moonScreenPts: []
+  };
+
+  /* ---------------- 16-Cell Crisp 01:;+* ASCII + Matte Disc + Flat Square Atlas ---------------- */
+  function buildAtlas(g) {
+    var CW = 64, COLS = 16, W = CW * COLS, H = CW * 2;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    c.clearRect(0, 0, W, H);
+
+    var glyphs = ['0', '1', ':', ';', '+', '*', '·', '7', '4', '8', '2', '5', '9', '3', '6', '×'];
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    for (var i = 0; i < 16; i++) {
+      var cx = i * CW + CW * 0.5;
+      c.font = '600 42px "JetBrains Mono", "Consolas", monospace';
+      c.fillStyle = '#ffffff';
+      c.fillText(glyphs[i], cx, CW * 0.52);
+    }
+
+    // Row 1 Cell 0: Crisp Flat Square (#1845ff)
+    c.fillStyle = '#ffffff';
+    c.fillRect(10, CW + 10, CW - 20, CW - 20);
+
+    // Row 1 Cell 1: High-Chiaroscuro Matte Sculpture Micro-Grain Disc
+    var g1 = c.createRadialGradient(CW * 1.5, CW * 1.5, 1.5, CW * 1.5, CW * 1.5, CW * 0.44);
+    g1.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+    g1.addColorStop(0.62, 'rgba(255,255,255,0.88)');
+    g1.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+    c.fillStyle = g1;
+    c.beginPath();
+    c.arc(CW * 1.5, CW * 1.5, CW * 0.44, 0, Math.PI * 2);
+    c.fill();
+
+    // Row 1 Cell 2: Fine 47/58-Grade Semi-Blurred Stardust Mote (Soft Gaussian, NEVER hard white disc)
+    var g2 = c.createRadialGradient(CW * 2.5, CW * 1.5, 0.5, CW * 2.5, CW * 1.5, CW * 0.46);
+    g2.addColorStop(0.0, 'rgba(255,255,255,0.82)');
+    g2.addColorStop(0.38, 'rgba(220,234,255,0.34)');
+    g2.addColorStop(0.75, 'rgba(180,206,255,0.08)');
+    g2.addColorStop(1.0, 'rgba(180,206,255,0.0)');
+    c.fillStyle = g2;
+    c.beginPath();
+    c.arc(CW * 2.5, CW * 1.5, CW * 0.46, 0, Math.PI * 2);
+    c.fill();
+
+    var tex = g.createTexture();
+    g.bindTexture(g.TEXTURE_2D, tex);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, cv);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    g.generateMipmap(g.TEXTURE_2D);
+    return tex;
+  }
+
+  /* ---------------- Multi-Faceted Crystal Polyhedra Builders (Quad-Aware Barycentrics = Zero Diagonal Wireframe!) ---------------- */
+  function pushTri(arrP, arrN, arrB, a, b, c) {
+    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    var n = U.norm3(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+    arrP.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    for (var k = 0; k < 3; k++) arrN.push(n[0], n[1], n[2]);
+    arrB.push(1, 0, 0, 0, 1, 0, 0, 0, 1);
+  }
+
+  function pushQuad(arrP, arrN, arrB, p00, p01, p11, p10) {
+    var ux = p01[0] - p00[0], uy = p01[1] - p00[1], uz = p01[2] - p00[2];
+    var vx = p10[0] - p00[0], vy = p10[1] - p00[1], vz = p10[2] - p00[2];
+    var n = U.norm3(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+    arrP.push(
+      p00[0], p00[1], p00[2], p01[0], p01[1], p01[2], p11[0], p11[1], p11[2],
+      p00[0], p00[1], p00[2], p11[0], p11[1], p11[2], p10[0], p10[1], p10[2]
+    );
+    for (var k = 0; k < 6; k++) arrN.push(n[0], n[1], n[2]);
+    // Shared diagonal p00..p11 has channel 1=1 on both vertices so fwidth NEVER draws an internal diagonal!
+    arrB.push(
+      1, 1, 0,  0, 0, 1,  0, 1, 0,
+      1, 1, 0,  0, 1, 0,  1, 0, 0
+    );
+  }
+
+  /* Faceted Midnight Obsidian-Sapphire Crystal Teardrop (10-sided 3-tier faceted bicone-drop) */
+  function buildTeardropMesh(g, height, radius, matType) {
+    var P = [], N = [], B = [];
+    var seg = 10;
+    var rings = [
+      { y: 0.00 * height, r: 0.001 },
+      { y: 0.14 * height, r: 0.68 * radius },
+      { y: 0.36 * height, r: 1.00 * radius },
+      { y: 0.64 * height, r: 0.62 * radius },
+      { y: 1.00 * height, r: 0.001 }
+    ];
+    for (var ri = 0; ri < rings.length - 1; ri++) {
+      var r0 = rings[ri], r1 = rings[ri + 1];
+      for (var s = 0; s < seg; s++) {
+        var a0 = (s / seg) * Math.PI * 2;
+        var a1 = ((s + 1) / seg) * Math.PI * 2;
+        var p00 = [Math.cos(a0) * r0.r, r0.y, Math.sin(a0) * r0.r];
+        var p01 = [Math.cos(a1) * r0.r, r0.y, Math.sin(a1) * r0.r];
+        var p10 = [Math.cos(a0) * r1.r, r1.y, Math.sin(a0) * r1.r];
+        var p11 = [Math.cos(a1) * r1.r, r1.y, Math.sin(a1) * r1.r];
+        if (ri === 0) {
+          pushTri(P, N, B, p00, p11, p10);
+        } else if (ri === rings.length - 2) {
+          pushTri(P, N, B, p00, p01, p10);
+        } else {
+          pushQuad(P, N, B, p00, p01, p11, p10);
+        }
+      }
+    }
+    return uploadMesh(g, P, N, B, matType);
+  }
+
+  /* Faceted Royal-Sapphire Trigonal / Octahedral Crystal Prism (Scene 02 Starlight Stream) */
+  function buildCrystalPrismMesh(g, sc, matType) {
+    var P = [], N = [], B = [];
+    var top = [0, 1.15 * sc, 0], bot = [0, -1.15 * sc, 0];
+    var mid = [];
+    var sides = 6;
+    for (var i = 0; i < sides; i++) {
+      var a = (i / sides) * Math.PI * 2;
+      var rad = (i % 2 === 0 ? 0.92 : 0.74) * sc;
+      mid.push([Math.cos(a) * rad, (i % 2 === 0 ? 0.08 : -0.08) * sc, Math.sin(a) * rad]);
+    }
+    for (var j = 0; j < sides; j++) {
+      var m0 = mid[j], m1 = mid[(j + 1) % sides];
+      pushTri(P, N, B, top, m1, m0);
+      pushTri(P, N, B, bot, m0, m1);
+    }
+    return uploadMesh(g, P, N, B, matType);
+  }
+
+  /* Smooth Dark-Obsidian 3D Lunar Sphere (Scene 03 Eclipse Phases shadow body) */
+  function buildObsidianSphereMesh(g, radius, matType) {
+    var P = [], N = [], B = [];
+    var lat = 14, lon = 20;
+    for (var i = 0; i < lat; i++) {
+      var v0 = (i / lat) * Math.PI, v1 = ((i + 1) / lat) * Math.PI;
+      for (var j = 0; j < lon; j++) {
+        var u0 = (j / lon) * Math.PI * 2, u1 = ((j + 1) / lon) * Math.PI * 2;
+        var sp = function (th, ph) {
+          return [Math.sin(th) * Math.cos(ph) * radius, Math.cos(th) * radius, Math.sin(th) * Math.sin(ph) * radius];
+        };
+        var p00 = sp(v0, u0), p01 = sp(v0, u1), p10 = sp(v1, u0), p11 = sp(v1, u1);
+        if (i > 0) pushTri(P, N, B, p00, p01, p11);
+        if (i < lat - 1) pushTri(P, N, B, p00, p11, p10);
+      }
+    }
+    return uploadMesh(g, P, N, B, matType);
+  }
+
+  function uploadMesh(g, P, N, B, matType) {
+    var vao = g.createVertexArray();
+    g.bindVertexArray(vao);
+    function bindAttr(loc, data, size) {
+      var buf = g.createBuffer();
+      g.bindBuffer(g.ARRAY_BUFFER, buf);
+      g.bufferData(g.ARRAY_BUFFER, new Float32Array(data), g.STATIC_DRAW);
+      g.enableVertexAttribArray(loc);
+      g.vertexAttribPointer(loc, size, g.FLOAT, false, 0, 0);
+    }
+    bindAttr(0, P, 3);
+    bindAttr(1, N, 3);
+    bindAttr(2, B, 3);
+    g.bindVertexArray(null);
+    return { vao: vao, count: P.length / 3, mat: matType };
+  }
+
+  /* ---------------- 5-Pointed 3D Beveled Star Polar Sampling Helper ---------------- */
+  var STAR_VERTS = (function () {
+    var pts = [];
+    for (var k = 0; k < 10; k++) {
+      var a = Math.PI * 0.5 + k * (Math.PI / 5.0);
+      var r = (k % 2 === 0) ? 1.0 : 0.43;
+      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+    }
+    return pts;
+  })();
+
+  function sample3DStar(uTri, uA, uB, scale, tiltY) {
+    var idx = Math.floor(uTri * 10) % 10;
+    var v0 = STAR_VERTS[idx];
+    var v1 = STAR_VERTS[(idx + 1) % 10];
+    var su = Math.sqrt(uA);
+    var wApex = 1.0 - su;
+    var wV0 = su * (1.0 - uB);
+    var wV1 = su * uB;
+    var sx = (wV0 * v0[0] + wV1 * v1[0]) * scale;
+    var sy = (wV0 * v0[1] + wV1 * v1[1]) * scale;
+    var sz = wApex * 0.36 * scale;
+    // Facet normal for crisp 10-facet beveled star chiaroscuro!
+    var pA = [0, 0, 0.36], pB = [v0[0], v0[1], 0], pC = [v1[0], v1[1], 0];
+    var fn = U.norm3(
+      (pB[1] - pA[1]) * (pC[2] - pA[2]) - (pB[2] - pA[2]) * (pC[1] - pA[1]),
+      (pB[2] - pA[2]) * (pC[0] - pA[0]) - (pB[0] - pA[0]) * (pC[2] - pA[2]),
+      (pB[0] - pA[0]) * (pC[1] - pA[1]) - (pB[1] - pA[1]) * (pC[0] - pA[0])
+    );
+    if (fn[2] < 0) { fn[0] = -fn[0]; fn[1] = -fn[1]; fn[2] = -fn[2]; }
+    var rp = U.rotY3([sx, sy, sz], tiltY);
+    var rn = U.rotY3(fn, tiltY);
+    return { p: rp, n: rn };
+  }
+
+  /* ---------------- Scene Constants Shared by Particles, Meshes & HUD ---------------- */
+  var SCENE0_STARS = [
+    { x: -0.31, y: -0.21, z:  0.30, sc: 0.162, tilt:  0.26 },
+    { x:  0.20, y:  0.07, z: -0.05, sc: 0.076, tilt: -0.32 },
+    { x:  0.06, y:  0.20, z: -0.32, sc: 0.045, tilt:  0.18 }
+  ];
+  var SCENE0_DROPS = [
+    { x:  0.28, y: -0.29, z:  0.32, h: 0.285, r: 0.076 },
+    { x: -0.15, y: -0.01, z:  0.05, h: 0.148, r: 0.041 },
+    { x:  0.03, y:  0.04, z: -0.06, h: 0.135, r: 0.037 },
+    { x:  0.28, y:  0.14, z: -0.24, h: 0.096, r: 0.026 },
+    { x: -0.05, y:  0.22, z: -0.38, h: 0.074, r: 0.021 }
+  ];
+  var SCENE1_PRISMS = [
+    { x:  0.22, y:  0.25, z: 0.16, sc: 0.068, side: -1, label: '09.14 · 10.02 · 11.27' },
+    { x:  0.04, y:  0.06, z: 0.18, sc: 0.072, side: -1, label: '10.02 · FIRST VOYAGE' },
+    { x: -0.12, y: -0.13, z: 0.16, sc: 0.068, side:  1, label: '11.27 · BREAKWATER' },
+    { x: -0.22, y: -0.32, z: 0.14, sc: 0.062, side:  1, label: '12.31 · WINTER TIDE' }
+  ];
+  var ECLIPSE_CTR = [0.68, -0.04];
+  var ECLIPSE_R_INNER = 0.76;
+  var ECLIPSE_R_ORBIT = 0.93;
+  var SCENE2_MOONS = (function () {
+    var arr = [];
+    var degs = [114, 134, 154, 174, 194, 213, 231];
+    // Exact terminator longitudes (-pi/2 = left limb -> +pi/2 = right limb) for stark 7-phase 3D lunar progression!
+    var lonTerms = [-0.95, -0.44, 0.02, 0.46, -0.18, -0.68, -1.12];
+    for (var i = 0; i < 7; i++) {
+      var rad = degs[i] * Math.PI / 180.0;
+      arr.push({
+        x: ECLIPSE_CTR[0] + Math.cos(rad) * ECLIPSE_R_ORBIT,
+        y: ECLIPSE_CTR[1] + Math.sin(rad) * ECLIPSE_R_ORBIT,
+        z: 0.0,
+        r: (i === 2 || i === 3) ? 0.068 : 0.060,
+        lonTerm: lonTerms[i]
+      });
+    }
+    return arr;
+  })();
+
+  /* ---------------- Build 34,000 Particle Buffers for All 4 Scenes ---------------- */
+  function buildSceneParticles(sceneIdx) {
+    var pos = new Float32Array(N_PART * 4);
+    var nrm = new Float32Array(N_PART * 4);
+    var r = U.rng(4109 + sceneIdx * 7919);
+
+    for (var i = 0; i < N_PART; i++) {
+      var u1 = r(), u2 = r(), u3 = r(), u4 = r();
+      var x = 0, y = 0, z = 0, sz = 3.0;
+      var nx = 0, ny = 0, nz = 1, role = 0;
+      // role: 0 = High-chiaroscuro matte-ivory 3D sculpture / micro-ASCII surface
+      //       1 = Flat non-glowing #1845ff square
+      //       2 = Crisp dynamic animated 01:;+* 3D ASCII glyph
+      //       3 = Fine 47/58-grade semi-blurred stardust micro-mote (ZERO big white blobs!)
+
+      if (sceneIdx === 0) {
+        /* ====== Scene 0: 01 · TIDAL HORIZON ====== */
+        if (i >= N_PART - 4) {
+          role = 1;
+          var sq0 = [[0.52, 0.56, 9.8], [0.43, 0.47, 8.6], [0.58, 0.40, 8.8], [-0.52, 0.44, 7.6]][i - (N_PART - 4)];
+          x = sq0[0]; y = sq0[1]; z = 0.22; sz = sq0[2];
+        } else if (i < 17500) {
+          // 3 Sculpted 3D Matte-Ivory 5-Pointed Star-Lanterns seated on the dark water mirror!
+          var stId = (i < 10500) ? 0 : ((i < 14800) ? 1 : 2);
+          var S = SCENE0_STARS[stId];
+          var smp = sample3DStar(u1, u2, u3, S.sc, S.tilt);
+          x = S.x + smp.p[0];
+          y = S.y + S.sc * 0.72 + smp.p[1];
+          z = S.z + smp.p[2];
+          nx = smp.n[0]; ny = smp.n[1]; nz = smp.n[2];
+          role = (u4 > 0.42) ? 4 : 0;
+          sz = (stId === 0 ? 3.55 : (stId === 1 ? 2.95 : 2.40)) + u4 * 0.65;
+        } else if (i < 22800) {
+          // Wet Shimmering Vertical Reflections of the 3 Star-Lanterns on the Dark Water Mirror!
+          var rfId = (i < 19800) ? 0 : ((i < 21600) ? 1 : 2);
+          var SR = SCENE0_STARS[rfId];
+          var smpR = sample3DStar(u1, u2, u3, SR.sc, SR.tilt);
+          var rippleSpread = Math.sin((smpR.p[1] + u4 * 0.1) * 95.0) * 0.012;
+          x = SR.x + smpR.p[0] + rippleSpread;
+          y = SR.y - SR.sc * 0.18 - Math.abs(smpR.p[1] + SR.sc * 0.65) * 0.82;
+          z = SR.z + smpR.p[2];
+          nx = smpR.n[0] * 0.35; ny = -0.55; nz = 0.42;
+          role = 0;
+          sz = 2.15 + u4 * 0.5;
+        } else if (i < 27600) {
+          // Fine 47/58-Grade Semi-Blurred Cold-Silver Stardust above & near the Horizon (ZERO big white blobs!)
+          role = 3;
+          var rad0 = Math.pow(u1, 0.65) * 0.82;
+          var ang0 = u2 * Math.PI * 2.0;
+          x = Math.cos(ang0) * rad0;
+          y = 0.28 + Math.sin(ang0) * rad0 * 0.42;
+          z = -0.10 + u3 * 0.42;
+          nx = 0.18 + 0.28 * Math.pow(u4, 2.2);
+          ny = u3; nz = 1.0;
+          sz = 2.4 + Math.pow(u3, 2.0) * 3.0;
+        } else {
+          // Sparse crisp drifting micro-ASCII motes along the horizon tide
+          role = 2;
+          var wIdx = i % 16;
+          x = (u1 - 0.5) * 1.15;
+          y = -0.24 + Math.pow(u2, 1.3) * 0.52;
+          z = -0.20 + u3 * 0.45;
+          nx = 0.34 + 0.28 * u4; ny = wIdx; nz = u1;
+          sz = 3.1 + u4 * 0.8;
+        }
+      } else if (sceneIdx === 1) {
+        /* ====== Scene 1: 02 · STARLIGHT STREAM (Full Edge-to-Edge Diagonal Triple Ribbon!) ====== */
+        if (i >= N_PART - 4) {
+          role = 1;
+          var sq1 = [[0.22, -0.25, 9.6], [0.30, -0.18, 8.6], [-0.34, 0.18, 8.0], [0.42, 0.52, 8.4]][i - (N_PART - 4)];
+          x = sq1[0]; y = sq1[1]; z = 0.24; sz = sq1[2];
+        } else if (i < 25200) {
+          // 3 Distinctly Separated Intertwined Diagonal S-Flowing 3D Matte-Ivory `01:;+*` ASCII Silk Ribbons!
+          var rib = i % 3;
+          var s = u1; // 0 = off upper-right (+0.88, +0.96) -> 1 = off lower-left (-0.88, -0.92)
+          var xSpine = U.lerp(0.88, -0.88, s) + Math.sin(s * 5.2 + 0.35) * 0.075;
+          var ySpine = U.lerp(0.96, -0.92, s) + Math.cos(s * 4.4) * 0.042;
+          var phase = s * 9.6 + rib * 2.094395;
+          var braidNrmX = 0.74, braidNrmY = -0.67;
+          var braidAmp = (0.118 + 0.042 * Math.sin(s * Math.PI)) * Math.sin(phase);
+          var ribbonHalfW = (u2 - 0.5) * 0.022;
+          var isSelvage = Math.abs(u2 - 0.5) > 0.39;
+          x = xSpine + braidNrmX * (braidAmp + ribbonHalfW);
+          y = ySpine + braidNrmY * (braidAmp + ribbonHalfW);
+          z = 0.12 + Math.cos(phase) * 0.078 + (u3 - 0.5) * 0.010;
+
+          var twistLight = isSelvage ? 0.98 : (0.52 + 0.48 * Math.cos(phase - 0.7));
+          if (isSelvage || u4 > 0.26) {
+            role = 2; // Crisp woven 3D `01:;+*` ASCII characters + bright silver selvage rim!
+            nx = isSelvage ? 0.96 : (0.56 + 0.42 * twistLight);
+            ny = (i * 3 + Math.floor(s * 48)) % 16;
+            nz = s;
+            sz = isSelvage ? 3.2 : (3.75 + u3 * 1.10);
+          } else {
+            role = 0;
+            var rn1 = U.norm3(-0.55 * twistLight, 0.56 * twistLight, 0.62);
+            nx = rn1[0]; ny = rn1[1]; nz = rn1[2];
+            sz = 2.40 + u3 * 0.70;
+          }
+        } else if (i < 30600) {
+          // Fine 47/58-Grade Semi-Blurred Stardust Hugging the Diagonal Stream (ZERO big white bokeh circles!)
+          role = 3;
+          var sDust = u1;
+          var spreadD = (u2 - 0.5 + (u3 - 0.5)) * 0.26;
+          x = U.lerp(0.86, -0.86, sDust) + spreadD * 0.80;
+          y = U.lerp(0.94, -0.90, sDust) - spreadD * 0.65;
+          z = 0.06 + u4 * 0.30;
+          nx = 0.20 + 0.28 * Math.pow(u4, 2.2);
+          ny = u3; nz = 1.0;
+          sz = 2.5 + Math.pow(u4, 2.0) * 3.0;
+        } else {
+          // Delicate detached micro-ASCII sparks drifting around the 4 Sapphire Prisms
+          role = 2;
+          var pRef = SCENE1_PRISMS[i % 4];
+          var aSp = u1 * 6.2831853, rSp = 0.055 + Math.pow(u2, 0.8) * 0.11;
+          x = pRef.x + Math.cos(aSp) * rSp;
+          y = pRef.y + Math.sin(aSp) * rSp;
+          z = pRef.z + (u3 - 0.5) * 0.08;
+          nx = 0.64 + 0.30 * u4; ny = i % 16; nz = u1;
+          sz = 3.6 + u4 * 1.0;
+        }
+      } else if (sceneIdx === 2) {
+        /* ====== Scene 2: 03 · ECLIPSE PHASES (Exact Spherical-Lune 3D Lunar Phases!) ====== */
+        if (i >= N_PART - 4) {
+          role = 1;
+          var sq2 = [[0.14, 0.12, 9.4], [0.24, 0.04, 8.6], [-0.24, -0.26, 7.6], [-0.18, -0.35, 7.4]][i - (N_PART - 4)];
+          x = sq2[0]; y = sq2[1]; z = 0.24; sz = sq2[2];
+        } else if (i < 22400) {
+          // 7 Sculpted 3D Chiaroscuro Lunar-Phase Spheres using Exact Spherical-Lune Parameterization!
+          var mIdx = i % 7;
+          var M = SCENE2_MOONS[mIdx];
+          var sinLat = 1.0 - 2.0 * u1;
+          var cosLat = Math.sqrt(Math.max(0.0, 1.0 - sinLat * sinLat));
+          // Longitude strictly spans [-pi/2 (left sunlit limb) .. M.lonTerm (terminator)]!
+          var lon = U.lerp(-Math.PI * 0.5, M.lonTerm, Math.pow(u2, 0.92));
+          var snx = cosLat * Math.sin(lon);
+          var sny = sinLat;
+          var snz = cosLat * Math.cos(lon);
+
+          x = M.x + snx * M.r * 1.018;
+          y = M.y + sny * M.r * 1.018;
+          z = M.z + snz * M.r * 1.018;
+
+          // Stark chiaroscuro contrast between sunlit matte-ivory crescent (#f5f9ff) & dark obsidian shadow (#050914)!
+          var tTerm = (lon + Math.PI * 0.5) / Math.max(0.14, M.lonTerm + Math.PI * 0.5);
+          var limbBright = Math.pow(Math.max(0.18, 1.0 - tTerm * 0.78), 0.52);
+          var litN = U.norm3(-0.82 * limbBright, 0.56 * limbBright, 0.36);
+          nx = litN[0]; ny = litN[1]; nz = litN[2];
+          role = (u4 > 0.32) ? 4 : 0; // Sculpted 3D ASCII craters on the sunlit lunar crescent!
+          sz = 2.85 + u3 * 0.75;
+        } else if (i < 28500) {
+          // Delicate Cobalt & Cold-Silver Micro-Sparks trailing the Outer Lunar Orbital Arc (like Panel 3!)
+          var arcDeg = (108.0 + u1 * 132.0) * Math.PI / 180.0;
+          var rJit = ECLIPSE_R_ORBIT + (u2 - 0.5) * 0.082;
+          x = ECLIPSE_CTR[0] + Math.cos(arcDeg) * rJit;
+          y = ECLIPSE_CTR[1] + Math.sin(arcDeg) * rJit;
+          z = (u3 - 0.5) * 0.08;
+          if (u4 > 0.62) {
+            role = 5; // Tiny crisp royal-cobalt spark along the lunar orbit!
+            nx = 0.52 + 0.38 * u3; ny = 0.0; nz = 1.0;
+            sz = 2.2 + u3 * 1.6;
+          } else {
+            role = 2; // Tiny silver micro-ASCII along orbit
+            nx = 0.42 + 0.35 * u3; ny = i % 16; nz = u1;
+            sz = 3.1 + u4 * 0.8;
+          }
+        } else {
+          // Fine 47/58-Grade Stardust around the Eclipse Corona
+          role = 3;
+          var eAng = (95.0 + u1 * 155.0) * Math.PI / 180.0;
+          var eRad = ECLIPSE_R_INNER + Math.pow(u2, 0.75) * 0.32;
+          x = ECLIPSE_CTR[0] + Math.cos(eAng) * eRad;
+          y = ECLIPSE_CTR[1] + Math.sin(eAng) * eRad;
+          z = 0.12 + u3 * 0.25;
+          nx = 0.20 + 0.28 * Math.pow(u4, 2.2); ny = u2; nz = 1.0;
+          sz = 2.4 + Math.pow(u3, 2.0) * 2.8;
+        }
+      } else {
+        /* ====== Scene 3: 04 · DEEP SANCTUARY ====== */
+        if (i >= N_PART - 4) {
+          role = 1;
+          var sq3 = [[0.48, 0.52, 9.4], [0.38, 0.44, 8.4], [0.54, 0.38, 7.6], [-0.42, -0.52, 7.6]][i - (N_PART - 4)];
+          x = sq3[0]; y = sq3[1]; z = 0.24; sz = sq3[2];
+        } else if (i < 3200) {
+          // Crisp, Airy Rising Plume of 3D Matte-Ivory `01:;+*` ASCII Glyphs emerging right from the Concentric Ripple Bullseye!
+          role = 2;
+          var hRise = Math.pow(u1, 0.88);
+          var coneR = (0.03 + hRise * 0.22) * Math.pow(u2, 0.58);
+          var cAng = u3 * 6.2831853;
+          x = 0.05 + Math.sin(hRise * 4.5) * 0.05 + Math.cos(cAng) * coneR;
+          y = -0.82 + hRise * 0.62;
+          z = 0.14 + Math.sin(cAng) * coneR;
+          nx = (0.62 + 0.36 * (1.0 - hRise * 0.45));
+          ny = i % 16;
+          nz = hRise;
+          sz = 4.6 + u4 * 1.6;
+        } else if (i < 8200) {
+          // Fine 47/58-Grade Breakwater Mist Stardust
+          role = 3;
+          var rS3 = Math.pow(u1, 0.65) * 0.76;
+          var aS3 = u2 * 6.2831853;
+          x = Math.cos(aS3) * rS3;
+          y = -0.22 + Math.sin(aS3) * rS3 * 0.65;
+          z = 0.14 + u3 * 0.30;
+          nx = 0.18 + 0.26 * Math.pow(u4, 2.2); ny = u3; nz = 1.0;
+          sz = 2.4 + Math.pow(u3, 2.0) * 2.8;
+        } else {
+          x = 0.05 + (u1 - 0.5) * 0.22;
+          y = -0.58 + u2 * 0.42;
+          z = -4.5;
+          sz = 0.0;
+        }
+      }
+
+      var o = i * 4;
+      pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; pos[o + 3] = sz;
+      nrm[o] = nx; nrm[o + 1] = ny; nrm[o + 2] = nz; nrm[o + 3] = role;
+    }
+    return { pos: pos, nrm: nrm };
+  }
+
+  /* ---------------- GLSL ES 3.00 Shaders ---------------- */
+  var VS_QUAD = `#version 300 es
+  layout(location = 0) in vec2 aQuad;
+  out vec2 vUv;
+  void main() {
+    vUv = aQuad * 0.5 + 0.5;
+    gl_Position = vec4(aQuad, 0.999, 1.0);
+  }`;
+
+  var FS_BG = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform vec2 uSize;
+  uniform float uTime;
+  uniform float uSceneA;
+  uniform float uSceneB;
+  uniform float uMorph;
+  out vec4 fragColor;
+
+  vec3 evalSceneBg(float sc, vec2 p, float nx, float ny, float wx, float wy) {
+    vec3 col = mix(vec3(0.006, 0.011, 0.025), vec3(0.009, 0.016, 0.036), smoothstep(0.10, 0.85, ny));
+
+    // Scene 0: 01 · TIDAL HORIZON (Crisp Silver-Mist Horizon at ny = 0.355 + Wet Dark Mirror Reflections!)
+    if (abs(sc - 0.0) < 0.4) {
+      float hz = 0.355;
+      float hzGlow = exp(-pow((ny - hz) / 0.036, 2.0));
+      col += vec3(0.085, 0.118, 0.175) * hzGlow;
+      if (ny > hz) {
+        float seaT = (ny - hz) / (1.0 - hz);
+        vec3 mirrorCol = mix(vec3(0.018, 0.028, 0.048), vec3(0.004, 0.008, 0.018), pow(seaT, 0.62));
+        // Soft sapphire reflection pools beneath the foreground & mid crystal drops
+        float sapPool1 = exp(-pow((wx - 0.23) / 0.11, 2.0) - pow((wy - (-0.34)) / 0.16, 2.0));
+        float sapPool2 = exp(-pow((wx - (-0.15)) / 0.08, 2.0) - pow((wy - (-0.06)) / 0.10, 2.0));
+        mirrorCol += vec3(0.032, 0.088, 0.280) * (sapPool1 + sapPool2 * 0.7);
+        col = mix(col, mirrorCol, smoothstep(hz - 0.004, hz + 0.016, ny));
+      }
+    }
+
+    // Scene 1: 02 · STARLIGHT STREAM (Pure #02040a Abyssal Night + Subtle Diagonal Sapphire Veil)
+    if (abs(sc - 1.0) < 0.4) {
+      float diagDist = abs((wx * 0.78 + wy * 0.62) - 0.02);
+      col += vec3(0.014, 0.032, 0.085) * exp(-diagDist * 4.2);
+    }
+
+    // Scene 2: 03 · ECLIPSE PHASES (Giant Cropped Brushed-Silver Eclipse Corona + Concentric Mercury Ripples!)
+    if (abs(sc - 2.0) < 0.4) {
+      vec2 cE = vec2(0.68, -0.04);
+      float rE = 0.76;
+      float rOrb = 0.93;
+      float dE = length(vec2(wx, wy) - cE);
+
+      // Outer 0.6px Cold-Silver Lunar Orbital Hairline Arc!
+      float orbLine = exp(-pow((dE - rOrb) * 195.0, 2.0)) * smoothstep(-0.78, -0.52, wy);
+      col += vec3(0.46, 0.56, 0.74) * orbLine * 0.65;
+
+      // Tapered True Solar-Eclipse Silver Crescent Horns (sharp taper at upper-right & bottom!)
+      float fadeIntoSea = smoothstep(-0.84, -0.56, wy);
+      float leftBias = pow(clamp((cE.x - wx + 0.10) / rE, 0.0, 1.0), 1.85);
+      if (dE < rE) {
+        float innerEdge = exp(-(rE - dE) * 165.0);
+        col = mix(col, vec3(0.004, 0.007, 0.016), 0.94 * fadeIntoSea);
+        col += vec3(0.90, 0.94, 1.00) * innerEdge * 0.98 * leftBias * fadeIntoSea;
+      } else {
+        float dr = dE - rE;
+        float coreRim = exp(-dr * 105.0);
+        float softCorona = exp(-dr * 15.0);
+        col += (vec3(0.94, 0.97, 1.00) * coreRim * 1.02 + vec3(0.20, 0.28, 0.44) * softCorona * 0.50) * leftBias * fadeIntoSea;
+      }
+
+      // Concentric Liquid-Mercury Dark Water Ripples below ny = 0.59!
+      if (ny > 0.58) {
+        float seaEnv = smoothstep(0.58, 0.64, ny);
+        float warp = sin(nx * 18.0 + ny * 10.0) * 0.014;
+        vec2 dp = vec2((nx - 0.52 + warp) * 1.15, (ny - 0.69) * 4.8);
+        float rDist = length(dp);
+        float rip = sin(rDist * 56.0 - uTime * 2.1);
+        float crest = pow(0.5 + 0.5 * rip, 3.8) * exp(-rDist * 1.35);
+        vec3 seaCol = vec3(0.008, 0.014, 0.030) + vec3(0.28, 0.35, 0.48) * crest;
+        col = mix(col, seaCol, seaEnv);
+      }
+    }
+
+    // Scene 3: 04 · DEEP SANCTUARY (Breakwater Mist + Calm Horizon + Concentric Mercury Ripples!)
+    if (abs(sc - 3.0) < 0.4) {
+      float mistBand = exp(-pow((ny - 0.46) / 0.22, 2.0));
+      float cloudMod = 0.65 + 0.35 * sin(nx * 5.2 + uTime * 0.15) * cos(ny * 7.5);
+      col += vec3(0.072, 0.095, 0.138) * mistBand * cloudMod;
+      if (ny > 0.58) {
+        float seaEnv3 = smoothstep(0.58, 0.64, ny);
+        vec2 dp3 = vec2((nx - 0.52) * 1.12, (ny - 0.70) * 4.8);
+        float rDist3 = length(dp3);
+        float rip3 = sin(rDist3 * 54.0 - uTime * 1.9);
+        float crest3 = pow(0.5 + 0.5 * rip3, 3.6) * exp(-rDist3 * 1.35);
+        vec3 seaCol3 = vec3(0.012, 0.020, 0.038) + vec3(0.26, 0.32, 0.44) * crest3;
+        col = mix(col, seaCol3, seaEnv3);
+      }
+    }
+    return col;
+  }
+
+  void main() {
+    vec2 p = vec2(vUv.x * uSize.x, (1.0 - vUv.y) * uSize.y);
+    float nx = p.x / uSize.x;
+    float ny = p.y / uSize.y;
+    float kProj0 = (uSize.y * 0.68) / 2.60;
+    float wx = (p.x - uSize.x * 0.50) / kProj0;
+    float wy = (uSize.y * 0.45 - p.y) / kProj0;
+
+    vec3 cA = evalSceneBg(uSceneA, p, nx, ny, wx, wy);
+    vec3 cB = evalSceneBg(uSceneB, p, nx, ny, wx, wy);
+    float m = smoothstep(0.0, 1.0, uMorph);
+    fragColor = vec4(mix(cA, cB, m), 1.0);
+  }`;
+
+  var VS_MESH = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec3 aNrm;
+  layout(location = 2) in vec3 aBary;
+
+  uniform vec2 uSize;
+  uniform vec3 uOffset;
+  uniform vec3 uRot;
+  uniform float uScale;
+  uniform float uMat;
+
+  out vec3 vNrm;
+  out vec3 vBary;
+  out vec3 vWorld;
+  out float vMat;
+
+  vec3 rotX(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); }
+  vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
+  vec3 rotZ(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c - v.y * s, v.x * s + v.y * c, v.z); }
+
+  void main() {
+    vec3 p = aPos * uScale;
+    vec3 n = aNrm;
+    if (uMat > 1.5 && uMat < 2.5) {
+      // Wet inverted mirror reflection!
+      p.y = -p.y * 0.82;
+      n.y = -n.y;
+    }
+    p = rotZ(rotY(rotX(p, uRot.x), uRot.y), uRot.z);
+    n = rotZ(rotY(rotX(n, uRot.x), uRot.y), uRot.z);
+    vec3 wp = p + uOffset;
+
+    float camZ = 2.60;
+    float dz = max(0.35, camZ - wp.z);
+    float kProj = (uSize.y * 0.68) / dz;
+    vec2 scr = vec2(uSize.x * 0.50 + wp.x * kProj, uSize.y * 0.45 - wp.y * kProj);
+
+    float ndcX = scr.x / uSize.x * 2.0 - 1.0;
+    float ndcY = 1.0 - scr.y / uSize.y * 2.0;
+    float ndcZ = clamp((dz - 0.35) / 4.8 * 1.8 - 0.9, -0.98, 0.98);
+    gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
+
+    vNrm = n;
+    vBary = aBary;
+    vWorld = wp;
+    vMat = uMat;
+  }`;
+
+  var FS_MESH = `#version 300 es
+  precision highp float;
+  in vec3 vNrm;
+  in vec3 vBary;
+  in vec3 vWorld;
+  in float vMat;
+  uniform float uAlpha;
+  out vec4 fragColor;
+
+  void main() {
+    vec3 N = normalize(vNrm);
+    if (!gl_FrontFacing) N = -N;
+    vec3 V = normalize(vec3(-vWorld.x * 0.35, -vWorld.y * 0.35, 1.0));
+
+    vec3 dB = fwidth(vBary);
+    vec3 edgeS = smoothstep(vec3(0.0), dB * 1.25, vBary);
+    float edge = 1.0 - min(min(edgeS.x, edgeS.y), edgeS.z);
+
+    vec3 L1 = normalize(vec3( 0.68,  0.52, 0.51));
+    vec3 L2 = normalize(vec3(-0.74,  0.48, 0.46));
+    vec3 L3 = normalize(vec3( 0.35, -0.62, 0.70));
+
+    if (vMat < 0.5) {
+      // Deep #040a1e Midnight Obsidian-Sapphire Mirror-Faceted Crystal (Zero diagonal wireframe!)
+      float s1 = pow(max(0.0, dot(N, L1)), 4.0);
+      float s2 = pow(max(0.0, dot(N, L3)), 4.6);
+      float rim = pow(max(0.0, dot(N, L2)), 5.0);
+      vec3 H = normalize(L2 + V);
+      float spec = pow(max(0.0, dot(N, H)), 38.0);
+      vec3 col = vec3(0.004, 0.008, 0.022) + vec3(0.042, 0.132, 0.480) * (s1 * 1.15 + s2 * 0.82);
+      col += vec3(0.18, 0.32, 0.62) * rim * 0.46;
+      col += vec3(0.72, 0.85, 1.00) * (edge * 0.03 + spec * 0.62);
+      fragColor = vec4(col, 0.98 * uAlpha);
+    } else if (vMat < 1.5) {
+      // Deep #050914 Obsidian Lunar Shadow Sphere (Stark contrast with sunlit matte-ivory crescent!)
+      float fres = pow(1.0 - max(0.0, dot(N, V)), 4.5);
+      vec3 col = vec3(0.006, 0.010, 0.022) + vec3(0.24, 0.32, 0.48) * fres * 0.45;
+      fragColor = vec4(col, 0.99 * uAlpha);
+    } else {
+      // Wet Mirror Reflection of Sapphire Teardrops on Dark Sea!
+      float sRef = pow(max(0.0, dot(N, L1)), 2.8);
+      vec3 col = vec3(0.004, 0.010, 0.028) + vec3(0.036, 0.110, 0.360) * sRef;
+      fragColor = vec4(col, 0.38 * uAlpha);
+    }
+  }`;
+
+  var VS_PART = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec2 aQuad;
+  layout(location = 1) in vec4 aPosA;
+  layout(location = 2) in vec4 aNrmA;
+  layout(location = 3) in vec4 aPosB;
+  layout(location = 4) in vec4 aNrmB;
+
+  uniform vec2 uSize;
+  uniform float uTime;
+  uniform float uMorph;
+  uniform float uYaw;
+  uniform float uBurst;
+  uniform float uSceneB;
+
+  out vec2 vUv;
+  out vec3 vColor;
+
+  vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
+
+  void main() {
+    float m = smoothstep(0.0, 1.0, uMorph);
+    float sz = mix(aPosA.w, aPosB.w, m);
+    if (sz < 0.15) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      vUv = vec2(0.0); vColor = vec3(0.0);
+      return;
+    }
+
+    vec3 pA = aPosA.xyz;
+    vec3 pB = aPosB.xyz;
+    // Swirl arc during morph transitions!
+    float arc = sin(m * 3.14159265) * 0.08;
+    vec3 p = mix(pA, pB, m) + vec3(sin(pB.y * 7.0) * arc, cos(pB.x * 7.0) * arc * 0.5, 0.0);
+    vec4 nMix = mix(aNrmA, aNrmB, m);
+    float role = (m < 0.5) ? aNrmA.w : aNrmB.w;
+    vec3 n = (m < 0.5) ? aNrmA.xyz : aNrmB.xyz;
+
+    // Gentle living breathing & user drag parallax
+    if (abs(uSceneB - 1.0) < 0.4 && abs(role - 2.0) < 0.4 && m > 0.6) {
+      // Flowing motion along Starlight Stream ribbons
+      p.x += sin(uTime * 0.8 + p.y * 6.0) * 0.005;
+      p.y += cos(uTime * 0.7 + p.x * 6.0) * 0.005;
+    } else if (abs(uSceneB - 3.0) < 0.4 && abs(role - 2.0) < 0.4 && m > 0.6) {
+      // Rising sanctuary ASCII sparks
+      float lift = mod(uTime * 0.045, 0.24);
+      p.y += lift * 0.35;
+      p.x += sin(uTime * 0.9 + p.y * 8.0) * 0.010;
+    }
+    p = rotY(p, uYaw * 0.18);
+    if (uBurst > 0.001 && role > 1.5) {
+      p += normalize(p + vec3(0.001, 0.02, 0.01)) * uBurst * 0.10;
+    }
+
+    float camZ = 2.60;
+    float dz = max(0.35, camZ - p.z);
+    float kProj = (uSize.y * 0.68) / dz;
+    vec2 scr = vec2(uSize.x * 0.50 + p.x * kProj, uSize.y * 0.45 - p.y * kProj);
+
+    float qSz = sz * clamp(2.55 / dz, 0.72, 1.55);
+    vec2 finalPx = scr + aQuad * qSz * 0.52;
+
+    float ndcX = finalPx.x / uSize.x * 2.0 - 1.0;
+    float ndcY = 1.0 - finalPx.y / uSize.y * 2.0;
+    float ndcZ = clamp((dz - 0.35) / 4.8 * 1.8 - 0.9, -0.98, 0.98);
+    gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
+
+    vec2 cellUv = aQuad * 0.5 + 0.5;
+    vec3 keyDir = normalize(vec3(-0.74, 0.55, 0.38));
+
+    if (abs(role - 1.0) < 0.4) {
+      // Flat non-glowing #1845ff cobalt square
+      vUv = vec2(cellUv.x / 16.0, 0.5 + cellUv.y * 0.5);
+      vColor = vec3(0.094, 0.271, 1.000);
+    } else if (abs(role - 2.0) < 0.4) {
+      // Crisp animated 01:;+* 3D ASCII glyph
+      float gIdx = mod(floor(n.y + floor(uTime * 0.75)), 16.0);
+      vUv = vec2((gIdx + cellUv.x) / 16.0, cellUv.y * 0.5);
+      vColor = mix(vec3(0.56, 0.68, 0.88), vec3(0.96, 0.98, 1.00), clamp(n.x, 0.0, 1.0)) * clamp(n.x + 0.15, 0.25, 1.0);
+    } else if (abs(role - 3.0) < 0.4) {
+      // Fine 47/58-Grade Semi-Blurred Stardust Mote (Row 1 Cell 2)
+      vUv = vec2((2.0 + cellUv.x) / 16.0, 0.5 + cellUv.y * 0.5);
+      vColor = vec3(0.76, 0.85, 0.98) * clamp(n.x, 0.12, 0.62);
+    } else if (abs(role - 5.0) < 0.4) {
+      // Tiny Royal-Cobalt Lunar Orbit Spark (Row 1 Cell 1)
+      vUv = vec2((1.0 + cellUv.x) / 16.0, 0.5 + cellUv.y * 0.5);
+      vColor = vec3(0.14, 0.38, 1.00) * clamp(n.x, 0.35, 0.95);
+    } else {
+      // High-Chiaroscuro Matte-Ivory 3D Sculpture (role 0 = smooth grain, role 4 = sunlit 3D ASCII texture!)
+      float lit = clamp(dot(normalize(n + vec3(0.0, 0.0, 0.001)), keyDir) * 0.55 + 0.48, 0.08, 1.0);
+      float chi = pow(lit, 1.35);
+      if (abs(role - 4.0) < 0.4) {
+        float gS = mod(floor(abs(p.x * 97.0 + p.y * 53.0)), 16.0);
+        vUv = vec2((gS + cellUv.x) / 16.0, cellUv.y * 0.5);
+      } else {
+        vUv = vec2((1.0 + cellUv.x) / 16.0, 0.5 + cellUv.y * 0.5);
+      }
+      vColor = mix(vec3(0.13, 0.19, 0.30), vec3(0.97, 0.98, 1.00), chi);
+    }
+  }`;
+
+  var FS_PART = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  in vec3 vColor;
+  uniform sampler2D uAtlas;
+  out vec4 fragColor;
+  void main() {
+    vec4 tx = texture(uAtlas, vUv);
+    if (tx.a < 0.06) discard;
+    fragColor = vec4(vColor * tx.rgb, tx.a * 0.94);
+  }`;
+
+  function compileProg(g, vsSrc, fsSrc) {
+    function sh(type, src) {
+      var s = g.createShader(type);
+      g.shaderSource(s, src);
+      g.compileShader(s);
+      if (!g.getShaderParameter(s, g.COMPILE_STATUS)) {
+        console.error('Shader error:', g.getShaderInfoLog(s));
+      }
+      return s;
+    }
+    var p = g.createProgram();
+    g.attachShader(p, sh(g.VERTEX_SHADER, vsSrc));
+    g.attachShader(p, sh(g.FRAGMENT_SHADER, fsSrc));
+    g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) {
+      console.error('Link error:', g.getProgramInfoLog(p));
+    }
+    return p;
+  }
+
+  /* ---------------- 3D -> Screen Helper for Crisp 2D Hairlines & Hit Testing ---------------- */
+  function project3D(x, y, z, w, h) {
+    var ry = U.rotY3([x, y, z], st.yaw * 0.18);
+    var dz = Math.max(0.35, 2.60 - ry[2]);
+    var kProj = (h * 0.68) / dz;
+    return {
+      x: w * 0.50 + ry[0] * kProj,
+      y: h * 0.45 - ry[1] * kProj,
+      k: kProj
+    };
+  }
+
+  /* ---------------- 2D Hairline Overlay (#hud): 18 Silver Tidal Waves & Milestone Leaders ---------------- */
+  function renderHudOverlay(w, h) {
+    if (!hudCtx) return;
+    hudCtx.clearRect(0, 0, w, h);
+
+    var curSc = st.scene;
+    var mAlpha = U.smoothstep(0.25, 0.95, st.morph);
+
+    // Scene 0: 18 Perspective-Spaced Undulating Cold-Silver Tidal Contour Wave-Lines!
+    var a0 = (curSc === 0 ? mAlpha : (st.prevScene === 0 ? (1.0 - mAlpha) : 0));
+    if (a0 > 0.02) {
+      var hzY = h * 0.355;
+      var maxY = h * 0.642;
+      for (var wi = 0; wi < 18; wi++) {
+        var t = wi / 17.0;
+        var baseY = hzY + Math.pow(t, 1.62) * (maxY - hzY);
+        var amp = (1.5 + Math.pow(t, 1.5) * 18.0);
+        var alpha = a0 * (0.11 + Math.pow(t, 1.15) * 0.48);
+        hudCtx.strokeStyle = 'rgba(204, 222, 252, ' + alpha.toFixed(3) + ')';
+        hudCtx.lineWidth = 0.55 + t * 0.45;
+        hudCtx.beginPath();
+        for (var px = -8; px <= w + 8; px += 10) {
+          var nx = px / w;
+          // Graceful S-contour matching Panel 1 of poster_true_universal_4_scenes!
+          var sCurve = Math.sin(nx * 4.4 - t * 2.6 + st.time * 0.35) * amp
+                     - (nx - 0.5) * amp * 1.45;
+          var py = baseY + sCurve;
+          if (px === -8) hudCtx.moveTo(px, py);
+          else hudCtx.lineTo(px, py);
+        }
+        hudCtx.stroke();
+      }
+
+      // Record projected star & drop positions for interactive tap-to-inspect!
+      st.starScreenPts = [];
+      for (var si = 0; si < SCENE0_STARS.length; si++) {
+        var ss = SCENE0_STARS[si];
+        st.starScreenPts.push(project3D(ss.x, ss.y + ss.sc * 0.72, ss.z, w, h));
+      }
+    }
+
+    // Scene 1: Crisp 0.6px Cold-Silver Horizontal Leader Ticks & Milestone Coordinates (Panel 2!)
+    var a1 = (curSc === 1 ? mAlpha : (st.prevScene === 1 ? (1.0 - mAlpha) : 0));
+    if (a1 > 0.02) {
+      st.prismScreenPts = [];
+      hudCtx.font = '300 10.5px "Jost", system-ui, sans-serif';
+      hudCtx.textBaseline = 'middle';
+      var cds = UDATA.getState().countdowns;
+      for (var pi = 0; pi < SCENE1_PRISMS.length; pi++) {
+        var pr = SCENE1_PRISMS[pi];
+        var pt = project3D(pr.x, pr.y, pr.z, w, h);
+        st.prismScreenPts.push(pt);
+        var tickDir = pr.side; // -1 left of prism, +1 right of prism
+        var xStart = pt.x + tickDir * 16;
+        var xEnd = pt.x + tickDir * 34;
+        hudCtx.strokeStyle = 'rgba(208, 224, 252, ' + (0.58 * a1).toFixed(3) + ')';
+        hudCtx.lineWidth = 0.75;
+        hudCtx.beginPath();
+        hudCtx.moveTo(xStart, pt.y);
+        hudCtx.lineTo(xEnd, pt.y);
+        hudCtx.stroke();
+
+        var lbl = (cds[pi] && cds[pi].code) ? cds[pi].code : pr.label;
+        hudCtx.fillStyle = 'rgba(220, 232, 252, ' + (0.78 * a1).toFixed(3) + ')';
+        hudCtx.textAlign = tickDir < 0 ? 'right' : 'left';
+        hudCtx.fillText(lbl, xEnd + tickDir * 6, pt.y);
+      }
+    }
+
+    // Scene 2: Record projected 7 lunar phase positions for interactive tap!
+    if (curSc === 2) {
+      st.moonScreenPts = [];
+      for (var mi = 0; mi < SCENE2_MOONS.length; mi++) {
+        var mm = SCENE2_MOONS[mi];
+        st.moonScreenPts.push(project3D(mm.x, mm.y, mm.z, w, h));
+      }
+    }
+  }
+
+  /* ---------------- Init WebGL2 Context, Buffers & VAOs ---------------- */
+  function init(glCanvas, overlayCanvas) {
+    hudCanvas = overlayCanvas;
+    hudCtx = hudCanvas.getContext('2d');
+    gl = glCanvas.getContext('webgl2', {
+      alpha: false, antialias: true, depth: true, premultipliedAlpha: false, powerPreference: 'high-performance'
+    });
+    if (!gl) return false;
+
+    atlasTex = buildAtlas(gl);
+    progBg = compileProg(gl, VS_QUAD, FS_BG);
+    progMesh = compileProg(gl, VS_MESH, FS_MESH);
+    progPart = compileProg(gl, VS_PART, FS_PART);
+
+    // Fullscreen & billboard quad buffer
+    var quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    vaoQuad = gl.createVertexArray();
+    gl.bindVertexArray(vaoQuad);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+
+    // Prebuild particle buffers for strictly 3 approved scenes (01 Tidal Horizon, 02 Starlight Stream, 03 Eclipse Phases)
+    var sceneBufs = [];
+    for (var s = 0; s < 3; s++) {
+      var d = buildSceneParticles(s);
+      var bPos = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+      gl.bufferData(gl.ARRAY_BUFFER, d.pos, gl.STATIC_DRAW);
+      var bNrm = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, bNrm);
+      gl.bufferData(gl.ARRAY_BUFFER, d.nrm, gl.STATIC_DRAW);
+      sceneBufs.push({ pos: bPos, nrm: bNrm });
+    }
+
+    partVaos = [];
+    for (var a = 0; a < 3; a++) {
+      partVaos[a] = [];
+      for (var b = 0; b < 3; b++) {
+        var vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, sceneBufs[a].pos);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(1, 1);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, sceneBufs[a].nrm);
+        gl.enableVertexAttribArray(2);
+        gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(2, 1);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, sceneBufs[b].pos);
+        gl.enableVertexAttribArray(3);
+        gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(3, 1);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, sceneBufs[b].nrm);
+        gl.enableVertexAttribArray(4);
+        gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribDivisor(4, 1);
+
+        gl.bindVertexArray(null);
+        partVaos[a][b] = vao;
+      }
+    }
+
+    // Build Multi-Faceted 3D Crystal Meshes for Scenes 0, 1, 2
+    for (var di = 0; di < SCENE0_DROPS.length; di++) {
+      var dr = SCENE0_DROPS[di];
+      var mDrop = buildTeardropMesh(gl, dr.h, dr.r, 0.0);
+      var mRefl = buildTeardropMesh(gl, dr.h, dr.r, 2.0);
+      meshGroups[0].push({ mesh: mDrop, off: [dr.x, dr.y, dr.z], rot: [0.04, di * 0.7, 0.0], sc: 1.0, spin: 0.14 });
+      meshGroups[0].push({ mesh: mRefl, off: [dr.x, dr.y - 0.008, dr.z], rot: [0.04, di * 0.7, 0.0], sc: 1.0, spin: 0.14 });
+    }
+    for (var pri = 0; pri < SCENE1_PRISMS.length; pri++) {
+      var prm = SCENE1_PRISMS[pri];
+      var mPrism = buildCrystalPrismMesh(gl, prm.sc, 0.0);
+      meshGroups[1].push({ mesh: mPrism, off: [prm.x, prm.y, prm.z], rot: [0.42 + pri * 0.3, 0.65 * pri, -0.35], sc: 1.0, spin: 0.38 });
+    }
+    for (var mni = 0; mni < SCENE2_MOONS.length; mni++) {
+      var mn = SCENE2_MOONS[mni];
+      var mSphere = buildObsidianSphereMesh(gl, mn.r, 1.0);
+      meshGroups[2].push({ mesh: mSphere, off: [mn.x, mn.y, mn.z], rot: [0, 0, 0], sc: 1.0, spin: 0.0 });
+    }
+
+    resize();
+    return true;
+  }
+
+  function resize() {
+    if (!gl) return;
+    var fr = U.getFrame();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pw = Math.round(fr.w * dpr);
+    var ph = Math.round(fr.h * dpr);
+    if (gl.canvas.width !== pw || gl.canvas.height !== ph) {
+      gl.canvas.width = pw;
+      gl.canvas.height = ph;
+    }
+    if (hudCanvas.width !== pw || hudCanvas.height !== ph) {
+      hudCanvas.width = pw;
+      hudCanvas.height = ph;
+      hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  function setScene(nextIdx, snap) {
+    nextIdx = U.clamp(Math.floor(nextIdx), 0, 2);
+    if (snap) {
+      st.prevScene = nextIdx;
+      st.scene = nextIdx;
+      st.morph = 1.0;
+      return;
+    }
+    if (nextIdx === st.scene && st.morph >= 0.99) return;
+    st.prevScene = st.scene;
+    st.scene = nextIdx;
+    st.morph = 0.0;
+  }
+
+  function triggerBurst() {
+    st.burst = 1.0;
+  }
+
+  function addDragYaw(dx) {
+    st.targetYaw = U.clamp(st.targetYaw + dx * 0.008, -0.85, 0.85);
+  }
+
+  function drawMeshList(list, alpha, w, h) {
+    if (!list || !list.length || alpha < 0.02) return;
+    gl.useProgram(progMesh);
+    gl.uniform2f(gl.getUniformLocation(progMesh, 'uSize'), w, h);
+    gl.uniform1f(gl.getUniformLocation(progMesh, 'uAlpha'), alpha);
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      var offRot = U.rotY3(it.off, st.yaw * 0.18);
+      gl.uniform3f(gl.getUniformLocation(progMesh, 'uOffset'), offRot[0], offRot[1], offRot[2]);
+      gl.uniform3f(gl.getUniformLocation(progMesh, 'uRot'), it.rot[0], it.rot[1] + st.time * it.spin + st.yaw * 0.35, it.rot[2]);
+      gl.uniform1f(gl.getUniformLocation(progMesh, 'uScale'), it.sc);
+      gl.uniform1f(gl.getUniformLocation(progMesh, 'uMat'), it.mesh.mat);
+      gl.bindVertexArray(it.mesh.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, it.mesh.count);
+    }
+    gl.bindVertexArray(null);
+  }
+
+  var _lastT = performance.now(), _fpsAcc = 0, _fpsCnt = 0;
+  function frame(now) {
+    var dt = Math.min(0.05, Math.max(0.001, (now - _lastT) / 1000));
+    _lastT = now;
+    _fpsAcc += dt; _fpsCnt++;
+    if (_fpsAcc >= 0.4) { st.fps = Math.round(_fpsCnt / _fpsAcc); _fpsAcc = 0; _fpsCnt = 0; }
+
+    st.time += dt;
+    st.morph = Math.min(1.0, st.morph + dt / 0.42);
+    st.burst = U.damp(st.burst, 0.0, 4.5, dt);
+    st.yaw = U.damp(st.yaw, st.targetYaw, 6.0, dt);
+    st.targetYaw = U.damp(st.targetYaw, 0.0, 1.2, dt);
+
+    var w = gl.canvas.width, h = gl.canvas.height;
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0.008, 0.016, 0.039, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    // Pass 1: Background & Eclipse Corona & Mercury Water Ripples
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.useProgram(progBg);
+    gl.uniform2f(gl.getUniformLocation(progBg, 'uSize'), w, h);
+    gl.uniform1f(gl.getUniformLocation(progBg, 'uTime'), st.time);
+    gl.uniform1f(gl.getUniformLocation(progBg, 'uSceneA'), st.prevScene);
+    gl.uniform1f(gl.getUniformLocation(progBg, 'uSceneB'), st.scene);
+    gl.uniform1f(gl.getUniformLocation(progBg, 'uMorph'), st.morph);
+    gl.bindVertexArray(vaoQuad);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // Pass 2: Multi-Faceted 3D Crystal Polyhedra & Obsidian Lunar Spheres
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    var mSmooth = U.smoothstep(0.0, 1.0, st.morph);
+    if (st.prevScene !== st.scene && mSmooth < 0.98) {
+      drawMeshList(meshGroups[st.prevScene], 1.0 - mSmooth, w, h);
+    }
+    drawMeshList(meshGroups[st.scene], mSmooth, w, h);
+
+    // Pass 3: 34,000 GPU-Morphed 3D Chiaroscuro Sculptures, 01:;+* ASCII Ribbons & Fine Stardust
+    gl.depthMask(false);
+    gl.useProgram(progPart);
+    gl.uniform2f(gl.getUniformLocation(progPart, 'uSize'), w, h);
+    gl.uniform1f(gl.getUniformLocation(progPart, 'uTime'), st.time);
+    gl.uniform1f(gl.getUniformLocation(progPart, 'uMorph'), st.morph);
+    gl.uniform1f(gl.getUniformLocation(progPart, 'uYaw'), st.yaw);
+    gl.uniform1f(gl.getUniformLocation(progPart, 'uBurst'), st.burst);
+    gl.uniform1f(gl.getUniformLocation(progPart, 'uSceneB'), st.scene);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+    gl.uniform1i(gl.getUniformLocation(progPart, 'uAtlas'), 0);
+
+    var vaoP = partVaos[st.prevScene][st.scene];
+    gl.bindVertexArray(vaoP);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N_PART);
+    gl.bindVertexArray(null);
+    gl.depthMask(true);
+
+    // Pass 4: Crisp 2D Hairline Tidal Waves & Milestone Leaders
+    var fr = U.getFrame();
+    renderHudOverlay(fr.w, fr.h);
+
+    requestAnimationFrame(frame);
+  }
+
+  function checkGlError() {
+    if (!gl) return 999;
+    return gl.getError();
+  }
+
+  return {
+    init: init,
+    resize: resize,
+    setScene: setScene,
+    triggerBurst: triggerBurst,
+    addDragYaw: addDragYaw,
+    start: function () { _lastT = performance.now(); requestAnimationFrame(frame); },
+    getState: function () { return st; },
+    checkGlError: checkGlError
+  };
+})();
+
+
+/* ====== u_ui.js ====== */
+'use strict';
+/* ============================================================================
+   u_ui.js — Museum-Grade Frameless Hairline UI & All 9 Authentic Universal Modules
+   10 · 通用页面 v1 · Tidal Horizon × Starlight Stream × Eclipse Phases × Deep Sanctuary
+   - Zero Boxy Cards · Zero Rounded Grey Bubbles · Pure Hairline Plumb-Lines
+   - Full Interactive Fidelity to Mumble / DreamRecord / Collections / WishingWell /
+     Countdown / TodoPomodoro / MoodCalendar / MoneyTracker / MonthlyCapsule
+   ============================================================================ */
+var UUI = (function () {
+  var uiState = {
+    scene: 0,           // 0=Tidal Horizon, 1=Starlight Stream, 2=Eclipse Phases, 3=Deep Sanctuary
+    lastMainScene: 0,   // Return target from Scene 3
+    mod: 'mumble',      // Active universal module
+    showAllMods: false,
+    mumbleTheme: '全部',
+    mumbleSearch: '',
+    colFilter: '全部',
+    wishFilter: 'approved', // approved | pending | fulfilled
+    sanctuaryItem: null,    // Active record in Scene 04 Deep Sanctuary
+    composeMode: false,     // Compose mode in Scene 04
+    composeInputA: '',
+    composeInputB: '',
+    composeType: 'income',
+    toast: ''
+  };
+
+  var _toastTimer = null;
+  var _pomoTimer = null;
+
+  function showToast(msg) {
+    uiState.toast = msg;
+    var el = document.getElementById('uToast');
+    if (el) {
+      el.textContent = msg;
+      el.classList.toggle('on', !!msg);
+    }
+    if (_toastTimer) clearTimeout(_toastTimer);
+    if (msg) {
+      _toastTimer = setTimeout(function () {
+        uiState.toast = '';
+        var e2 = document.getElementById('uToast');
+        if (e2) e2.classList.remove('on');
+      }, 2400);
+    }
+  }
+
+  function switchScene(scIdx, optMod, snap) {
+    scIdx = U.clamp(Math.floor(scIdx), 0, 2);
+    uiState.lastMainScene = scIdx;
+    uiState.sanctuaryItem = null;
+    uiState.composeMode = false;
+    var scMeta = UDATA.SCENES[scIdx];
+    if (optMod && typeof optMod === 'string' && UDATA.MODULE_META[optMod]) {
+      uiState.mod = optMod;
+    } else if (scMeta.modules.indexOf(uiState.mod) < 0) {
+      uiState.mod = scMeta.modules[0];
+    }
+    uiState.scene = scIdx;
+    uiState.showAllMods = false;
+    UGL.setScene(scIdx, !!snap || optMod === true);
+    render();
+  }
+
+  function selectModule(modId) {
+    var m = UDATA.MODULE_META[modId];
+    if (!m) return;
+    uiState.mod = modId;
+    uiState.showAllMods = false;
+    uiState.sanctuaryItem = null;
+    uiState.composeMode = false;
+    if (uiState.scene !== m.scene) {
+      uiState.lastMainScene = m.scene;
+      uiState.scene = m.scene;
+      UGL.setScene(m.scene);
+    }
+    UGL.triggerBurst();
+    render();
+  }
+
+  function openSanctuary(itemObj) {
+    uiState.sanctuaryItem = itemObj;
+    uiState.composeMode = false;
+    UGL.triggerBurst();
+    render();
+  }
+
+  function openCompose() {
+    uiState.composeMode = true;
+    uiState.sanctuaryItem = null;
+    uiState.composeInputA = '';
+    uiState.composeInputB = '';
+    UGL.triggerBurst();
+    render();
+  }
+
+  function formatTimer(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return U.pad2(m) + ':' + U.pad2(s);
+  }
+
+  function ensurePomoTick() {
+    if (_pomoTimer) clearInterval(_pomoTimer);
+    _pomoTimer = setInterval(function () {
+      var td = UDATA.getState().todo;
+      if (td.running) {
+        if (td.timerSec > 0) {
+          td.timerSec--;
+          var tEl = document.getElementById('pomoClockTxt');
+          if (tEl) tEl.textContent = formatTimer(td.timerSec);
+        } else {
+          td.running = false;
+          td.timerSec = 25 * 60;
+          td.focusMinutesTotal += 25;
+          td.sessionsCount += 1;
+          td.stage = 'review';
+          UDATA.persist();
+          UGL.triggerBurst();
+          showToast('25 分钟专注圆满收束 · 已计入复盘');
+          render();
+        }
+      }
+    }, 1000);
+  }
+
+  /* Export Specimen Moment Card as Real Downloadable PNG */
+  function exportSpecimenPng(item) {
+    var cv = document.createElement('canvas');
+    cv.width = 720; cv.height = 1040;
+    var g = cv.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, 1040);
+    bg.addColorStop(0, '#02040a');
+    bg.addColorStop(0.55, '#071430');
+    bg.addColorStop(1, '#020510');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 720, 1040);
+
+    g.strokeStyle = 'rgba(182, 208, 255, 0.35)';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(64, 140);
+    g.lineTo(64, 920);
+    g.stroke();
+
+    g.fillStyle = '#1845ff';
+    g.fillRect(616, 136, 12, 12);
+    g.fillRect(638, 158, 9, 9);
+
+    g.fillStyle = 'rgba(184, 208, 248, 0.72)';
+    g.font = '400 18px "Jost", sans-serif';
+    g.fillText('DEEP SANCTUARY · ' + (item.date || '11.27'), 92, 162);
+
+    g.fillStyle = '#f4f8ff';
+    g.font = 'italic 42px "Cormorant Garamond", Georgia, serif';
+    g.fillText(item.enQuote || 'Still keeping the lantern lit.', 92, 232);
+
+    g.font = '300 26px "Chill JinshuSong Compact", serif';
+    var txt = String(item.content || '');
+    var line = '', y = 320;
+    for (var i = 0; i < txt.length; i++) {
+      line += txt[i];
+      if (line.length >= 19 || i === txt.length - 1) {
+        g.fillStyle = 'rgba(238, 245, 255, 0.94)';
+        g.fillText(line, 92, y);
+        line = '';
+        y += 46;
+      }
+    }
+    if (item.whisper) {
+      g.fillStyle = 'rgba(164, 196, 255, 0.82)';
+      g.font = '300 21px "Chill JinshuSong Compact", serif';
+      g.fillText('◆ ' + UDATA.getRole().name + '：' + item.whisper.slice(0, 26), 92, y + 48);
+    }
+
+    try {
+      var a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = 'sanctuary_moment_' + (item.id || 'card') + '.png';
+      a.click();
+    } catch (e) {}
+    showToast('时刻标本卡 PNG 已生成留存');
+  }
+
+  /* ---------------- Build Module Body HTML ---------------- */
+  function renderModuleDeckHtml() {
+    var S = UDATA.getState();
+    var role = UDATA.getRole();
+    var mod = uiState.mod;
+
+    if (mod === 'mumble') {
+      var themes = ['全部', '日常微光', '夜雨随记', '想念'];
+      var listM = S.mumbles.filter(function (m) {
+        var okT = (uiState.mumbleTheme === '全部' || m.theme === uiState.mumbleTheme);
+        var okQ = (!uiState.mumbleSearch || m.content.indexOf(uiState.mumbleSearch) >= 0);
+        return okT && okQ;
+      });
+      var h = '<div class="deckRowBetween">' +
+        '<div class="subTabs">' + themes.map(function (t) {
+          return '<button class="subTab hit' + (uiState.mumbleTheme === t ? ' on' : '') + '" data-act="mumble-theme" data-val="' + U.esc(t) + '">' + U.esc(t) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="inlineActs">' +
+          '<button class="linkAct hit" data-act="ta-gen-mumble">让' + U.esc(role.name) + '写 ›</button>' +
+          '<button class="linkAct accent hit" data-act="open-compose">+ 落下这句</button>' +
+        '</div></div>';
+      h += '<div class="searchLine"><span class="sIcon">⌕</span>' +
+        '<input id="mumbleSearchInp" type="text" placeholder="搜索碎碎念只言片语…" value="' + U.esc(uiState.mumbleSearch) + '">' +
+        (uiState.mumbleSearch ? '<button class="linkAct hit" data-act="clear-search">清除</button>' : '<span class="cntMeta">' + listM.length + ' NOTES</span>') +
+        '</div>';
+      h += '<div class="entryList scrollArea">';
+      listM.forEach(function (m) {
+        h += '<div class="entryRow hit" data-act="open-item" data-kind="mumble" data-id="' + U.esc(m.id) + '">' +
+          '<div class="entryMeta"><span>' + U.esc(m.day + ' · ' + m.time) + '</span><span class="metaDot">·</span><span>' + U.esc(m.author) + '</span><span class="metaTag">' + U.esc(m.theme) + '</span></div>' +
+          '<div class="entryTxt">' + U.esc(m.content) + '</div>' +
+        '</div>';
+      });
+      h += '</div>';
+      return h;
+    }
+
+    if (mod === 'dreams') {
+      var hD = '<div class="deckRowBetween">' +
+        '<span class="kickerHint">记忆的诗意重组 · 支持绘梦存回本地画库</span>' +
+        '<div class="inlineActs">' +
+          '<button class="linkAct hit" data-act="ta-gen-dream">让' + U.esc(role.name) + '造梦 ›</button>' +
+          '<button class="linkAct accent hit" data-act="open-compose">+ 记一场梦</button>' +
+        '</div></div>';
+      hD += '<div class="entryList scrollArea">';
+      S.dreams.forEach(function (d) {
+        hD += '<div class="entryRow hit" data-act="open-item" data-kind="dream" data-id="' + U.esc(d.id) + '">' +
+          '<div class="entryMeta"><span>' + U.esc(d.date + ' · ' + d.time) + '</span><span class="metaDot">·</span><span>意象: ' + U.esc(d.imagery) + '</span>' +
+            '<span class="metaRight">' + (d.painted ? '已绘成画 ✦' : '待绘梦 ›') + '</span></div>' +
+          '<div class="entryTxt">' + U.esc(d.content) + '</div>' +
+        '</div>';
+      });
+      hD += '</div>';
+      return hD;
+    }
+
+    if (mod === 'collections') {
+      var cFilters = ['全部', '句子', '相册', '已收藏'];
+      var listC = S.collections.filter(function (c) {
+        if (uiState.colFilter === '全部') return true;
+        if (uiState.colFilter === '已收藏') return c.kept;
+        return c.kind === uiState.colFilter;
+      });
+      var hC = '<div class="deckRowBetween">' +
+        '<div class="subTabs">' + cFilters.map(function (f) {
+          return '<button class="subTab hit' + (uiState.colFilter === f ? ' on' : '') + '" data-act="col-filter" data-val="' + U.esc(f) + '">' + U.esc(f) + '</button>';
+        }).join('') + '</div>' +
+        '<button class="linkAct accent hit" data-act="open-compose">+ 收藏一句</button>' +
+      '</div>';
+      hC += '<div class="entryList scrollArea">';
+      listC.forEach(function (c) {
+        hC += '<div class="entryRow hit" data-act="open-item" data-kind="collection" data-id="' + U.esc(c.id) + '">' +
+          '<div class="entryMeta"><span>' + U.esc(c.date) + ' · ' + U.esc(c.source) + '</span>' +
+            '<span class="metaRight">' + (c.kept ? '★ 本地典藏' : '☆ 收入本地') + '</span></div>' +
+          '<div class="entryTxt">' + U.esc(c.content) + '</div>' +
+        '</div>';
+      });
+      hC += '</div>';
+      return hC;
+    }
+
+    if (mod === 'wishes') {
+      var wTabs = [
+        { k: 'approved',  lbl: '池中待抽 ' + S.wishes.filter(function (w) { return w.status === 'approved'; }).length },
+        { k: 'pending',   lbl: '待审批 ' + S.wishes.filter(function (w) { return w.status === 'pending'; }).length },
+        { k: 'fulfilled', lbl: '已兑现 ' + S.wishes.filter(function (w) { return w.status === 'fulfilled'; }).length }
+      ];
+      var listW = S.wishes.filter(function (w) { return w.status === uiState.wishFilter; });
+      var hW = '<div class="deckRowBetween">' +
+        '<div class="subTabs">' + wTabs.map(function (t) {
+          return '<button class="subTab hit' + (uiState.wishFilter === t.k ? ' on' : '') + '" data-act="wish-tab" data-val="' + t.k + '">' + t.lbl + '</button>';
+        }).join('') + '</div>' +
+        '<div class="inlineActs">' +
+          '<button class="linkAct hit" data-act="wish-draw">免费抽一签 ✦</button>' +
+          '<button class="linkAct accent hit" data-act="open-compose">+ 投许愿签</button>' +
+        '</div></div>';
+      hW += '<div class="entryList scrollArea">';
+      listW.forEach(function (w) {
+        var badge = w.type === 'paid' ? (w.cost + ' 日安币') : (w.prob + '% 免费概率');
+        hW += '<div class="entryRow">' +
+          '<div class="entryMeta"><span>' + U.esc(w.date) + ' · 许愿人: ' + U.esc(w.owner) + '</span><span class="metaDot">·</span><span class="metaTag">' + U.esc(badge) + '</span>' +
+          (w.status === 'pending'
+            ? '<span class="metaRight"><button class="miniAct hit" data-act="wish-approve" data-id="' + w.id + '">批准入池</button> · <button class="miniAct dim hit" data-act="wish-reject" data-id="' + w.id + '">退回</button></span>'
+            : (w.status === 'approved'
+              ? '<span class="metaRight"><button class="miniAct hit" data-act="wish-fulfill" data-id="' + w.id + '">立即兑现 ›</button></span>'
+              : '<span class="metaRight">已圆满 ✦</span>')) +
+          '</div>' +
+          '<div class="entryTxt">' + U.esc(w.text) + '</div>' +
+        '</div>';
+      });
+      hW += '</div>';
+      return hW;
+    }
+
+    if (mod === 'countdown') {
+      var heroCd = S.countdowns[0];
+      var restCd = S.countdowns.slice(1);
+      var hCd = '<div class="deckRowBetween">' +
+        '<div class="heroDayInline"><span class="kickerHint">与 ' + U.esc(role.name) + ' 在一起</span><strong class="bigNum">' + heroCd.days + '</strong><span class="kickerHint">DAYS · 2026.07.22</span></div>' +
+        '<button class="linkAct accent hit" data-act="open-compose">+ 添纪念日</button>' +
+      '</div>';
+      hCd += '<div class="entryList scrollArea">';
+      restCd.forEach(function (c) {
+        hCd += '<div class="entryRow hit" data-act="cd-pulse" data-id="' + c.id + '">' +
+          '<div class="entryMeta"><span>' + U.esc(c.targetDate) + '</span><span class="metaRight">' + (c.isPast ? ('已度过 ' + c.days + ' 天') : ('还有 ' + c.days + ' 天 ›')) + '</span></div>' +
+          '<div class="entryTxt">' + U.esc(c.title) + '</div>' +
+        '</div>';
+      });
+      hCd += '</div>';
+      return hCd;
+    }
+
+    if (mod === 'todo') {
+      var td = S.todo;
+      var stTabs = [
+        { k: 'plan',   lbl: '计划 ' + td.items.filter(function (x) { return !x.done; }).length },
+        { k: 'focus',  lbl: td.running ? '专注中 ●' : '专注番茄' },
+        { k: 'review', lbl: '复盘 ' + td.focusMinutesTotal + 'm' }
+      ];
+      var hT = '<div class="deckRowBetween">' +
+        '<div class="subTabs">' + stTabs.map(function (s) {
+          return '<button class="subTab hit' + (td.stage === s.k ? ' on' : '') + '" data-act="todo-stage" data-val="' + s.k + '">' + s.lbl + '</button>';
+        }).join('') + '</div>' +
+        '<button class="linkAct hit" data-act="todo-share-toggle">' + (td.allRolesShare ? '全角色知情 ✓' : '仅当前角色') + '</button>' +
+      '</div>';
+      if (td.stage === 'plan') {
+        hT += '<div class="entryList scrollArea">';
+        td.items.forEach(function (it) {
+          hT += '<div class="entryRow todoLine hit" data-act="todo-toggle" data-id="' + it.id + '">' +
+            '<span class="chkMark' + (it.done ? ' done' : '') + '">' + (it.done ? '✓' : '') + '</span>' +
+            '<span class="todoTxt' + (it.done ? ' done' : '') + '">' + U.esc(it.text) + '</span>' +
+            '<span class="cntMeta">' + U.esc(it.assignedBy) + '</span>' +
+          '</div>';
+        });
+        hT += '<div class="inlineBottomBar"><button class="linkAct accent hit" data-act="open-compose">+ 添一条待办</button><button class="linkAct hit" data-act="todo-stage" data-val="focus">进入 25 分钟专注 ›</button></div></div>';
+      } else if (td.stage === 'focus') {
+        hT += '<div class="pomoBox">' +
+          '<div class="pomoClock" id="pomoClockTxt">' + formatTimer(td.timerSec) + '</div>' +
+          '<div class="kickerHint">' + U.esc(role.name) + ' 正在灯下安静陪你专注 · 手机倒扣不打扰</div>' +
+          '<div class="pomoBtns">' +
+            '<button class="linkAct accent hit" data-act="pomo-toggle">' + (td.running ? '暂停专注 ❚❚' : '开始专注 ▶') + '</button>' +
+            '<button class="linkAct hit" data-act="pomo-reset">重置 25:00</button>' +
+          '</div></div>';
+      } else {
+        hT += '<div class="entryList scrollArea">' +
+          '<div class="entryRow"><div class="entryMeta"><span>本周累计专注</span><span class="metaRight">' + td.sessionsCount + ' 轮番茄 · ' + td.focusMinutesTotal + ' 分钟</span></div>' +
+          '<div class="entryTxt">' + U.esc(role.name) + ' 批注：你认认真真把时间花在自己身上的时候，整个人都在发光。</div></div>' +
+        '</div>';
+      }
+      return hT;
+    }
+
+    if (mod === 'mood') {
+      var md = S.mood;
+      var selD = String(md.selectedDay || 27);
+      var dayRec = md.days[selD] || { me: '平静', ta: '守候', note: '点击下方心情词即可落笔记录今日双人月相。' };
+      var moodsPick = ['平静', '欢喜', '心安', '想念', '微倦'];
+      var cells = '';
+      for (var dNum = 1; dNum <= 30; dNum++) {
+        var has = md.days[String(dNum)];
+        var isSel = (dNum === md.selectedDay);
+        cells += '<button class="mDay hit' + (has ? ' lit' : '') + (isSel ? ' sel' : '') + '" data-act="mood-day" data-val="' + dNum + '">' +
+          '<span>' + dNum + '</span>' + (has ? '<i class="dualDot"></i>' : '') +
+        '</button>';
+      }
+      return '<div class="deckRowBetween">' +
+        '<span class="kickerHint">关系天气 · ' + U.esc(md.weatherLabel) + ' (V ' + md.avgV + ')</span>' +
+        '<span class="cntMeta">11.' + U.pad2(md.selectedDay) + ' 我:' + U.esc(dayRec.me) + ' / ' + U.esc(role.name) + ':' + U.esc(dayRec.ta) + '</span>' +
+      '</div>' +
+      '<div class="moodGrid">' + cells + '</div>' +
+      '<div class="deckRowBetween moodFoot">' +
+        '<span class="moodNoteTxt">' + U.esc(dayRec.note) + '</span>' +
+        '<div class="inlineActs">' + moodsPick.map(function (mp) {
+          return '<button class="miniAct hit' + (dayRec.me === mp ? ' on' : '') + '" data-act="mood-set" data-val="' + mp + '">' + mp + '</button>';
+        }).join('') + '</div>' +
+      '</div>';
+    }
+
+    if (mod === 'ledger') {
+      var lg = S.ledger;
+      var hL = '<div class="deckRowBetween">' +
+        '<div class="heroDayInline"><span class="kickerHint">' + U.esc(role.name) + '零花匣</span><strong class="bigNum">¥' + lg.balance + '</strong><span class="cntMeta">收 ¥' + lg.totalReceived + ' · 支 ¥' + lg.totalSpent + '</span></div>' +
+        '<button class="linkAct accent hit" data-act="open-compose">+ 记一笔</button>' +
+      '</div>';
+      hL += '<div class="entryList scrollArea">';
+      lg.wishlist.forEach(function (w) {
+        var pct = Math.min(100, Math.round((w.saved / w.target) * 100));
+        hL += '<div class="entryRow"><div class="entryMeta"><span>心愿单 · ' + U.esc(w.name) + '</span><span class="metaRight">¥' + w.saved + ' / ¥' + w.target + ' (' + pct + '%)</span></div>' +
+          '<div class="hairBar"><i style="width:' + pct + '%"></i></div></div>';
+      });
+      lg.txs.forEach(function (tx) {
+        hL += '<div class="entryRow"><div class="entryMeta"><span>' + U.esc(tx.date) + ' · ' + U.esc(tx.reason) + '</span>' +
+          '<span class="metaRight ' + (tx.type === 'income' ? 'inc' : 'spd') + '">' + (tx.type === 'income' ? '+' : '-') + '¥' + tx.amount + '</span></div></div>';
+      });
+      hL += '</div>';
+      return hL;
+    }
+
+    // Monthly Capsule
+    var capKeys = ['2026-11', '2026-10'];
+    var curYm = S._capYm || '2026-11';
+    var cap = S.capsules[curYm] || S.capsules['2026-11'];
+    return '<div class="deckRowBetween">' +
+      '<div class="subTabs">' + capKeys.map(function (ym) {
+        return '<button class="subTab hit' + (curYm === ym ? ' on' : '') + '" data-act="cap-ym" data-val="' + ym + '">' + ym + ' 胶囊</button>';
+      }).join('') + '</div>' +
+      '<button class="linkAct accent hit" data-act="cap-copy">复制胶囊全文 ›</button>' +
+    '</div>' +
+    '<div class="entryList scrollArea">' +
+      '<div class="entryRow"><div class="entryMeta"><span>对话 ' + cap.msgCount + ' 句 · 点歌 ' + cap.songCount + ' 首 · 日记 ' + cap.diaryCount + ' 篇</span><span class="metaRight">主动足迹 ' + cap.footprints.total + ' 次</span></div>' +
+        '<div class="entryTxt">高频词：' + cap.words.map(function (w) { return w[0] + '×' + w[1]; }).join(' · ') + '</div></div>' +
+      '<div class="entryRow"><div class="entryMeta"><span>' + U.esc(role.name) + ' 本月人格锚点语</span></div><div class="entryTxt">' + U.esc(cap.anchor) + '</div></div>' +
+      '<div class="entryRow"><div class="entryMeta"><span>月度寄语</span></div><div class="entryTxt">' + U.esc(cap.blessing) + '</div></div>' +
+    '</div>';
+  }
+
+  /* ---------------- Build Scene 04 Deep Sanctuary HTML ---------------- */
+  function renderSanctuaryHtml() {
+    var role = UDATA.getRole();
+    var mMeta = UDATA.MODULE_META[uiState.mod];
+
+    if (uiState.composeMode) {
+      var phA = '写下一句此刻想封入潮汐刻线的话…';
+      var phB = '';
+      if (uiState.mod === 'dreams') { phA = '趁着余温记下刚才那场梦的画面…'; phB = '梦境意象（如：防波堤·银白风灯）'; }
+      else if (uiState.mod === 'wishes') { phA = '写下一枚想放进星河棱镜的心愿…'; phB = '免费概率 %（默认 70）'; }
+      else if (uiState.mod === 'countdown') { phA = '纪念日名称（如：初雪看海夜）'; phB = '目标日期（如：2026-12-24）'; }
+      else if (uiState.mod === 'todo') { phA = '添一条今天想安静完成的小事…'; }
+      else if (uiState.mod === 'ledger') { phA = '款项缘由（如：热桂花牛乳两杯）'; phB = '金额 ¥（如：36）'; }
+
+      return '<div class="plumbQuote inlineSheet">' +
+          '<div class="composeFields">' +
+            (uiState.mod === 'ledger'
+              ? '<div class="subTabs" style="margin-bottom:6px"><button class="subTab hit' + (uiState.composeType === 'income' ? ' on' : '') + '" data-act="cmp-txtype" data-val="income">存入零花 +</button><button class="subTab hit' + (uiState.composeType === 'spend' ? ' on' : '') + '" data-act="cmp-txtype" data-val="spend">日常花销 -</button></div>'
+              : '') +
+            '<textarea id="cmpInpA" rows="2" placeholder="' + U.esc(phA) + '">' + U.esc(uiState.composeInputA) + '</textarea>' +
+            (phB ? '<input id="cmpInpB" type="text" placeholder="' + U.esc(phB) + '" value="' + U.esc(uiState.composeInputB) + '">' : '') +
+          '</div>' +
+          '<div class="sanctuaryActs">' +
+            '<button class="linkAct accent hit" data-act="cmp-save">落笔封存 · ' + U.esc(mMeta.zh) + ' ›</button>' +
+
+          '</div>' +
+        '</div>';
+    }
+
+    var it = uiState.sanctuaryItem || UDATA.getState().mumbles[2];
+    var showPlate = (it.painted || it.artSeed > 0);
+    var plateUrl = showPlate ? UDATA.renderArtPlate(it.paintSeed || it.artSeed || 101, it.content) : '';
+
+    return '<div class="plumbQuote inlineSheet">' +
+        '<div class="sanctuaryMeta">' + U.esc((it.date || '11.27') + (it.time ? ' · ' + it.time : '') + (it.imagery ? ' · ' + it.imagery : '')) + '</div>' +
+        '<div class="sanctuaryBody">' + U.esc(it.content || it.text || '') + '</div>' +
+        (showPlate ? '<img class="dreamPlateImg" src="' + plateUrl + '" alt="deep-sea plate">' : '') +
+        (it.whisper ? '<div class="sanctuaryWhisper">◆ ' + U.esc(role.name) + '：“' + U.esc(it.whisper) + '”</div>' : '') +
+        '<div class="sanctuaryActs">' +
+          (it.imagery && !it.painted ? '<button class="linkAct accent hit" data-act="paint-dream" data-id="' + U.esc(it.id) + '">绘梦成画 ✦</button>' : '') +
+          '<button class="linkAct accent hit" data-act="export-png">导出时刻标本卡 PNG ›</button>' +
+
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- Master Render (Strictly 3 Scenes: 01 Tidal Horizon / 02 Starlight Stream / 03 Eclipse Phases) ---------------- */
+  function render() {
+    var root = document.getElementById('ui');
+    if (!root) return;
+    var sc = UDATA.SCENES[uiState.scene] || UDATA.SCENES[0];
+    var role = UDATA.getRole();
+    var inDetail = !!(uiState.composeMode || uiState.sanctuaryItem);
+
+    var topHtml = '<div class="topNav">' +
+      '<button class="backLink hit" data-act="top-back">' + (inDetail ? '返回列表' : '空间') + '</button>' +
+      '<div class="scenePills">' +
+        [0, 1, 2].map(function (idx) {
+          var on = (uiState.scene === idx);
+          return '<button class="scPill hit' + (on ? ' on' : '') + '" data-act="switch-scene" data-val="' + idx + '">' + UDATA.SCENES[idx].zhLabel + '</button>';
+        }).join('') +
+      '</div>' +
+      '<button class="roleSwitch hit" data-act="cycle-role">' + U.esc(role.name) + ' ↻</button>' +
+    '</div>';
+
+    var heroHtml = '<div class="posterHeader">' +
+      '<div class="posterKicker">' + U.esc(sc.code) + '</div>' +
+      '<div class="posterTitle"><span class="scrWord">' + U.esc(sc.scriptA) + '</span><span class="itWord">' + U.esc(sc.scriptB) + '</span></div>' +
+      '<div class="inlineWhisper"><span class="dia">◆</span><span class="rName">' + U.esc(role.name) + '</span><span class="rText">“' + U.esc(role.whisper) + '”</span></div>' +
+    '</div>';
+
+    var curMods = sc.modules;
+    var allModDrawer = '';
+    if (uiState.showAllMods) {
+      allModDrawer = '<div class="allModsGrid">' +
+        Object.keys(UDATA.MODULE_META).map(function (k) {
+          var mm = UDATA.MODULE_META[k];
+          return '<button class="allModItem hit' + (uiState.mod === k ? ' on' : '') + '" data-act="pick-mod" data-val="' + k + '">' +
+            '<span class="amZh">' + U.esc(mm.zh) + '</span><span class="amEn">' + U.esc(mm.en) + '</span></button>';
+        }).join('') +
+      '</div>';
+    }
+
+    var bodyHtml = '<div class="lowerDeck' + (inDetail ? ' expanded' : '') + '">' +
+      allModDrawer +
+      '<div class="modTabStrip">' +
+        '<div class="modTabsLeft">' +
+          curMods.map(function (mKey) {
+            var mm = UDATA.MODULE_META[mKey];
+            return '<button class="modTab hit' + (uiState.mod === mKey ? ' on' : '') + '" data-act="pick-mod" data-val="' + mKey + '">' + U.esc(mm.zh) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<button class="allModsBtn hit" data-act="toggle-all-mods">' + (uiState.showAllMods ? '收起九域 ▴' : '全部 9 板块 ▾') + '</button>' +
+      '</div>' +
+      '<div class="modDeckBody">' + (inDetail ? renderSanctuaryHtml() : renderModuleDeckHtml()) + '</div>' +
+    '</div>';
+
+    root.innerHTML = topHtml + heroHtml + bodyHtml + '<div id="uToast" class="uToast' + (uiState.toast ? ' on' : '') + '">' + U.esc(uiState.toast) + '</div>';
+
+    // Bind live search input without losing focus
+    var sInp = document.getElementById('mumbleSearchInp');
+    if (sInp) {
+      sInp.addEventListener('input', function (e) {
+        uiState.mumbleSearch = e.target.value;
+        render();
+        var s2 = document.getElementById('mumbleSearchInp');
+        if (s2) { s2.focus(); s2.setSelectionRange(s2.value.length, s2.value.length); }
+      });
+    }
+    var cA = document.getElementById('cmpInpA');
+    if (cA) cA.addEventListener('input', function (e) { uiState.composeInputA = e.target.value; });
+    var cB = document.getElementById('cmpInpB');
+    if (cB) cB.addEventListener('input', function (e) { uiState.composeInputB = e.target.value; });
+  }
+
+  /* ---------------- Event Delegation & 3D Canvas Interaction ---------------- */
+  function bindEvents() {
+    var ui = document.getElementById('ui');
+    ui.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      var val = btn.getAttribute('data-val') || '';
+      var id = btn.getAttribute('data-id') || '';
+      var S = UDATA.getState();
+      var role = UDATA.getRole();
+
+      if (act === 'switch-scene') { switchScene(Number(val)); }
+      else if (act === 'top-back') {
+        if (uiState.composeMode || uiState.sanctuaryItem) {
+          uiState.composeMode = false; uiState.sanctuaryItem = null; render();
+        } else if (!window.__fallExitStage || !window.__fallExitStage()) showToast('已就绪 · 可返回上层空间');
+      } else if (act === 'back-scene') {
+        uiState.composeMode = false; uiState.sanctuaryItem = null; render();
+      } else if (act === 'cycle-role') {
+        var nr = UDATA.cycleRole();
+        UGL.triggerBurst();
+        showToast('已切换陪伴视角 · ' + nr.name);
+        render();
+      } else if (act === 'pick-mod') {
+        selectModule(val);
+      } else if (act === 'toggle-all-mods') {
+        uiState.showAllMods = !uiState.showAllMods;
+        render();
+      } else if (act === 'mumble-theme') {
+        uiState.mumbleTheme = val;
+        render();
+      } else if (act === 'clear-search') {
+        uiState.mumbleSearch = '';
+        render();
+      } else if (act === 'col-filter') {
+        uiState.colFilter = val;
+        render();
+      } else if (act === 'wish-tab') {
+        uiState.wishFilter = val;
+        render();
+      } else if (act === 'open-compose') {
+        openCompose();
+      } else if (act === 'open-item') {
+        var kind = btn.getAttribute('data-kind');
+        var pool = kind === 'dream' ? S.dreams : (kind === 'collection' ? S.collections : S.mumbles);
+        var found = pool.filter(function (x) { return x.id === id; })[0];
+        if (found) openSanctuary(found);
+      } else if (act === 'paint-dream') {
+        var dr = S.dreams.filter(function (x) { return x.id === id; })[0];
+        if (dr) {
+          dr.painted = true;
+          dr.paintSeed = (dr.paintSeed || 211) + 7;
+          UDATA.persist();
+          UGL.triggerBurst();
+          showToast('已将梦境绘成深海夜色画幅并存入典藏');
+          render();
+        }
+      } else if (act === 'export-png') {
+        exportSpecimenPng(uiState.sanctuaryItem || S.mumbles[0]);
+      } else if (act === 'ta-gen-mumble') {
+        var nm = {
+          id: 'm' + Date.now(), day: '今天', date: '11.27', time: '23:12',
+          author: role.name, role: role.id, theme: '夜雨随记',
+          content: '刚看了一眼窗外的潮水线，顺手把你桌上的热茶又续了半杯温水。',
+          whisper: '忙完手头的事就早点歇息，我一直都在。',
+          enQuote: 'Refilled your warm tea while watching the tide.'
+        };
+        S.mumbles.unshift(nm);
+        UDATA.persist();
+        UGL.triggerBurst();
+        showToast(role.name + ' 落下了一条新的碎碎念');
+        render();
+      } else if (act === 'ta-gen-dream') {
+        var nd = {
+          id: 'd' + Date.now(), date: '11.27', time: '07:35', role: role.id,
+          imagery: '星河棱镜·浅滩风灯', painted: true, paintSeed: 615,
+          content: '梦见我们在退潮的银色浅滩捡起一枚发光蓝宝石棱镜，里面封着十一月所有的晚安。',
+          whisper: '醒来的时候嘴角还是弯着的。',
+          enQuote: 'A sapphire prism holding all our November goodnights.'
+        };
+        S.dreams.unshift(nd);
+        UDATA.persist();
+        UGL.triggerBurst();
+        showToast(role.name + ' 记下了一场共鸣梦境');
+        render();
+      } else if (act === 'wish-draw') {
+        var appPool = S.wishes.filter(function (w) { return w.status === 'approved'; });
+        if (!appPool.length) { showToast('池中暂无待抽心愿，先投一枚许愿签吧'); return; }
+        var picked = appPool[0];
+        picked.status = 'fulfilled';
+        picked.text = picked.text + '（本周抽中兑现 ✦）';
+        uiState.wishFilter = 'fulfilled';
+        UDATA.persist();
+        UGL.triggerBurst();
+        showToast('星河棱镜抽中：「' + picked.text.slice(0, 14) + '…」');
+        render();
+      } else if (act === 'wish-approve') {
+        S.wishes.forEach(function (w) { if (w.id === id) w.status = 'approved'; });
+        UDATA.persist();
+        UGL.triggerBurst();
+        showToast('已批准入池 · 星河棱镜已锚定');
+        render();
+      } else if (act === 'wish-reject') {
+        S.wishes = S.wishes.filter(function (w) { return w.id !== id; });
+        UDATA.persist();
+        showToast('已温和退回该条心愿');
+        render();
+      } else if (act === 'wish-fulfill') {
+        S.wishes.forEach(function (w) { if (w.id === id) w.status = 'fulfilled'; });
+        UDATA.persist();
+        UGL.triggerBurst();
+        showToast('心愿已圆满兑现 ✦');
+        render();
+      } else if (act === 'cd-pulse') {
+        UGL.triggerBurst();
+        showToast('已点亮星河刻度锚点');
+      } else if (act === 'todo-stage') {
+        S.todo.stage = val;
+        UDATA.persist();
+        render();
+      } else if (act === 'todo-toggle') {
+        S.todo.items.forEach(function (it) { if (it.id === id) it.done = !it.done; });
+        UDATA.persist();
+        UGL.triggerBurst();
+        render();
+      } else if (act === 'todo-share-toggle') {
+        S.todo.allRolesShare = !S.todo.allRolesShare;
+        UDATA.persist();
+        showToast(S.todo.allRolesShare ? '已开启：所有角色看见时间规划' : '已切换为仅当前角色可见');
+        render();
+      } else if (act === 'pomo-toggle') {
+        S.todo.running = !S.todo.running;
+        UDATA.persist();
+        render();
+      } else if (act === 'pomo-reset') {
+        S.todo.running = false;
+        S.todo.timerSec = 25 * 60;
+        UDATA.persist();
+        render();
+      } else if (act === 'mood-day') {
+        S.mood.selectedDay = Number(val);
+        UDATA.persist();
+        UGL.triggerBurst();
+        render();
+      } else if (act === 'mood-set') {
+        var dk = String(S.mood.selectedDay || 27);
+        var curRec = S.mood.days[dk] || { ta: '守候', note: '月相已铭刻今日心绪。' };
+        S.mood.days[dk] = { me: val, ta: curRec.ta || '温柔', note: '11月' + dk + '日记录心情「' + val + '」，' + role.name + '一直陪在身侧。' };
+        UDATA.persist();
+        UGL.triggerBurst();
+        showToast('已记下 11.' + U.pad2(dk) + ' 心情 · ' + val);
+        render();
+      } else if (act === 'cap-ym') {
+        S._capYm = val;
+        UGL.triggerBurst();
+        render();
+      } else if (act === 'cap-copy') {
+        var cy = S._capYm || '2026-11';
+        var cp = S.capsules[cy];
+        try { navigator.clipboard.writeText(cy + ' 月度胶囊 · ' + cp.anchor + ' ' + cp.blessing); } catch (err) {}
+        showToast('月度胶囊全文已复制到剪贴板');
+      } else if (act === 'cmp-txtype') {
+        uiState.composeType = val;
+        render();
+      } else if (act === 'cmp-save') {
+        var txtA = (uiState.composeInputA || '').trim();
+        var txtB = (uiState.composeInputB || '').trim();
+        if (!txtA) { showToast('请先写下一句内容再封存'); return; }
+        if (uiState.mod === 'mumble') {
+          S.mumbles.unshift({ id: 'm' + Date.now(), day: '今天', date: '11.27', time: '23:20', author: '我', role: role.id, theme: '日常微光', content: txtA, whisper: '你随手记下的每句话，我都认真听见了。', enQuote: 'A quiet murmur kept across the night tide.' });
+        } else if (uiState.mod === 'dreams') {
+          S.dreams.unshift({ id: 'd' + Date.now(), date: '11.27', time: '07:40', role: role.id, imagery: txtB || '深海微光', painted: false, paintSeed: 707, content: txtA, whisper: '别怕，梦醒之后我就在你手边。', enQuote: 'Kept safe until morning light.' });
+        } else if (uiState.mod === 'collections') {
+          S.collections.unshift({ id: 'c' + Date.now(), kind: '句子', source: '聊天', date: '11.27', time: '23:20', role: role.id, kept: true, artSeed: 0, content: txtA, whisper: '已替你收入本地永久典藏。', enQuote: 'Preserved in deep sanctuary.' });
+        } else if (uiState.mod === 'wishes') {
+          var pr = Math.max(1, Math.min(100, parseInt(txtB, 10) || 70));
+          S.wishes.unshift({ id: 'w' + Date.now(), owner: '我', role: role.id, type: 'free', prob: pr, cost: 0, status: 'approved', date: '11.27', text: txtA });
+        } else if (uiState.mod === 'countdown') {
+          S.countdowns.push({ id: 'cd' + Date.now(), title: txtA, targetDate: txtB || '2026-12-25', days: 28, isPast: false, hero: false, code: '12.25 · NEW DATE' });
+        } else if (uiState.mod === 'todo') {
+          S.todo.items.unshift({ id: 't' + Date.now(), text: txtA, done: false, assignedBy: '我' });
+        } else if (uiState.mod === 'ledger') {
+          var amt = Math.max(1, parseFloat(txtB) || 50);
+          S.ledger.txs.unshift({ id: 'tx' + Date.now(), date: '11/27', type: uiState.composeType, amount: amt, reason: txtA });
+          if (uiState.composeType === 'income') { S.ledger.balance += amt; S.ledger.totalReceived += amt; }
+          else { S.ledger.balance -= amt; S.ledger.totalSpent += amt; }
+        }
+        UDATA.persist();
+        UGL.triggerBurst();
+        showToast('已落笔封存 ✓');
+        switchScene(uiState.lastMainScene);
+      }
+    });
+
+    // Interactive 3D Stage Drag Parallax & Sculpture Tap on #gl!
+    var glCv = document.getElementById('gl');
+    var dragging = false, startX = 0, lastX = 0, moved = 0;
+    glCv.addEventListener('pointerdown', function (e) {
+      dragging = true; startX = lastX = e.clientX; moved = 0;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - lastX;
+      lastX = e.clientX;
+      moved += Math.abs(dx);
+      UGL.addDragYaw(dx);
+    });
+    window.addEventListener('pointerup', function (e) {
+      if (!dragging) return;
+      dragging = false;
+      if (moved < 8) {
+        var rect = glCv.getBoundingClientRect();
+        var fr = U.getFrame();
+        var lx = (e.clientX - rect.left) / (fr.scale || 1);
+        var ly = (e.clientY - rect.top) / (fr.scale || 1);
+        var gst = UGL.getState();
+        if (uiState.scene === 0 && gst.starScreenPts.length) {
+          for (var i = 0; i < gst.starScreenPts.length; i++) {
+            var sp = gst.starScreenPts[i];
+            if (Math.hypot(lx - sp.x, ly - sp.y) < 46) {
+              openSanctuary(UDATA.getState().mumbles[i] || UDATA.getState().mumbles[0]);
+              return;
+            }
+          }
+        }
+        UGL.triggerBurst();
+      }
+    });
+  }
+
+  /* ---------------- Runtime Visual & Layout Audit (DP.check) ---------------- */
+  function auditLayout() {
+    var phone = document.getElementById('phone');
+    if (!phone) return 'missing-phone';
+    var pr = phone.getBoundingClientRect();
+    var sc = U.getFrame().scale || 1;
+    var issues = [];
+
+    var nodes = phone.querySelectorAll('.posterTitle, .topNav, .modTabStrip, .lowerDeck, .sanctuaryWrap');
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      if ((r.left - pr.left) / sc < -2 || (pr.right - r.right) / sc < -2) {
+        issues.push('clip-x:' + nodes[i].className);
+      }
+      if ((r.top - pr.top) / sc < -2 || (pr.bottom - r.bottom) / sc < -2) {
+        issues.push('clip-y:' + nodes[i].className);
+      }
+    }
+    var glErr = UGL.checkGlError();
+    if (glErr !== 0) issues.push('glErr:' + glErr);
+    return issues.length ? issues.join(',') : 'clean';
+  }
+
+  function boot() {
+    U.fitPhoneFrame();
+    var ok = UGL.init(document.getElementById('gl'), document.getElementById('hud'));
+    if (!ok) console.error('WebGL2 unavailable');
+    var qs = new URLSearchParams(location.search || '');
+    var sceneKey = String(qs.get('scene') || '').toLowerCase();
+    var sceneByName = { tidal: 0, starlight: 1, eclipse: 2 };
+    if (Object.prototype.hasOwnProperty.call(sceneByName, sceneKey)) {
+      uiState.scene = sceneByName[sceneKey];
+      UGL.setScene(uiState.scene, true);
+    }
+    var requestedModule = String(qs.get('module') || '').toLowerCase();
+    if (requestedModule && UDATA.MODULE_META[requestedModule] && UDATA.MODULE_META[requestedModule].scene === uiState.scene) {
+      uiState.mod = requestedModule;
+    }
+    bindEvents();
+    ensurePomoTick();
+    render();
+    UGL.start();
+    window.addEventListener('resize', function () {
+      U.fitPhoneFrame();
+      UGL.resize();
+    });
+  }
+
+  window.DP = {
+    check: auditLayout,
+    switchScene: switchScene,
+    selectModule: selectModule,
+    openSanctuary: function () { openSanctuary(UDATA.getState().dreams[0]); },
+    openCompose: openCompose,
+    stats: function () {
+      var fr = U.getFrame();
+      var gst = UGL.getState();
+      return {
+        check: auditLayout(),
+        fps: gst.fps,
+        scene: uiState.scene,
+        mod: uiState.mod,
+        frameW: fr.w,
+        frameH: fr.h,
+        deskRatio: Number((fr.w / fr.h).toFixed(2)),
+        glErr: UGL.checkGlError()
+      };
+    }
+  };
+
+  return { boot: boot, render: render, switchScene: switchScene, selectModule: selectModule };
+})();
+
+window.addEventListener('DOMContentLoaded', function () {
+  UUI.boot();
+});
+
+</script>
+<script>
+if (document.fonts && document.fonts.load) {
+  Promise.all([
+    document.fonts.load('400 40px "Imperial Script"'),
+    document.fonts.load('italic 300 35px "Cormorant Garamond"'),
+    document.fonts.load('400 10px "Jost"')
+  ]).catch(function(){});
+}
+</script>
+
+<script id="fall-10b-scroll-expand">
+(function(){
+  function wire10bExpand(){
+    var ph = document.getElementById('phone') || document.body;
+    function set75(on) {
+      document.documentElement.classList.toggle('deck-75', !!on);
+      ph.classList.toggle('deck-75', !!on);
+      var btn = document.getElementById('deck10bExpandBtn');
+      if (btn) btn.textContent = on ? '收起 ▾' : '展卷 ▴';
+    }
+    window.__set10bExpanded = set75;
+
+  window.__pgyStepInnerBack = function() {
+    var bk = document.querySelector('[data-act="top-back"]');
+    if (bk && (bk.textContent || '').indexOf('返回列表') >= 0) {
+      bk.click();
+      return true;
+    }
+    if (document.documentElement.classList.contains('deck-75') && window.__set10bExpanded) {
+      window.__set10bExpanded(false);
+      return true;
+    }
+    return false;
+  };
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      if (!window.__pgyStepInnerBack() && window.__fallExitStage) window.__fallExitStage();
+    }
+  });
+
+    if (new URLSearchParams(location.search).get('expanded') === '1') {
+      set75(true);
+    }
+    document.addEventListener('scroll', function(e){
+      var t = e.target;
+      if (t && t.classList && t.classList.contains('entryList')) {
+        if (t.scrollTop > 12) set75(true);
+        else if (t.scrollTop <= 1) set75(false);
+      }
+    }, true);
+    document.addEventListener('wheel', function(e){
+      var dk = e.target && e.target.closest && e.target.closest('.lowerDeck');
+      if (!dk) return;
+      var lst = dk.querySelector('.entryList');
+      if (e.deltaY > 15) set75(true);
+      else if (e.deltaY < -20 && (!lst || lst.scrollTop <= 2)) set75(false);
+    }, { passive: true });
+    var ty0 = null;
+    document.addEventListener('touchstart', function(e){
+      if (e.target && e.target.closest && e.target.closest('.lowerDeck') && e.touches[0]) ty0 = e.touches[0].clientY;
+      else ty0 = null;
+    }, { passive: true });
+    document.addEventListener('touchmove', function(e){
+      if (ty0 == null || !e.touches[0]) return;
+      var dy = ty0 - e.touches[0].clientY;
+      var lst = document.querySelector('.lowerDeck .entryList');
+      if (dy > 22) { set75(true); ty0 = null; }
+      else if (dy < -26 && (!lst || lst.scrollTop <= 2)) { set75(false); ty0 = null; }
+    }, { passive: true });
+    document.addEventListener('click', function(e){
+      var b = e.target && e.target.closest && e.target.closest('#deck10bExpandBtn');
+      if (b) set75(!document.documentElement.classList.contains('deck-75'));
+    });
+    var obs = new MutationObserver(function(){
+      var strip = document.querySelector('.modTabStrip');
+      if (strip && !document.getElementById('deck10bExpandBtn')) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.id = 'deck10bExpandBtn';
+        b.className = 'allModsBtn hit';
+        b.style.marginLeft = '10px';
+        b.style.color = '#9ec0ff';
+        b.textContent = document.documentElement.classList.contains('deck-75') ? '收起 ▾' : '展卷 ▴';
+        strip.appendChild(b);
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire10bExpand);
+  else wire10bExpand();
+})();
+</script>
+
+</body>
+</html>

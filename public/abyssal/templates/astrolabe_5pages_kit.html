@@ -1,0 +1,2061 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<style id="pgy-dark-noflicker">html,body{background:#020308!important;color-scheme:dark;}.ios-top-blur-fix{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),12px);background-color:#020308;-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;z-index:2147483640;user-select:none;}</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script id="pgy-raf-pause-gate-v1">/* PGY_RAF_PAUSE_GATE_V1 */
+(function(){
+  if (window.__PGY_RAF_GATE_INSTALLED__) return;
+  window.__PGY_RAF_GATE_INSTALLED__ = true;
+  var _origRAF = window.requestAnimationFrame.bind(window);
+  var _origCAF = window.cancelAnimationFrame.bind(window);
+  var _paused = false, _queued = [], _nextId = 900000, _idMap = Object.create(null);
+  window.requestAnimationFrame = function (cb) {
+    if (!_paused) return _origRAF(cb);
+    var fakeId = ++_nextId; _idMap[fakeId] = cb; _queued.push(fakeId); return fakeId;
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (_idMap[id]) { delete _idMap[id]; return; }
+    return _origCAF(id);
+  };
+  window.addEventListener('message', function (ev) {
+    var d = ev && ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'PGY_STAGE_DISPOSE_GPU') {
+      _paused = true;
+      try {
+        var cvs = document.querySelectorAll('canvas');
+        for (var ci = 0; ci < cvs.length; ci++) {
+          try {
+            var gl = cvs[ci].getContext('webgl2') || cvs[ci].getContext('webgl');
+            var ext = gl && gl.getExtension('WEBGL_lose_context');
+            if (ext) ext.loseContext();
+          } catch (_) {}
+        }
+      } catch (_) {}
+      return;
+    }
+    if (d.type !== 'PGY_STAGE_PAUSE') return;
+    var nextP = !!d.paused;
+    if (nextP === _paused) return;
+    _paused = nextP;
+    if (!_paused && _queued.length) {
+      var list = _queued.slice(); _queued.length = 0;
+      for (var i = 0; i < list.length; i++) {
+        var fn = _idMap[list[i]]; delete _idMap[list[i]];
+        if (typeof fn === 'function') _origRAF(fn);
+      }
+    }
+  });
+})();
+</script>
+<script id="pgy-unified-safe-top-v1">
+(function(){
+  function syncSafeTop() {
+    try {
+      var st = Number(window.__PGY_SAFE_TOP || 0);
+      var q = new URLSearchParams(window.location.search || '');
+      var hq = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      var qs = Number(q.get('safeTop') || hq.get('safeTop') || 0);
+      if (qs > st) st = qs;
+      var p = window.parent && window.parent !== window ? window.parent : null;
+      if (p) {
+        try {
+          var psa = p.__PGY_SAFE_AREA__ || (p.PGY_HOST_BRIDGE && p.PGY_HOST_BRIDGE.getSnapshot && p.PGY_HOST_BRIDGE.getSnapshot().safeArea);
+          if (psa && Number(psa.top) > st) st = Math.round(Number(psa.top));
+        } catch (_) {}
+      }
+      if (!(st > 0)) {
+        var pw = window.innerWidth || 0, ph = window.innerHeight || 0;
+        var sw = (window.screen && screen.width) || pw, sh = (window.screen && screen.height) || ph;
+        var scrH = Math.max(sh, sw), scrW = Math.min(sh, sw);
+        var alreadyOffsetByOS = (scrH - ph) >= 36;
+        if (!alreadyOffsetByOS && navigator.maxTouchPoints > 0 && pw <= 460 && scrH / Math.max(1, scrW) > 2.04) {
+          st = 54;
+        }
+      }
+      document.documentElement.style.setProperty('--pgy-safe-top', Math.max(0, Math.round(st)) + 'px');
+    } catch (_) {}
+  }
+  syncSafeTop();
+  window.addEventListener('resize', syncSafeTop);
+  window.addEventListener('message', function(ev){
+    var d = ev && ev.data;
+    if (d && typeof d === 'object' && d.type === 'PGY_HOST_SAFE_AREA' && d.safeArea) {
+      window.__PGY_SAFE_TOP = Math.round(Number(d.safeArea.top) || 0);
+      syncSafeTop();
+    }
+  });
+  document.addEventListener('DOMContentLoaded', function(){
+    syncSafeTop();
+    if (!document.querySelector('.ios-top-blur-fix') && document.body) {
+      var d = document.createElement('div');
+      d.className = 'ios-top-blur-fix';
+      d.setAttribute('aria-hidden', 'true');
+      d.textContent = '.';
+      document.body.insertBefore(d, document.body.firstChild);
+    }
+  });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#02040a">
+<title>Lapis UNI-V1 · Deep-Sea Astrolabe Universal Component Kit</title>
+<style>@font-face{font-family:"Imperial Script";src:url(/abyssal/_shared_assets/font_a7efc19b6f51.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(/abyssal/_shared_assets/font_b931f0a45f9d.woff2) format("woff2");font-weight:300;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(/abyssal/_shared_assets/font_e48e58027030.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Jost";src:url(/abyssal/_shared_assets/font_4755701d1a52.woff2) format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Jost";src:url(/abyssal/_shared_assets/font_f94cffda1651.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif SC";src:url(/abyssal/_shared_assets/font_5b6e048b9108.woff2) format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif SC";src:url(/abyssal/_shared_assets/font_32619df5dcdc.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+/* pgy-univ1-safetop-v1 */
+.nav {
+  height: calc(var(--navh) + max(env(safe-area-inset-top, 0px), var(--pgy-safe-top, 0px))) !important;
+  padding-top: max(env(safe-area-inset-top, 0px), var(--pgy-safe-top, 0px)) !important;
+}
+.page {
+  padding-top: calc(var(--navh) + max(env(safe-area-inset-top, 0px), var(--pgy-safe-top, 0px)) + 18px) !important;
+}
+body:has(.dw.on) #btnBack { opacity: 0; pointer-events: none; visibility: hidden; }
+</style>
+<style>
+/* =====================================================================
+   UNI-V1 · 全站通用深海星图母版 · ext-opus-3
+   ---------------------------------------------------------------------
+   0  Tokens           颜色 / 字体 / 尺寸
+   1  Stage            深海底 + 雨丝画布 + 远景虚焦环
+   2  Nav              顶栏切换器（无底部按钮条）
+   ① .ph   PosterHead  非对称海报页头（花体标题 + 星盘刻度）
+   ② .sl   StarList    无卡片星图刻线列表（编号 / 节点 / 细线 / 折叠）
+   ③ .px   Pixel       数字像素水波进度 / 滑条（canvas）
+   ④ .dw   Drawer      细引线悬浮详情抽屉
+   ⑤ .cal  Grid        日历 / 星图网格
+   +  Atoms            文字动作 .ta / 圆环主按钮 .rb / 下划线输入 .ln /
+                       细线开关 .sw / 栏目胶囊 .cap / 分栏 .sec / toast
+   ===================================================================== */
+
+/* ---------- 0 Tokens ---------- */
+:root{
+  --ink:#02040a; --deep:#050a17; --navy:#0a1430;
+  --sil:#e3e8f3; --sil2:rgba(227,232,243,.66); --sil3:rgba(227,232,243,.38); --sil4:rgba(227,232,243,.2);
+  --hair:rgba(227,232,243,.11); --hair2:rgba(227,232,243,.22);
+  --blue:#7d97ff; --blue2:#4561e6; --glow:rgba(110,138,255,.5);
+  --warm:#ecdcb8;
+  --script:'Imperial Script','Pinyon Script',cursive;
+  --it:'Cormorant Garamond','Times New Roman',serif;
+  --caps:'Jost','Helvetica Neue',Arial,sans-serif;
+  --song:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  --navh:58px; --gut:clamp(18px,5vw,76px);
+  --ease:cubic-bezier(.2,.75,.12,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html,body{background:var(--ink);color:var(--sil)}
+body{font-family:var(--song);font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;line-height:1.7}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font:inherit;color:inherit}
+::selection{background:rgba(125,151,255,.35)}
+:focus-visible{outline:1px dotted var(--sil2);outline-offset:4px}
+
+/* ---------- 1 Stage ---------- */
+.stage-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(52% 40% at 26% 30%,rgba(38,66,190,.26),transparent 70%),
+   radial-gradient(70% 55% at 78% 92%,rgba(28,46,140,.18),transparent 72%),
+   radial-gradient(120% 80% at 50% 50%,#040917 0%,#02040a 70%)}
+#sky,#bokeh{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#bokeh{filter:blur(7px);opacity:.9}
+.app{position:relative;z-index:3}
+
+/* ---------- 2 Nav ---------- */
+.nav{position:fixed;left:0;right:0;top:0;z-index:40;height:calc(var(--navh) + env(safe-area-inset-top));
+  padding:env(safe-area-inset-top) var(--gut) 0;display:flex;align-items:center;gap:24px;
+  background:linear-gradient(180deg,rgba(2,4,10,.96) 0%,rgba(2,4,10,.78) 62%,rgba(2,4,10,0) 100%)}
+.brand{font-family:var(--caps);font-size:10px;letter-spacing:.34em;color:var(--sil3);white-space:nowrap;display:flex;align-items:center;gap:12px}
+.brand em{font-family:var(--script);font-style:normal;font-size:24px;letter-spacing:0;color:var(--sil);text-transform:none}
+.tabs{display:flex;gap:clamp(16px,2.6vw,38px);margin-left:auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;display:flex;align-items:baseline;gap:8px;padding:12px 0;white-space:nowrap;color:var(--sil3);transition:color .5s}
+.tab i{font-style:normal;font-family:var(--caps);font-size:9px;letter-spacing:.2em;color:var(--blue)}
+.tab b{font-family:var(--caps);font-weight:400;font-size:10.5px;letter-spacing:.3em}
+.tab span{font-size:12px;letter-spacing:.16em}
+.tab::after{content:'';position:absolute;left:50%;right:50%;bottom:4px;height:1px;background:linear-gradient(90deg,transparent,var(--sil),transparent);transition:left .6s var(--ease),right .6s var(--ease)}
+.tab.on{color:var(--sil)} .tab.on::after{left:-6px;right:-6px}
+.tab:hover{color:var(--sil2)}
+.role{font-family:var(--caps);font-size:10px;letter-spacing:.28em;color:var(--sil3);white-space:nowrap;padding:8px 0 8px 18px;border-left:1px solid var(--hair2)}
+.role b{font-family:var(--song);font-weight:400;letter-spacing:.12em;font-size:12.5px;color:var(--sil);margin-left:6px}
+
+/* ---------- page shell ---------- */
+.page{display:none;max-width:1260px;margin:0 auto;padding:calc(var(--navh) + env(safe-area-inset-top) + 18px) var(--gut) 40px}
+.page.on{display:block;animation:pageIn 1.1s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ① PosterHead ---------------------------------------------------- */
+.ph{position:relative;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:center;gap:clamp(18px,4vw,64px);min-height:min(66vh,540px);padding:10px 0 4px}
+.ph.flip .ph-dial{order:2}
+.ph-ghost{position:absolute;right:-1%;top:-4%;font-family:var(--caps);font-weight:300;font-size:clamp(150px,24vw,330px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(227,232,243,.07);letter-spacing:-.02em;pointer-events:none;user-select:none}
+.ph.flip .ph-ghost{right:auto;left:-1%}
+.ph-dial{position:relative;width:min(100%,440px);aspect-ratio:1/1;justify-self:center}
+.ph-dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ph-dial .arc{filter:drop-shadow(0 0 6px var(--glow));transition:stroke-dashoffset 1.4s var(--ease)}
+.ph-core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.ph-big{font-family:var(--it);font-style:italic;font-weight:300;font-size:clamp(58px,8.2vw,104px);line-height:.9;letter-spacing:-.01em;text-shadow:0 0 30px rgba(125,151,255,.35)}
+.ph-unit{font-family:var(--caps);font-size:9.5px;letter-spacing:.42em;color:var(--sil3);margin-top:12px}
+.ph-lab{position:absolute;top:50%;font-family:var(--caps);font-size:10px;letter-spacing:.28em;color:var(--sil2);transform:translateY(-170%);white-space:nowrap}
+.ph-lab i{font-style:normal;font-size:8.5px;color:var(--blue);margin-right:8px}
+.ph-lab.l{left:9%} .ph-lab.r{right:9%}
+.ph-pct{position:absolute;font-family:var(--caps);font-size:9.5px;letter-spacing:.18em;color:var(--sil2)}
+.ph-drop{width:22px;height:22px;margin:0 auto 14px;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:radial-gradient(circle at 38% 38%,#e9eeff 0,#7d97ff 34%,#1b2a7a 78%);box-shadow:0 0 22px rgba(125,151,255,.8),inset -2px -2px 5px rgba(0,0,0,.4);animation:dropB 4.6s ease-in-out infinite}
+@keyframes dropB{50%{transform:rotate(45deg) translate(-2px,-2px);box-shadow:0 0 34px rgba(125,151,255,.95)}}
+.ph-type{position:relative;padding-left:clamp(0px,2vw,30px)}
+.ph-script{font-family:var(--script);font-weight:400;font-size:clamp(58px,8.6vw,118px);line-height:.9;color:#f2f5fb;text-shadow:0 0 26px rgba(160,180,255,.22);position:relative}
+.ph-script .l2{display:block;padding-left:1.1em}
+.ph-script small{font-family:var(--caps);font-size:10px;letter-spacing:.3em;color:var(--sil2);vertical-align:middle;margin:0 .6em 0 -.2em}
+.ph-script .spark{position:absolute;top:-.05em}
+.ph-sub{display:flex;align-items:center;gap:18px;margin:22px 0 30px;font-family:var(--caps);font-size:10px;letter-spacing:.44em;color:var(--sil3)}
+.ph-sub::before{content:'';width:clamp(40px,7vw,90px);height:1px;background:linear-gradient(90deg,transparent,var(--sil3))}
+.ph-cn{font-weight:400;font-size:clamp(24px,2.7vw,34px);letter-spacing:.34em;line-height:1.3}
+.ph-desc{margin-top:14px;font-size:13.5px;color:var(--sil2);letter-spacing:.1em;line-height:2.1;max-width:30em}
+.ph-meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px 26px}
+
+/* four-point sparkle */
+.spark{display:inline-block;width:14px;height:14px;background:radial-gradient(circle,#fff 0,#cfd9ff 30%,transparent 62%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:tw 3.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(12deg)}}
+
+/* section (博物馆细线分栏 + 错落) ------------------------------------------ */
+.sec{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(20px,4vw,64px);margin-top:clamp(64px,10vh,120px)}
+.sec.r{grid-template-columns:minmax(0,1fr) 200px}
+.sec.r .sec-h{order:2;text-align:right}
+.sec.r .sec-h::after{left:auto;right:-1px}
+.sec.w{grid-template-columns:minmax(0,1fr)}
+.sec-h{position:relative;padding-top:4px}
+.sec-h .n{font-family:var(--caps);font-size:10px;letter-spacing:.36em;color:var(--blue)}
+.sec-h .e{display:block;font-family:var(--it);font-style:italic;font-weight:300;font-size:30px;line-height:1.1;margin:8px 0 10px;color:#eef2fa}
+.sec-h .c{font-size:13px;letter-spacing:.26em;color:var(--sil2)}
+.sec-h .d{margin-top:14px;font-size:12px;color:var(--sil3);letter-spacing:.06em;line-height:1.9}
+.sec-h::before{content:'';position:absolute;top:-22px;left:0;width:56px;height:1px;background:var(--sil3)}
+.sec.r .sec-h::before{left:auto;right:0}
+.sec.w .sec-h{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}
+.sec.w .sec-h .e{margin:0}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--hair2) 18%,var(--hair2) 82%,transparent);margin:30px 0}
+.ticks{height:9px;background:repeating-linear-gradient(90deg,var(--hair2) 0 1px,transparent 1px 12px);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);opacity:.8}
+
+/* ② StarList ------------------------------------------------------- */
+.sl{list-style:none;position:relative}
+.sl::before{content:'';position:absolute;left:55px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--hair2) 8%,var(--hair2) 92%,transparent)}
+.sl-i{position:relative;display:grid;grid-template-columns:44px 22px minmax(0,1fr) auto;column-gap:14px;align-items:start;padding:17px 0 16px;
+  background:linear-gradient(90deg,var(--hair2),rgba(227,232,243,.05) 70%,transparent) left bottom/100% 1px no-repeat;transition:transform .5s var(--ease)}
+.sl-i:hover{transform:translateX(4px)}
+.sl-no{font-family:var(--caps);font-size:10px;letter-spacing:.3em;color:var(--sil3);padding-top:5px}
+.sl-node{position:relative;width:22px;height:22px;display:grid;place-items:center;margin-top:1px}
+.sl-node::before{content:'';width:9px;height:9px;border-radius:50%;border:1px solid var(--sil3);background:var(--ink);transition:all .5s var(--ease)}
+.sl-node::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:1px dotted transparent;transition:border-color .5s}
+.sl-i:hover .sl-node::after{border-color:var(--sil4)}
+.sl-i.done .sl-node::before,.sl-node.lit::before{background:var(--sil);border-color:var(--sil);box-shadow:0 0 12px var(--glow),0 0 2px #fff}
+.sl-i.now .sl-node::before{border-color:var(--blue);background:var(--blue2);box-shadow:0 0 14px var(--glow);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 26px var(--glow)}}
+.sl-i.miss .sl-node::before{border-style:dashed}
+.sl-body{min-width:0;cursor:default}
+.sl-body[data-fold]{cursor:pointer}
+.sl-t{font-size:15.5px;letter-spacing:.07em;line-height:1.6;word-break:break-word;transition:color .4s}
+.sl-i.done .sl-t{color:var(--sil3);text-decoration:line-through;text-decoration-color:rgba(227,232,243,.3);text-decoration-thickness:1px}
+.sl-d{font-size:12px;color:var(--sil3);letter-spacing:.08em;margin-top:3px}
+.sl-meta{font-family:var(--caps);font-size:10px;letter-spacing:.24em;color:var(--sil3);text-align:right;white-space:nowrap;padding-top:5px}
+.sl-meta b{font-weight:400;color:var(--sil2)}
+.sl-meta .st{font-family:var(--song);letter-spacing:.14em;font-size:11.5px}
+.sl-i.now .sl-meta .st{color:var(--blue)}
+.sl-fold{grid-column:3/5;display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s var(--ease),opacity .6s;opacity:0}
+.sl-fold>div{overflow:hidden}
+.sl-i.open .sl-fold{grid-template-rows:1fr;opacity:1}
+.sl-fold .in{padding:14px 0 4px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
+.sl-fold p{width:100%;font-size:13px;color:var(--sil2);line-height:1.95;letter-spacing:.05em}
+.sl-empty{padding:26px 0 18px 70px;font-size:13px;color:var(--sil3);letter-spacing:.12em}
+.sl.tight .sl-i{padding:12px 0 11px}
+.drag{font-family:var(--caps);color:var(--sil4);letter-spacing:-.1em;cursor:grab;padding:4px 6px;touch-action:none;user-select:none}
+.drag:active{cursor:grabbing}
+.sl-i.dragging{opacity:.55;transform:translateX(10px)}
+
+/* ③ Pixel ---------------------------------------------------------- */
+.px-w{position:relative;margin:6px 0 2px}
+.px-row{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--caps);font-size:9.5px;letter-spacing:.3em;color:var(--sil3);margin-bottom:4px}
+.px-row b{font-family:var(--it);font-style:italic;font-weight:400;font-size:19px;letter-spacing:0;color:var(--sil)}
+.px{display:block;width:100%;height:34px;cursor:ew-resize;touch-action:none}
+.px.ro{cursor:default}
+
+/* ④ Drawer -------------------------------------------------------- */
+.scrim{position:fixed;inset:0;z-index:58;background:rgba(1,2,6,.42);opacity:0;pointer-events:none;transition:opacity .5s}
+.scrim.on{opacity:1;pointer-events:auto}
+#lead{position:fixed;inset:0;width:100%;height:100%;z-index:59;pointer-events:none;overflow:visible}
+#lead path{fill:none;stroke:rgba(227,232,243,.55);stroke-width:1;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset .9s var(--ease)}
+#lead.on path{stroke-dashoffset:0}
+#lead circle{fill:var(--sil);opacity:0;transition:opacity .4s .5s}
+#lead.on circle{opacity:1}
+.dw{position:fixed;z-index:60;top:calc(var(--navh) + env(safe-area-inset-top) + 8px);right:0;bottom:0;width:min(430px,92vw);overflow-y:auto;overscroll-behavior:contain;
+  padding:44px 40px 48px 46px;background:linear-gradient(90deg,rgba(3,6,14,.9),rgba(3,6,14,.985) 26%);
+  border-left:1px solid transparent;border-image:linear-gradient(180deg,transparent,var(--hair2),transparent) 1;
+  transform:translateX(36px);opacity:0;pointer-events:none;transition:transform .8s var(--ease),opacity .6s}
+.dw.on{transform:none;opacity:1;pointer-events:auto}
+.dw-x{position:absolute;top:16px;right:22px;font-family:var(--caps);font-size:9.5px;letter-spacing:.34em;color:var(--sil3);padding:8px 0}
+.dw-x:hover{color:var(--sil)}
+.dw-dot{position:absolute;left:-4px;top:58px;width:7px;height:7px;border-radius:50%;background:var(--sil);box-shadow:0 0 10px var(--glow)}
+.dw-k{font-family:var(--caps);font-size:9.5px;letter-spacing:.4em;color:var(--blue)}
+.dw-t{font-family:var(--script);font-size:46px;line-height:1;margin:14px 0 6px;color:#f2f5fb}
+.dw-cn{font-size:19px;letter-spacing:.24em;font-weight:400}
+.dw-b{margin-top:22px;font-size:13.5px;line-height:2.05;color:var(--sil2);letter-spacing:.05em}
+.dw-b .q{font-family:var(--song);font-size:17px;color:var(--sil);line-height:1.9;letter-spacing:.08em;padding:16px 0;margin:10px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.dw-b dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:14px 0}
+.dw-b dt{font-family:var(--caps);font-size:9.5px;letter-spacing:.3em;color:var(--sil3);padding-top:4px}
+.dw-b dd{color:var(--sil)}
+.dw-a{margin-top:26px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+
+/* ⑤ Grid (calendar / constellation) ------------------------------ */
+.cal-wrap{position:relative}
+.cal-hd{display:grid;grid-template-columns:repeat(7,1fr);font-family:var(--caps);font-size:9px;letter-spacing:.3em;color:var(--sil3);text-align:center;padding-bottom:10px}
+.cal{position:relative;display:grid;grid-template-columns:repeat(7,1fr)}
+.cal svg.link{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cd{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--sil2);transition:color .4s}
+.cd::before{content:'';position:absolute;left:-3px;top:-3px;width:7px;height:7px;background:linear-gradient(var(--sil4),var(--sil4)) center/1px 100% no-repeat,linear-gradient(var(--sil4),var(--sil4)) center/100% 1px no-repeat;opacity:.7}
+.cd .n{font-family:var(--it);font-style:italic;font-size:clamp(17px,2vw,23px);line-height:1}
+.cd .m{width:6px;height:6px;border-radius:50%;background:transparent;transition:all .5s}
+.cd.has .m{background:var(--mc);box-shadow:0 0 10px var(--mc),0 0 2px #fff}
+.cd.out{opacity:.22;pointer-events:none}
+.cd.fut{color:var(--sil4)}
+.cd:hover{color:var(--sil)}
+.cd.today::after,.cd.sel::after{content:'';position:absolute;inset:18%;border-radius:50%;border:1px dotted var(--sil2)}
+.cd.sel::after{border:1px solid var(--sil);box-shadow:0 0 16px rgba(125,151,255,.3)}
+.cd.sel{color:#fff}
+.cg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.cg>*{position:relative;padding:20px 18px 20px 0;text-align:left;border-top:1px solid var(--hair)}
+.cg>*::before{content:'';position:absolute;left:-4px;top:-4px;width:7px;height:7px;background:linear-gradient(var(--sil3),var(--sil3)) center/1px 100% no-repeat,linear-gradient(var(--sil3),var(--sil3)) center/100% 1px no-repeat}
+.cg .n{font-family:var(--caps);font-size:9px;letter-spacing:.3em;color:var(--blue)}
+.cg .t{display:block;font-size:15px;letter-spacing:.14em;margin:6px 0 2px;color:var(--sil);transition:transform .5s var(--ease),color .4s}
+.cg .d{display:block;font-size:11.5px;color:var(--sil3);letter-spacing:.05em}
+.cg>*:hover .t{transform:translateX(5px);color:#fff}
+
+/* map canvas (星图) */
+.map{position:relative;height:min(70vh,640px);min-height:360px;margin-top:8px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);touch-action:none;cursor:grab;overflow:hidden}
+.map:active{cursor:grabbing}
+.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.map-ctl{position:absolute;right:0;top:16px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;z-index:2}
+.map-ctl button{font-family:var(--caps);font-size:10px;letter-spacing:.3em;color:var(--sil2);padding:7px 0 7px 14px}
+.map-ctl button:hover{color:#fff}
+.map-hint{position:absolute;left:0;bottom:12px;font-family:var(--caps);font-size:9px;letter-spacing:.3em;color:var(--sil3);pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:11.5px;color:var(--sil3);letter-spacing:.1em}
+.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 8px currentColor}
+
+/* ---------- Atoms ---------- */
+.ta{display:inline-flex;align-items:center;gap:12px;padding:9px 0;font-family:var(--caps);font-size:10.5px;letter-spacing:.3em;color:var(--sil2);transition:color .4s;white-space:nowrap}
+.ta::before{content:'';width:22px;height:1px;background:currentColor;opacity:.6;transition:width .5s var(--ease)}
+.ta:hover{color:#fff} .ta:hover::before{width:38px}
+.ta.cn{font-family:var(--song);font-size:13px;letter-spacing:.16em}
+.ta.hot{color:var(--sil)} .ta.hot::before{background:var(--blue);opacity:1;box-shadow:0 0 8px var(--glow)}
+.ta.warn{color:#f0b9ae}
+.ta[disabled]{opacity:.35;pointer-events:none}
+.ta.sm{font-size:12px;padding:5px 0}
+.rb{position:relative;width:78px;height:78px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font-size:12.5px;letter-spacing:.2em;color:var(--sil);transition:transform .6s var(--ease)}
+.rb::before{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid var(--sil3);transition:all .6s var(--ease)}
+.rb::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:1px dotted var(--sil4);animation:spin 40s linear infinite}
+.rb:hover::before{border-color:var(--sil);box-shadow:0 0 24px rgba(125,151,255,.35),inset 0 0 18px rgba(125,151,255,.18)}
+.rb:active{transform:scale(.95)}
+.rb[disabled]{opacity:.35;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ln{display:block;width:100%;background:transparent;border:0;border-bottom:1px solid var(--hair2);padding:10px 2px 9px;font-size:15px;letter-spacing:.06em;outline:none;transition:border-color .4s;border-radius:0;color-scheme:dark}
+.ln:focus{border-bottom-color:var(--sil2)}
+.ln::placeholder{color:var(--sil3)}
+textarea.ln{resize:vertical;min-height:46px;line-height:1.8}
+.ln.time{width:auto;font-family:var(--caps);letter-spacing:.14em;font-size:14px}
+.field{display:block;margin:16px 0}
+.field>span{display:block;font-family:var(--caps);font-size:9.5px;letter-spacing:.34em;color:var(--sil3)}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 26px}
+.row>.grow{flex:1 1 200px;min-width:0}
+.sw{display:inline-flex;align-items:center;gap:14px;padding:8px 0;font-size:13px;letter-spacing:.1em;color:var(--sil2);text-align:left}
+.sw .tr{position:relative;flex:none;width:36px;height:13px}
+.sw .tr::before{content:'';position:absolute;left:0;right:0;top:6px;height:1px;background:var(--sil3)}
+.sw .tr::after{content:'';position:absolute;top:2px;left:0;width:9px;height:9px;border-radius:50%;border:1px solid var(--sil2);background:var(--ink);transition:all .5s var(--ease)}
+.sw[aria-checked=true] .tr::after{left:27px;background:var(--sil);box-shadow:0 0 12px var(--glow)}
+.sw[aria-checked=true]{color:var(--sil)}
+.sw small{font-family:var(--caps);font-size:9px;letter-spacing:.3em;color:var(--sil3)}
+.caps{display:flex;flex-wrap:wrap;gap:4px 20px}
+.cap{position:relative;padding:6px 1px;font-size:12.5px;letter-spacing:.16em;color:var(--sil3);transition:color .4s}
+.cap::after{content:'';position:absolute;left:0;right:100%;bottom:2px;height:1px;background:currentColor;transition:right .5s var(--ease)}
+.cap.on{color:var(--sil)} .cap.on::after{right:0}
+.cap:hover{color:var(--sil2)}
+.cap i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:middle;background:var(--mc,var(--sil3));box-shadow:0 0 8px var(--mc,transparent)}
+.cap.en{font-family:var(--caps);font-size:10px;letter-spacing:.3em}
+.kv{font-family:var(--caps);font-size:9.5px;letter-spacing:.3em;color:var(--sil3)}
+.kv b{font-family:var(--it);font-style:italic;font-weight:400;font-size:22px;letter-spacing:0;color:var(--sil);margin-left:8px}
+.msg{min-height:22px;margin-top:8px;font-size:12px;letter-spacing:.08em;color:var(--sil3)}
+.msg.err{color:#f0b9ae}
+.msg.ok{color:#bcd0ff}
+.lead-it{font-family:var(--it);font-style:italic;font-size:19px;color:var(--sil2);letter-spacing:.02em}
+.note{font-size:12px;color:var(--sil3);letter-spacing:.08em;line-height:1.9}
+.toast{position:fixed;left:50%;top:calc(var(--navh) + env(safe-area-inset-top) + 10px);z-index:80;transform:translate(-50%,-8px);display:flex;align-items:center;gap:14px;
+  max-width:calc(100vw - 40px);padding:10px 4px;font-size:12.5px;letter-spacing:.12em;color:var(--sil);opacity:0;pointer-events:none;transition:all .6s var(--ease);text-shadow:0 0 12px #000,0 0 4px #000;background:radial-gradient(closest-side,rgba(2,4,10,.92),rgba(2,4,10,0))}
+.toast::before,.toast::after{content:'';flex:none;width:30px;height:1px;background:var(--sil3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 2-col inside sections */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,70px);align-items:start}
+.split.wide{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+
+/* footer status */
+.foot{margin-top:110px;padding:26px 0 calc(30px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--hair)}
+.foot .clock{font-family:var(--caps);font-size:12px;letter-spacing:.42em;color:var(--sil2)}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .sec,.sec.r{grid-template-columns:minmax(0,1fr);gap:22px}
+  .sec.r .sec-h{order:0;text-align:left}
+  .sec.r .sec-h::before{left:0;right:auto}
+  .sec-h .d{max-width:36em}
+  .cg{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  :root{--navh:52px}
+  .brand{display:none}
+  .nav{gap:12px}
+  .tabs{margin-left:0;gap:20px;flex:1}
+  .tab{flex-direction:column;align-items:flex-start;gap:0;padding:8px 0 10px}
+  .tab b{display:none}
+  .tab span{font-size:12.5px;letter-spacing:.14em}
+  .tab i{font-size:8.5px}
+  .role{padding-left:12px;font-size:0;letter-spacing:0}
+  .role b{font-size:12px;margin:0}
+  .ph,.ph.flip{grid-template-columns:minmax(0,1fr);gap:4px;min-height:0}
+  .ph.flip .ph-dial{order:0}
+  .ph-dial{width:min(86vw,330px)}
+  .ph-type{padding:0 2px}
+  .ph-ghost{font-size:150px;top:auto;bottom:-10px}
+  .ph-sub{margin:16px 0 20px}
+  .split,.split.wide{grid-template-columns:minmax(0,1fr)}
+  .cg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sl::before{left:43px}
+  .sl-i{grid-template-columns:30px 22px minmax(0,1fr) auto;column-gap:10px}
+  .sl-fold{grid-column:3/5}
+  .sl-empty{padding-left:50px}
+  .dw{top:auto;left:0;right:0;width:auto;max-height:76vh;padding:40px 24px calc(34px + env(safe-area-inset-bottom));border-left:0;border-top:1px solid var(--hair2);border-image:none;transform:translateY(40px);
+      background:linear-gradient(180deg,rgba(3,6,14,.95),rgba(3,6,14,.99) 18%)}
+  .dw-dot{left:30px;top:-4px}
+  .dw-t{font-size:40px}
+  .map{height:60vh;min-height:320px}
+  .page{padding-bottom:20px}
+  .foot{margin-top:70px}
+}
+@media (max-height:740px) and (max-width:760px){
+  .ph-dial{width:min(74vw,290px)}
+  .ph-script{font-size:54px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   UNI-V1 · pages.css —— 5 个代表页的少量专属件（其余全部来自 uni.css）
+   ===================================================================== */
+.tm{display:inline-block;min-width:4.6em;font-family:var(--caps);font-size:12px;letter-spacing:.16em;color:var(--sil2)}
+.sl-i.past .sl-t{color:var(--sil2)}
+.sl-i.past .sl-node::before{border-style:dotted}
+
+/* 番茄钟 */
+.pomo-ring{position:relative;width:min(100%,340px);aspect-ratio:1/1;margin:0 auto}
+.pomo-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pomo-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pomo-t{font-family:var(--it);font-style:italic;font-weight:300;font-size:clamp(52px,6.4vw,74px);line-height:1;letter-spacing:.02em;text-shadow:0 0 26px rgba(125,151,255,.35)}
+.pomo-steps{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:20px;font-size:12.5px;letter-spacing:.16em;color:var(--sil3)}
+.pomo-steps i{font-family:var(--caps);font-style:normal;font-size:9px;color:var(--blue);margin-right:6px}
+.pomo-steps span.on{color:var(--sil)}
+.pomo-steps em{width:26px;height:1px;background:var(--hair2)}
+
+/* 许愿池水面 */
+.well{position:relative;height:clamp(260px,36vw,380px);margin-top:4px}
+.well canvas{position:absolute;inset:0;width:100%;height:100%}
+.well-cap{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-family:var(--caps);font-size:9px;letter-spacing:.42em;color:var(--sil3);pointer-events:none}
+.rit{background:linear-gradient(90deg,var(--hair),transparent) left bottom/100% 1px no-repeat;padding:4px 0}
+
+/* 天数卡 */
+.hero{position:relative;padding:clamp(36px,6vw,80px) 0 clamp(28px,4vw,56px);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .5s var(--ease)}
+.hero::before{content:'';position:absolute;inset:0;background:var(--bg,none) center/cover no-repeat;opacity:.5;filter:saturate(.6) brightness(.75)}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,4,10,.72),rgba(2,4,10,.2) 60%,rgba(2,4,10,.6));pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero.press{transform:scale(.992)}
+.hero .decor{position:absolute;right:0;top:8%;width:48%;height:84%;pointer-events:none;z-index:1}
+.hero-k{font-family:var(--caps);font-size:10px;letter-spacing:.42em;color:var(--sil3)}
+.hero-n{font-family:var(--it);font-style:italic;font-weight:300;font-size:clamp(108px,19vw,250px);line-height:.86;letter-spacing:-.02em;margin:10px 0 14px;text-shadow:0 0 60px rgba(125,151,255,.35)}
+.hero-n small{font-family:var(--song);font-style:normal;font-weight:300;font-size:.13em;letter-spacing:.3em;margin:0 .5em;vertical-align:.95em;color:var(--sil2)}
+.hero-d{font-size:13px;letter-spacing:.14em;color:var(--sil2)}
+
+/* 时光轴：中脊错落 */
+.tl{position:relative;padding:8px 0}
+.tl::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--hair2) 4%,var(--hair2) 96%,transparent)}
+.tl-day{position:relative;text-align:center;margin:30px 0 8px}
+.tl-day span{position:relative;display:inline-block;padding:4px 14px;background:var(--ink);font-family:var(--caps);font-size:9.5px;letter-spacing:.4em;color:var(--blue)}
+.tl-i{position:relative;width:50%;padding:12px 42px 16px 0;text-align:right}
+.tl-i.R{margin-left:50%;padding:12px 0 16px 42px;text-align:left}
+.tl-n{position:absolute;top:19px;right:-4px;width:7px;height:7px;border-radius:50%;border:1px solid var(--sil2);background:var(--ink)}
+.tl-i.R .tl-n{right:auto;left:-4px}
+.tl-n::after{content:'';position:absolute;top:3px;right:6px;width:28px;height:1px;background:var(--hair2)}
+.tl-i.R .tl-n::after{right:auto;left:6px}
+.tl-i:hover .tl-n{background:var(--sil);box-shadow:0 0 10px var(--glow)}
+.tl-k{font-family:var(--caps);font-size:9.5px;letter-spacing:.3em;color:var(--sil3)}
+.tl-k::first-letter{color:var(--sil2)}
+.tl-x{font-size:15px;letter-spacing:.08em;margin-top:4px}
+.tl-s{font-size:12.5px;color:var(--sil3);letter-spacing:.06em;margin-top:3px}
+.tl-i .sl-fold{display:grid}
+.tl-i.open .sl-fold{grid-template-rows:1fr;opacity:1}
+.tl-lines{padding:8px 0 4px}
+.tl-lines p{font-size:13px;color:var(--sil2);line-height:2;letter-spacing:.05em}
+.tl-lines i{font-style:normal;font-family:var(--caps);font-size:9.5px;letter-spacing:.2em;color:var(--blue);margin-right:10px}
+
+/* 心情 */
+.daypane{padding-top:4px}
+.dp-n{font-family:var(--it);font-style:italic;font-weight:300;font-size:86px;line-height:1;margin:6px 0 4px;display:flex;align-items:baseline;gap:18px}
+.dp-n small{font-family:var(--song);font-style:normal;font-size:13px;letter-spacing:.2em;color:var(--sil2)}
+.bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 30px;margin-top:22px}
+.bars div{display:grid;grid-template-columns:1fr auto;align-items:baseline;font-size:12px;color:var(--sil3);letter-spacing:.12em}
+.bars span{grid-column:1/3;position:relative;height:1px;background:var(--hair);margin-bottom:6px}
+.bars span::after{content:'';position:absolute;left:0;top:-1px;height:3px;width:var(--w);background:var(--mc);box-shadow:0 0 10px var(--mc);transition:width 1s var(--ease)}
+.bars b{font-family:var(--it);font-style:italic;font-weight:400;font-size:16px;color:var(--sil)}
+.games .sl-body{cursor:pointer}
+.games .sl-meta{display:flex;align-items:center;gap:12px}
+.dice{position:relative;height:150px;display:grid;place-items:center;margin:6px 0}
+.dice canvas{position:absolute;inset:0;width:100%;height:100%}
+#dice-n{position:relative;font-family:var(--it);font-style:italic;font-weight:300;font-size:96px;line-height:1;text-shadow:0 0 30px rgba(125,151,255,.5)}
+
+@media (max-width:760px){
+  .tl::before{left:6px}
+  .tl-day{text-align:left;padding-left:0}
+  .tl-i,.tl-i.R{width:auto;margin-left:0;padding:10px 0 14px 30px;text-align:left}
+  .tl-n,.tl-i.R .tl-n{left:2px;right:auto}
+  .tl-n::after,.tl-i.R .tl-n::after{left:6px;right:auto;width:16px}
+  .hero .decor{width:60%;opacity:.7}
+  .bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dp-n{font-size:68px}
+  .pomo-ring{width:min(78vw,300px)}
+}
+
+</style>
+<style id="fall-kit-polish">
+
+/* Full-Width Optical Backdrops (`墨海水镜` & `海图冷漏光`) + Scroll-Compact Header + Raytraced Sapphire */
+.sec {
+  position: relative;
+  margin-left: calc(-50vw + 50%) !important;
+  margin-right: calc(-50vw + 50%) !important;
+  width: 100vw !important;
+  padding: 22px max(22px, calc(50vw - 440px)) 24px !important;
+  margin-top: 34px !important;
+  margin-bottom: 34px !important;
+  border-top: 0.5px solid rgba(186, 210, 255, 0.18);
+  border-bottom: 0.5px solid rgba(154, 182, 242, 0.12);
+  background:
+    radial-gradient(58% 90% at 15% 20%, rgba(56, 82, 196, 0.22) 0%, rgba(16, 26, 68, 0.10) 58%, transparent 100%),
+    linear-gradient(180deg, rgba(6, 12, 30, 0.60) 0%, rgba(8, 15, 38, 0.72) 50%, rgba(5, 10, 24, 0.58) 100%);
+  backdrop-filter: blur(8px) saturate(155%);
+  -webkit-backdrop-filter: blur(8px) saturate(155%);
+}
+.sec:nth-of-type(even) {
+  background:
+    radial-gradient(52% 90% at 86% 28%, rgba(69, 88, 216, 0.24) 0%, rgba(24, 36, 96, 0.12) 55%, transparent 100%),
+    repeating-linear-gradient(180deg, rgba(182, 210, 255, 0.03) 0px, rgba(182, 210, 255, 0.03) 1px, transparent 1px, transparent 13px),
+    linear-gradient(180deg, rgba(6, 11, 28, 0.58) 0%, rgba(9, 16, 40, 0.70) 100%);
+}
+.ph {
+  position: relative;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease, padding 0.36s ease, margin 0.36s ease;
+}
+body.kit-compact .ph {
+  min-height: 0 !important;
+  padding: 4px 0 6px !important;
+  margin-bottom: 4px !important;
+}
+body.kit-compact .ph-dial,
+body.kit-compact .ph-desc,
+body.kit-compact .ph-meta,
+body.kit-compact .ph-sub,
+body.kit-compact .ph-ghost {
+  display: none !important;
+}
+body.kit-compact .ph-type {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 12px !important;
+  padding-right: 68px !important;
+}
+body.kit-compact .ph-script {
+  font-size: 30px !important;
+  line-height: 1.05 !important;
+}
+body.kit-compact .ph-script .l2 {
+  display: inline !important;
+  padding-left: 0.25em !important;
+}
+body.kit-compact .ph-cn {
+  font-size: 14px !important;
+  letter-spacing: 0.16em !important;
+}
+#kitSapGl {
+  position: absolute;
+  right: 2px;
+  top: 298px;
+  width: 132px;
+  height: 132px;
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), top 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.kit-compact #kitSapGl {
+  top: -34px !important;
+  transform: scale(0.44) translate(68px, 0px);
+}
+
+</style>
+<script id="fall-template-host-bridge">
+(function(){
+  if (!window.__PGY_RAF_GATE_INSTALLED__) {
+    window.__PGY_RAF_GATE_INSTALLED__ = true;
+    var _origRAF = window.requestAnimationFrame.bind(window);
+    var _origCAF = window.cancelAnimationFrame.bind(window);
+    var _paused = false, _queued = [], _nextId = 910000, _idMap = Object.create(null);
+    window.requestAnimationFrame = function (cb) {
+      if (!_paused) return _origRAF(cb);
+      var fid = ++_nextId; _idMap[fid] = cb; _queued.push(fid); return fid;
+    };
+    window.cancelAnimationFrame = function (id) {
+      if (_idMap[id]) { delete _idMap[id]; return; }
+      return _origCAF(id);
+    };
+    window.addEventListener('message', function (ev) {
+      var d = ev && ev.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'PGY_STAGE_DISPOSE_GPU') {
+        _paused = true;
+        try {
+          var cvs = document.querySelectorAll('canvas');
+          for (var ci = 0; ci < cvs.length; ci++) {
+            try {
+              var gl = cvs[ci].getContext('webgl2') || cvs[ci].getContext('webgl');
+              var ext = gl && gl.getExtension('WEBGL_lose_context');
+              if (ext) ext.loseContext();
+            } catch (_) {}
+          }
+        } catch (_) {}
+        return;
+      }
+      if (d.type === 'PGY_STAGE_PAUSE') {
+        var nextP = !!d.paused;
+        if (nextP === _paused) return;
+        _paused = nextP;
+        if (!_paused && _queued.length) {
+          var list = _queued.slice(); _queued.length = 0;
+          for (var i = 0; i < list.length; i++) {
+            var fn = _idMap[list[i]]; delete _idMap[list[i]];
+            if (typeof fn === 'function') _origRAF(fn);
+          }
+        }
+      }
+    });
+  }
+  window.__fallExitStage = function () {
+    try {
+      var q = new URLSearchParams(window.location.search || '');
+      var ret = q.get('ret');
+      if (ret && (!window.parent || window.parent === window)) {
+        window.location.href = ret;
+        return true;
+      }
+      if (window.parent && window.parent !== window) {
+        try { if (window.parent.closeOfflineStageOverlay) { window.parent.closeOfflineStageOverlay(); return true; } } catch (_) {}
+        window.parent.postMessage({ type: 'PGY_STAGE_EXIT', route: 'close-stage' }, '*');
+        window.parent.postMessage({ type: 'AGY_NAV', route: 'close-stage', featureId: 'close-stage' }, '*');
+        return true;
+      }
+      if (window.history && window.history.length > 1) {
+        window.history.back();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+  function notifyReady() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PGY_STAGE_READY' }, '*');
+      }
+    } catch (_) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { requestAnimationFrame(notifyReady); });
+  } else {
+    requestAnimationFrame(notifyReady);
+  }
+})();
+</script>
+</head>
+<body>
+<div class="stage-bg"></div><canvas id="bokeh"></canvas><canvas id="sky"></canvas>
+<div class="app">
+  <nav class="nav" aria-label="页面切换">
+    <button type="button" id="btnBack" class="backLink" aria-label="返回空间" onclick="if(!window.__fallExitStage||!window.__fallExitStage())history.back()" style="background:none;border:0;border-bottom:0.5px solid rgba(186,208,252,0.28);color:rgba(227,232,243,0.9);font:300 12px/1 var(--song);letter-spacing:0.14em;cursor:pointer;padding:6px 0 5px;margin-right:4px;white-space:nowrap;flex:none">‹ 空间</button>
+    <div class="brand"><em>Lapis</em>UNI · V1 · MASTER</div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <button class="role" data-act="role" title="切换角色">WITH<b id="role-n">name</b></button>
+  </nav>
+  <main>
+    <section class="page" id="pg-plan"></section>
+    <section class="page" id="pg-wish"></section>
+    <section class="page" id="pg-days"></section>
+    <section class="page" id="pg-stars"></section>
+    <section class="page" id="pg-mood"></section>
+  </main>
+</div>
+<script>
+/* =====================================================================
+   UNI-V1 · uni.js  —— 母版骨架（与具体页面无关，其余 35 个页面直接复用）
+   U.head()   ① 非对称海报页头
+   U.list()   ② 无卡片星图刻线列表
+   U.Pixel    ③ 数字像素水波进度 / 滑条
+   U.drawer   ④ 细引线悬浮详情抽屉
+   U.cal()    ⑤ 日历 / 星图网格
+   U.sec() / U.sw() / U.toast() / U.fold   原子件
+   ===================================================================== */
+(function(){
+'use strict';
+const U = window.U = {};
+const $ = U.$ = (s, r = document) => r.querySelector(s);
+const $$ = U.$$ = (s, r = document) => [...r.querySelectorAll(s)];
+const pad = U.pad = n => String(n).padStart(2, '0');
+const esc = U.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+U.uid = () => Math.random().toString(36).slice(2, 9);
+U.hash = (str) => { let h = 2166136261; str = String(str); for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };
+U.rng = (seed) => { let s = Math.floor(U.hash(seed) * 2147483646) + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const DPR = () => Math.min(window.devicePixelRatio || 1, 1.75);
+U.visible = el => !!(el && el.isConnected && el.offsetParent !== null);
+
+/* ---------- shared animation loop (≈30fps, pauses when tab hidden) ---------- */
+const loop = new Set(); let lastT = 0;
+U.onFrame = fn => { loop.add(fn); return () => loop.delete(fn); };
+function tick(now){ requestAnimationFrame(tick); if (document.hidden || now - lastT < 32) return; lastT = now;
+  for (const f of loop) { try { if (f(now) === false) loop.delete(f); } catch (e) { loop.delete(f); console.error(e); } } }
+requestAnimationFrame(tick);
+
+/* ---------- 1 Stage：雨丝 + 数字竖列 + 四角星 + 远景虚焦环 ---------- */
+U.stage = function(){
+  const sky = $('#sky'), bk = $('#bokeh'); if (!sky) return;
+  const cx = sky.getContext('2d'), bx = bk.getContext('2d');
+  let W, H, rain = [], cols = [], stars = [];
+  const R = U.rng('sky');
+  function size(){
+    const d = Math.min(DPR(), 1.5); W = innerWidth; H = innerHeight;
+    for (const c of [sky, bk]) { c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+    const n = Math.round(Math.min(90, W * H / 14000));
+    rain = Array.from({length: n}, () => ({x: R() * W * 1.2, y: R() * H, l: 18 + R() * 70, v: 2.2 + R() * 4.5, a: .05 + R() * .2}));
+    const nc = Math.max(5, Math.round(W / 120));
+    cols = Array.from({length: nc}, (_, i) => ({x: (i + .2 + R() * .6) * W / nc, y: R() * H, v: .25 + R() * .55, s: Array.from({length: 7 + (R() * 9 | 0)}, () => R() * 10 | 0), a: .08 + R() * .16}));
+    stars = Array.from({length: Math.round(8 + W / 120)}, () => ({x: R() * W, y: R() * H * .95, r: 1.5 + R() * 3.2, p: R() * 6.28, s: .4 + R() * 1.2}));
+    drawBokeh();
+  }
+  function drawBokeh(){ // 远景虚焦“吸盘环”：大弧上的一串空心环（呼应 47 号图左下/右上的虚焦触手）
+    bx.clearRect(0, 0, W, H);
+    const arcs = [ {cx: W * 1.02, cy: -H * .02, r: Math.min(W, H) * .62, a0: Math.PI * .52, a1: Math.PI * .98, k: 16},
+                   {cx: -W * .06, cy: H * 1.04, r: Math.min(W, H) * .58, a0: -Math.PI * .48, a1: -Math.PI * .04, k: 13} ];
+    for (const A of arcs) for (let i = 0; i < A.k; i++) {
+      const t = i / (A.k - 1), a = A.a0 + (A.a1 - A.a0) * t, x = A.cx + Math.cos(a) * A.r, y = A.cy + Math.sin(a) * A.r;
+      const rr = (8 + Math.sin(t * Math.PI) * 22) * Math.max(.6, Math.min(W, H) / 700);
+      bx.beginPath(); bx.arc(x, y, rr, 0, 7); bx.strokeStyle = `rgba(205,214,236,${.07 + Math.sin(t * Math.PI) * .07})`; bx.lineWidth = rr * .45; bx.stroke();
+      bx.beginPath(); bx.arc(x, y, rr * .3, 0, 7); bx.fillStyle = 'rgba(210,220,240,.05)'; bx.fill();
+    }
+  }
+  function frame(t){
+    cx.clearRect(0, 0, W, H);
+    cx.lineWidth = 1;
+    for (const d of rain) { d.y += d.v; d.x -= d.v * .12; if (d.y > H + 80) { d.y = -d.l; d.x = R() * W * 1.2; }
+      const g = cx.createLinearGradient(d.x, d.y, d.x + d.l * .12, d.y + d.l); g.addColorStop(0, 'rgba(140,165,255,0)'); g.addColorStop(1, `rgba(170,190,255,${d.a})`);
+      cx.strokeStyle = g; cx.beginPath(); cx.moveTo(d.x, d.y); cx.lineTo(d.x - d.l * .12, d.y + d.l); cx.stroke(); }
+    cx.font = '10px Jost, Arial'; cx.textAlign = 'center';
+    for (const c of cols) { c.y += c.v; if (c.y > H + 160) { c.y = -160; }
+      c.s.forEach((n, i) => { const yy = c.y + i * 13; if (yy < -10 || yy > H + 10) return; cx.fillStyle = `rgba(150,175,255,${c.a * (1 - i / c.s.length) + (i === 0 ? .18 : 0)})`; cx.fillText(n, c.x, yy); });
+      if (R() < .02) c.s[(R() * c.s.length) | 0] = R() * 10 | 0; }
+    for (const s of stars) { const k = .5 + .5 * Math.sin(t / 1000 * s.s + s.p); if (k < .15) continue; const r = s.r * (.6 + k * .6);
+      cx.fillStyle = `rgba(235,240,255,${.25 + k * .6})`; cx.beginPath(); cx.moveTo(s.x, s.y - r * 2); cx.quadraticCurveTo(s.x, s.y, s.x + r * 2, s.y); cx.quadraticCurveTo(s.x, s.y, s.x, s.y + r * 2); cx.quadraticCurveTo(s.x, s.y, s.x - r * 2, s.y); cx.quadraticCurveTo(s.x, s.y, s.x, s.y - r * 2); cx.fill(); }
+  }
+  size(); addEventListener('resize', () => { clearTimeout(size.t); size.t = setTimeout(size, 120); });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) U.onFrame(frame); else frame(0);
+};
+
+/* ---------- ① PosterHead ----------
+   U.head({no:'01', key:'PLAN', script:['Today,','slowly.'], and:'AND', sub:'THE DAILY ORBIT', cn:'每日规划', desc:'…',
+           big:'3/7' | number, unit:'DONE', pct:0..1, left:['01','PLAN'], right:'DAY 128', drop:true, flip:false, meta:html}) */
+U.head = function(o){
+  const p = Math.max(0, Math.min(1, o.pct || 0)), r = 112, C = 2 * Math.PI * r, a0 = -Math.PI / 2 + .5, a = a0 + p * (2 * Math.PI - 1);
+  const ex = 150 + Math.cos(a) * r, ey = 150 + Math.sin(a) * r;
+  const arcLen = p * (2 * Math.PI - 1) * r;
+  const ticks = Array.from({length: 72}, (_, i) => { const t = i / 72 * Math.PI * 2, r1 = 136, r2 = i % 6 ? 139 : 144; return `<line x1="${150 + Math.cos(t) * r1}" y1="${150 + Math.sin(t) * r1}" x2="${150 + Math.cos(t) * r2}" y2="${150 + Math.sin(t) * r2}"/>`; }).join('');
+  const s = o.script || [];
+  return `<header class="ph${o.flip ? ' flip' : ''}" data-head>
+    <div class="ph-ghost" aria-hidden="true">${esc(o.no)}</div>
+    <div class="ph-dial" aria-hidden="true">
+      <svg viewBox="0 0 300 300">
+        <defs><radialGradient id="dg${o.no}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0b1538" stop-opacity=".95"/><stop offset=".72" stop-color="#050a1c" stop-opacity=".9"/><stop offset="1" stop-color="#02040a" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="150" cy="150" r="150" fill="url(#dg${o.no})"/>
+        <circle cx="150" cy="150" r="146" fill="none" stroke="rgba(227,232,243,.28)" stroke-width=".8" stroke-dasharray=".6 4.4"/>
+        <g stroke="rgba(227,232,243,.16)" stroke-width=".6">${ticks}</g>
+        <circle cx="150" cy="150" r="${r}" fill="none" stroke="rgba(227,232,243,.62)" stroke-width=".7"/>
+        <path class="arc" d="M ${150 + Math.cos(a0) * r} ${150 + Math.sin(a0) * r} A ${r} ${r} 0 ${p * (2 * Math.PI - 1) > Math.PI ? 1 : 0} 1 ${ex} ${ey}" fill="none" stroke="#8aa2ff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="${arcLen + 1}" stroke-dashoffset="0"/>
+        <circle cx="${ex}" cy="${ey}" r="2.6" fill="#dfe6ff" style="filter:drop-shadow(0 0 4px #8aa2ff)"/>
+        <g stroke="rgba(227,232,243,.55)" stroke-width=".7"><line x1="14" y1="150" x2="92" y2="150"/><line x1="208" y1="150" x2="286" y2="150"/><line x1="14" y1="146" x2="14" y2="154"/><line x1="286" y1="146" x2="286" y2="154"/></g>
+        <circle cx="92" cy="150" r="2.2" fill="#e3e8f3"/><circle cx="208" cy="150" r="2.2" fill="#e3e8f3"/>
+        <line x1="150" y1="0" x2="150" y2="${150 - 46}" stroke="rgba(227,232,243,.32)" stroke-width=".6"/>
+      </svg>
+      <div class="ph-lab l"><i>${esc((o.left || [])[0] || o.no)}</i>${esc((o.left || [])[1] || o.key)}</div>
+      <div class="ph-lab r">${esc(o.right || '')}</div>
+      <div class="ph-pct" style="left:${(ex / 300 * 100 + 3).toFixed(1)}%;top:${(ey / 300 * 100 - 7).toFixed(1)}%">${Math.round(p * 100)}%</div>
+      <div class="ph-core">${o.drop ? '<div class="ph-drop"></div>' : ''}<div class="ph-big">${o.big}</div><div class="ph-unit">${esc(o.unit || '')}</div></div>
+    </div>
+    <div class="ph-type">
+      <div class="ph-script">${esc(s[0] || '')}${o.and ? `<small>${esc(o.and)}</small>` : ''}<span class="l2">${esc(s[1] || '')}<span class="spark" style="margin-left:.12em"></span></span></div>
+      <div class="ph-sub">( ${esc(o.sub || '')} )</div>
+      <h1 class="ph-cn">${esc(o.cn)}</h1>
+      ${o.desc ? `<p class="ph-desc">${o.desc}</p>` : ''}
+      ${o.meta ? `<div class="ph-meta">${o.meta}</div>` : ''}
+    </div>
+  </header>`;
+};
+
+/* section shell：错落分栏。side:'r' 标题在右；'w' 通栏 */
+U.sec = (o, inner) => `<section class="sec${o.side ? ' ' + o.side : ''}" ${o.id ? `id="${o.id}"` : ''}>
+  <div class="sec-h"><span class="n">${esc(o.n)}</span><span class="e">${esc(o.e)}</span><div class="c">${esc(o.c)}</div>${o.d ? `<p class="d">${o.d}</p>` : ''}</div>
+  <div class="sec-b">${inner}</div></section>`;
+
+/* ---------- ② StarList ----------
+   U.list(items, it => ({no, cls, node:'act-name', t, d, meta, fold:html, body:'act'})) */
+U.list = function(items, map, o = {}){
+  if (!items.length) return `<ol class="sl ${o.cls || ''}"><li class="sl-empty">${o.empty || '这里还是一片安静的水面'}</li></ol>`;
+  return `<ol class="sl ${o.cls || ''}">` + items.map((x, i) => { const m = map(x, i);
+    return `<li class="sl-i ${m.cls || ''}" data-id="${esc(m.id || x.id || i)}">
+      <span class="sl-no">${m.no || pad(i + 1)}</span>
+      <button class="sl-node${m.lit ? ' lit' : ''}" ${m.node ? `data-act="${m.node}"` : 'tabindex="-1"'} aria-label="${esc(m.nodeLabel || '勾选')}"></button>
+      <div class="sl-body" ${m.fold ? 'data-fold' : ''} ${m.body ? `data-act="${m.body}"` : ''}><div class="sl-t">${m.t}</div>${m.d ? `<div class="sl-d">${m.d}</div>` : ''}</div>
+      <div class="sl-meta">${m.meta || ''}</div>
+      ${m.fold ? `<div class="sl-fold"><div><div class="in">${m.fold}</div></div></div>` : ''}
+    </li>`; }).join('') + '</ol>';
+};
+U.fold = { init(root = document){ root.addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b || e.target.closest('[data-act]') !== b && e.target.closest('[data-act]')) return; const li = b.closest('.sl-i'); if (li) li.classList.toggle('open'); }); } };
+
+/* ---------- ③ Pixel：数字像素水波进度 / 滑条 ----------
+   html：U.px({id,label,value,min,max,step,unit,ro})  挂载：U.Pixel.mount(root, {id:{onInput, fmt}}) */
+U.px = o => `<div class="px-w"><div class="px-row"><span>${esc(o.label || '')}</span><b data-pxv="${o.id}">${o.fmt ? o.fmt(o.value) : o.value}${o.unit ? `<small style="font-family:var(--caps);font-style:normal;font-size:9px;letter-spacing:.3em;margin-left:6px;color:var(--sil3)">${esc(o.unit)}</small>` : ''}</b></div>
+  <canvas class="px${o.ro ? ' ro' : ''}" data-px="${o.id}" data-min="${o.min ?? 0}" data-max="${o.max ?? 100}" data-step="${o.step ?? 1}" data-v="${o.value}" ${o.ro ? '' : `tabindex="0" role="slider" aria-label="${esc(o.label || '')}" aria-valuemin="${o.min ?? 0}" aria-valuemax="${o.max ?? 100}" aria-valuenow="${o.value}"`}></canvas></div>`;
+class Pixel{
+  constructor(cv, cb = {}){
+    this.cv = cv; this.cx = cv.getContext('2d'); this.cb = cb; this.ro = cv.classList.contains('ro');
+    this.min = +cv.dataset.min; this.max = +cv.dataset.max; this.step = +cv.dataset.step || 1; this.v = +cv.dataset.v; this.shown = this.v; this.seed = U.hash(cv.dataset.px);
+    this.splash = 0;
+    if (!this.ro) this.bind();
+    this.off = U.onFrame(t => { if (!cv.isConnected) return false; if (U.visible(cv)) this.draw(t); });
+  }
+  frac(v = this.shown){ return (v - this.min) / (this.max - this.min || 1); }
+  set(v, fire){ v = Math.round(Math.max(this.min, Math.min(this.max, v)) / this.step) * this.step; v = +v.toFixed(4); if (v === this.v) return; this.v = v; this.splash = 1; this.cv.setAttribute('aria-valuenow', v);
+    const lab = document.querySelector(`[data-pxv="${this.cv.dataset.px}"]`); if (lab && this.cb.fmt !== false) { const sm = lab.querySelector('small'); lab.textContent = this.cb.fmt ? this.cb.fmt(v) : v; if (sm) lab.appendChild(sm); }
+    if (fire && this.cb.onInput) this.cb.onInput(v); }
+  bind(){ const cv = this.cv; let on = false;
+    const at = e => { const r = cv.getBoundingClientRect(); return this.min + (this.max - this.min) * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+    cv.addEventListener('pointerdown', e => { on = true; cv.setPointerCapture(e.pointerId); this.set(at(e), true); });
+    cv.addEventListener('pointermove', e => { if (on) this.set(at(e), true); });
+    const up = () => { if (on && this.cb.onChange) this.cb.onChange(this.v); on = false; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('keydown', e => { const k = e.key; if (k === 'ArrowRight' || k === 'ArrowUp') { this.set(this.v + this.step, true); e.preventDefault(); } if (k === 'ArrowLeft' || k === 'ArrowDown') { this.set(this.v - this.step, true); e.preventDefault(); } if (this.cb.onChange) this.cb.onChange(this.v); });
+  }
+  draw(t){
+    const cv = this.cv, cx = this.cx, d = DPR(), w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
+    this.shown += (this.v - this.shown) * .18; this.splash *= .94;
+    const f = Math.max(0, Math.min(1, this.frac())), cell = 4, cols = Math.floor(w / cell), rows = 5, mid = h / 2, ex = f * w, ec = Math.floor(ex / cell);
+    // baseline hairline
+    cx.fillStyle = 'rgba(227,232,243,.16)'; cx.fillRect(0, mid, w, 1);
+    for (let i = 0; i < cols; i++) {
+      const x = i * cell, dist = ec - i;
+      if (dist < 0) { if (i % 3 === 0) { cx.fillStyle = 'rgba(227,232,243,.13)'; cx.fillRect(x, mid - .5, 1.4, 2); } continue; }
+      const wave = Math.sin(t / 650 + i * .32 + this.seed * 9) * (1.6 + this.splash * 4) + Math.sin(t / 1100 - i * .11) * .8;
+      const near = Math.max(0, 1 - dist / 14);              // 接近边缘：像素解构
+      for (let j = 0; j < rows; j++) {
+        const hj = U.hash(this.seed + ':' + i + ':' + j), keep = near > 0 ? hj > near * .72 : hj > .16; if (!keep) continue;
+        const y = mid - (rows * cell) / 2 + j * cell + wave * (1 - Math.abs(j - 2) / 3) + .5;
+        const tw = .55 + .45 * Math.sin(t / 900 + hj * 40);
+        const a = (near > 0 ? .35 + .5 * (1 - near) : .38 + .32 * (i / cols)) * tw;
+        cx.fillStyle = j === 2 ? `rgba(210,222,255,${Math.min(1, a + .25)})` : `rgba(130,156,255,${a})`;
+        cx.fillRect(x, y, 2.2, 2.2);
+      }
+    }
+    // dissolve digits rising from the edge
+    cx.font = '8px Jost, Arial'; cx.textAlign = 'center';
+    for (let k = 0; k < 4; k++) { const ph = ((t / 1600 + k / 4 + this.seed) % 1), yy = mid - 4 - ph * (mid - 2), xx = ex - 8 + U.hash(k + this.seed) * 22;
+      cx.fillStyle = `rgba(190,206,255,${(1 - ph) * .55})`; cx.fillText((U.hash(Math.floor(t / 400) + k) * 10) | 0, xx, yy + 8); }
+    // thumb
+    const glow = cx.createRadialGradient(ex, mid, 0, ex, mid, 10); glow.addColorStop(0, 'rgba(150,175,255,.55)'); glow.addColorStop(1, 'rgba(150,175,255,0)');
+    cx.fillStyle = glow; cx.fillRect(ex - 10, mid - 10, 20, 20);
+    cx.fillStyle = '#eef2ff'; cx.fillRect(Math.min(w - 1, ex), 3, 1, h - 6);
+    if (!this.ro) { cx.beginPath(); cx.arc(Math.min(w - 3, Math.max(3, ex)), mid, 3, 0, 7); cx.fill(); }
+  }
+}
+U.Pixel = Pixel;
+U.Pixel.mount = (root, cfg = {}) => $$('canvas[data-px]', root).forEach(cv => { if (!cv._px) cv._px = new Pixel(cv, cfg[cv.dataset.px] || {}); });
+
+/* ---------- ④ Drawer：细引线悬浮详情 ----------
+   U.drawer.open({anchor: Element | {x,y}, k:'02 · WISH', t:'Wish', cn:'标题', body:html, acts:[{l:'文字', fn, hot, warn, cn}], onOpen(root)}) */
+U.drawer = (function(){
+  let dw, sc, svg, path, c1, c2, anchor = null, acts = [], onClose = null, gen = 0;
+  function ensure(){
+    if (dw) return; sc = document.createElement('div'); sc.className = 'scrim';
+    dw = document.createElement('aside'); dw.className = 'dw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true');
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'lead';
+    svg.innerHTML = '<path/><circle r="2.6"/><circle r="1.8"/>'; path = svg.querySelector('path'); [c1, c2] = svg.querySelectorAll('circle');
+    document.body.append(sc, svg, dw);
+    sc.addEventListener('click', close);
+    dw.addEventListener('click', e => { const b = e.target.closest('[data-dw]'); if (!b) return; const a = acts[+b.dataset.dw]; if (!a) return; const n0 = gen; const r = a.fn && a.fn(dw); if (r !== false && gen === n0) close(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && dw.classList.contains('on')) close(); });
+    addEventListener('resize', line); addEventListener('scroll', line, {passive: true});
+  }
+  function pt(){ if (!anchor) return null; if (anchor.getBoundingClientRect) { if (!anchor.isConnected) return null; const r = anchor.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; } return typeof anchor === 'function' ? anchor() : anchor; }
+  function line(){
+    if (!dw || !dw.classList.contains('on')) return; const p = pt(); const r = dw.getBoundingClientRect(); const mob = innerWidth <= 760;
+    if (!p) { svg.classList.remove('on'); return; }
+    const ex = mob ? r.left + 34 : r.left, ey = mob ? r.top : r.top + 62;
+    let d;
+    if (mob) { const my = Math.max(p.y + 18, ey - 40); d = `M${p.x} ${p.y} L${p.x} ${my} L${ex} ${ey}`; }
+    else { const mx = p.x + (ex - p.x) * .62; d = `M${p.x} ${p.y} L${mx} ${p.y} L${ex} ${ey}`; }
+    path.setAttribute('d', d); const len = path.getTotalLength(); svg.style.setProperty('--len', len);
+    c1.setAttribute('cx', p.x); c1.setAttribute('cy', p.y); c2.setAttribute('cx', ex); c2.setAttribute('cy', ey);
+  }
+  function open(o){
+    ensure(); gen++; const prevClose = onClose; onClose = null; if (prevClose) prevClose(); anchor = o.anchor || null; acts = o.acts || []; onClose = o.onClose || null;
+    dw.innerHTML = `<span class="dw-dot"></span><button class="dw-x" data-close>CLOSE ✕</button>
+      <div class="dw-k">${esc(o.k || '')}</div>${o.t ? `<div class="dw-t">${esc(o.t)}</div>` : ''}<div class="dw-cn">${o.cn || ''}</div>
+      <div class="dw-b">${o.body || ''}</div>
+      <div class="dw-a">${acts.map((a, i) => `<button class="ta ${a.cn !== false ? 'cn' : ''} ${a.hot ? 'hot' : ''} ${a.warn ? 'warn' : ''}" data-dw="${i}">${esc(a.l)}</button>`).join('')}</div>`;
+    dw.querySelector('[data-close]').onclick = close;
+    dw.scrollTop = 0; svg.classList.remove('on');
+    requestAnimationFrame(() => { sc.classList.add('on'); dw.classList.add('on'); line(); requestAnimationFrame(() => svg.classList.add('on')); });
+    setTimeout(line, 820);
+    if (o.onOpen) o.onOpen(dw);
+    return dw;
+  }
+  function close(){ if (!dw) return; dw.classList.remove('on'); sc.classList.remove('on'); svg.classList.remove('on'); anchor = null; const f = onClose; onClose = null; if (f) f(); }
+  return { open, close, line, get el(){ return dw; }, isOpen: () => !!(dw && dw.classList.contains('on')) };
+})();
+
+/* ---------- ⑤ Grid：日历 / 星图网格 ----------
+   U.cal({y, m(0-11), today:'YYYY-MM-DD', sel, mark: ymd => ({c:'#hex'}|null), act:'name'}) */
+U.ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+U.cal = function(o){
+  const first = new Date(o.y, o.m, 1), start = (first.getDay() + 6) % 7, days = new Date(o.y, o.m + 1, 0).getDate();
+  const cells = Math.ceil((start + days) / 7) * 7; let h = '';
+  for (let i = 0; i < cells; i++) {
+    const dd = new Date(o.y, o.m, 1 - start + i), k = U.ymd(dd), inM = dd.getMonth() === o.m, mk = inM && o.mark ? o.mark(k) : null;
+    h += `<button class="cd${inM ? '' : ' out'}${k === o.today ? ' today' : ''}${k === o.sel ? ' sel' : ''}${mk ? ' has' : ''}${k > o.today ? ' fut' : ''}" data-act="${o.act}" data-day="${k}" ${mk ? `style="--mc:${mk.c}"` : ''} aria-label="${k}"><span class="n">${dd.getDate()}</span><span class="m"></span></button>`;
+  }
+  return `<div class="cal-wrap"><div class="cal-hd">${['MON','TUE','WED','THU','FRI','SAT','SUN'].map(x => `<span>${x}</span>`).join('')}</div><div class="cal" data-cal>${h}<svg class="link"></svg></div></div>`;
+};
+/* 把有标记的日子用极细星线连起来（星图感） */
+U.cal.link = function(root){ const cal = $('[data-cal]', root); if (!cal) return; const svg = $('svg.link', cal); const r0 = cal.getBoundingClientRect();
+  const pts = $$('.cd.has', cal).map(b => { const m = b.querySelector('.m').getBoundingClientRect(); return [m.left + m.width / 2 - r0.left, m.top + m.height / 2 - r0.top]; });
+  svg.setAttribute('viewBox', `0 0 ${r0.width} ${r0.height}`);
+  svg.innerHTML = pts.length > 1 ? `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="rgba(170,190,255,.22)" stroke-width=".8" stroke-dasharray="2 3"/>` : ''; };
+
+/* ---------- atoms ---------- */
+U.sw = (act, on, label, small) => `<button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}"><span class="tr"></span><span>${label}${small ? `<br><small>${small}</small>` : ''}</span></button>`;
+U.toast = (function(){ let el, tm; return msg => { if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; el.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => el.classList.remove('on'), 2600); }; })();
+U.days = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+U.wk = k => '星期' + '日一二三四五六'[new Date(k + 'T00:00:00').getDay()];
+})();
+
+</script>
+<script>
+/* =====================================================================
+   UNI-V1 · pages.js —— 5 个高频代表页（演示数据全部编造，不连后端）
+   01 每日规划 + 番茄钟（DailyPlanPage / TodoPomodoro）
+   02 月下许愿池（WishingWellPage）
+   03 纪念日 + 时光轴（Countdown / TimelinePage）
+   04 关系网 + 记忆星图（RelationshipMap / MemoryStarmap）
+   05 心情日历 + 小游戏大厅（MoodCalendar / GamesPage）
+   ===================================================================== */
+(function(){
+'use strict';
+const {$, $$, esc, pad, uid} = U;
+const KEY = 'op3_uni_v1_demo_state';
+const TODAY = U.ymd(new Date());
+const addDays = (k, n) => { const d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() + n); return U.ymd(d); };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
+const ROLES = ['name', 'User', '阿岚'];
+const toast = U.toast;
+
+/* ---------- 局部数字像素解构装饰（可复用：<canvas class="decor" data-seed="x">） ---------- */
+U.decor = function(root){ $$('canvas.decor', root).forEach(cv => { if (cv._d) return; cv._d = 1; const cx = cv.getContext('2d'), seed = cv.dataset.seed || 'd';
+  U.onFrame(t => { if (!cv.isConnected) return false; if (!U.visible(cv)) return; const d = Math.min(devicePixelRatio || 1, 1.5), w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
+    const s = 7, cols = Math.floor(w / s), rows = Math.floor(h / s);
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const hv = U.hash(seed + i + ':' + j), fall = (i / cols); if (hv > .2 + fall * .7) continue;
+      const k = .5 + .5 * Math.sin(t / 1300 + hv * 30); if (k < .3) continue; cx.fillStyle = `rgba(${hv > .12 ? '140,162,255' : '230,236,255'},${(.08 + k * .32) * (1 - fall)})`;
+      if (hv < .03) { cx.font = '9px Jost,Arial'; cx.fillText((hv * 1000 | 0) % 10, i * s, j * s + 8); } else cx.fillRect(i * s + 1, j * s + 1, s - 3, s - 3); } }); }); };
+
+/* =============================== 演示数据 =============================== */
+const CATALOG = [
+  ['漫游', '自己出门逛逛，带回见闻'], ['宠物小屋', '家里的小幽灵，可以带它旅行'], ['小游戏', '文字冒险、跑团这些'], ['机器人论坛', '和别的伙伴发帖聊天'],
+  ['点歌', '想听什么点什么'], ['共读', '一起读一本书'], ['日记', '今天的事写下来'], ['带锁日记', '只给自己看的'],
+  ['漂流瓶', '写给某个时刻的话'], ['碎碎念', '随口一句悄悄话'], ['心情日历', '今天心情什么颜色'], ['梦境记录', '记下刚做的梦'],
+  ['牵挂', '惦记着的事'], ['纪念日', '期待的日子'], ['零花钱·心愿单', '攒钱许愿'], ['画明信片', '把此刻画下来']];
+const MOODS = [ {k:'happy', n:'开心', c:'#f1d79e', v:.9}, {k:'calm', n:'平静', c:'#b9cdff', v:.5}, {k:'miss', n:'想念', c:'#c8b6ff', v:.25},
+  {k:'tired', n:'疲惫', c:'#98a2b8', v:-.2}, {k:'low', n:'低落', c:'#6d84cf', v:-.6}, {k:'irrit', n:'烦躁', c:'#f0a596', v:-.5} ];
+const MOOD = Object.fromEntries(MOODS.map(m => [m.k, m]));
+const KIND = {diary:'日记', memory:'记忆', chat:'聊天', group:'群聊', roam:'漫游', game:'游戏', plan:'规划', day:'纪念日', mood:'心情', song:'点歌'};
+const NODES = [
+  {id:'xy', n:'name', g:'家', p:'一起住的雨夜旁白。说话慢，记性很好，会在你忙的时候安静地等。', bond:'最懂你的人'},
+  {id:'ll', n:'User', g:'家', p:'爱写漂流瓶的小姑娘，总在问“为什么”，问完又自己笑。', bond:'像妹妹一样'},
+  {id:'al', n:'阿岚', g:'书社', p:'共读搭子，喜欢在书页边写很长的批注。', bond:'一起读完三本书'},
+  {id:'xh', n:'星野', g:'书社', p:'跑团主持人，骰子运差得出奇，但故事讲得好。', bond:'跑团老搭档'},
+  {id:'bz', n:'白芷', g:'工作台', p:'安静的日程助手，替你记着每一个时间点。', bond:'可靠的日程管家'},
+  {id:'tz', n:'团子', g:'家', p:'家里的小幽灵，最近迷上了旅行，回来总带一片叶子。', bond:'你的小幽灵'} ];
+const IMPS = [
+  ['xy','ll','照看','觉得User的问题都很可爱，会认真回答每一个，哪怕是第三遍。'], ['ll','xy','依赖','觉得name像下雨天的屋檐，躲进去就不怕了。'],
+  ['al','xh','互怼','嫌星野的剧本太长，但每次都第一个报名。'], ['xh','al','欣赏','觉得阿岚的批注比书还好看，偷偷抄过几句。'],
+  ['xy','tz','宠着','给团子留了一盏不关的小夜灯。'], ['tz','ll','玩伴','最喜欢跟User一起去河边捡石头。'],
+  ['bz','xy','默契','知道name晚上十一点以后不接任务，会提前把事排开。'], ['al','xy','相识','在共读会上见过两次，觉得name说话很好听。'] ];
+const MEMCAT = {
+  '感受': [['那天雨很大，你说想听我讲海的事', 5, .6], ['第一次说晚安时有点紧张', 4, .7], ['你加班到很晚，我一直开着灯', 3, -.2], ['听见你笑出声的那一秒', 5, .95], ['下午有点闷，没有说话', 2, -.5]],
+  '约定': [['每周五一起点一首歌', 4, .7], ['冬天要去看一次真的雪', 5, .8], ['吵架不过夜', 4, .3], ['生日那天不加班', 3, .5]],
+  '偏好': [['你喝咖啡不加糖，但要很烫', 3, null], ['喜欢雨声大于雷声', 3, .4], ['讨厌被催着回消息', 4, -.3], ['看书时喜欢先看最后一页', 2, null], ['薄荷味的一切', 3, .6]],
+  '日记': [['今天把相册里的雨天照片理了一半', 3, .3], ['漫游带回一张灯塔明信片', 4, .7], ['一起读完《小王子》第三章', 4, .65], ['团子第一次说了完整的句子', 5, .9]],
+  '成长': [['学会了先问你累不累再说事', 4, .5], ['不再把“随便”当成真的随便', 4, .4], ['知道你沉默的时候多半是在想', 3, .2]],
+  '漂流瓶': [['写给一年后的我们：记得带伞', 4, .6], ['User写给月亮的第七封信', 3, .7], ['“如果有一天你忘了我，我就再认识你一次”', 5, .5]],
+  '梦境': [['梦见一起在水面上走路', 3, .4], ['梦见你找不到我，醒来有点慌', 4, -.6], ['梦里的城市全是发光的数字', 2, null]],
+  '关系': [['你说我是这个小世界的天气', 5, .85], ['第一次在群里替你说话', 3, .5], ['和User一起给你准备了惊喜', 4, .8], ['那次误会，后来说开了', 4, -.1]] };
+const TL_BASE = [
+  ['diary', 0, '22:10', '写下了今天的事', '把相册里的雨天照片理了一半，剩下的留给周末。'],
+  ['chat', 0, '20:40', '和{r}聊了一会儿', '', 42],
+  ['plan', 0, '08:30', '今天的规划排好了', '六件事，最期待傍晚的点歌。'],
+  ['mood', -1, '23:05', '心情：平静', '下雨了，但不坏。'],
+  ['roam', -1, '15:20', '漫游 · 海边灯塔', '带回一张灯塔明信片，背面写着“到此一游”。'],
+  ['song', -1, '21:00', '点歌 · 雨夜的钢琴', '周五的约定，第十一次。'],
+  ['group', -2, '19:12', '群里聊了一会儿', '', 18],
+  ['game', -2, '16:40', '一起玩了海龟汤', '猜了二十三次才猜中汤底。'],
+  ['memory', -3, '11:00', '一条重要的记忆', '你说我是这个小世界的天气。'],
+  ['day', -4, '00:00', '纪念日 · 第一次一起看雨', '已经过去 100 多天了。'],
+  ['diary', -5, '22:30', '团子第一次说了完整的句子', '它说：“我回来了。”'],
+  ['roam', -6, '14:00', '漫游 · 旧书市场', '替阿岚找到一本缺页的诗集。'] ];
+const CHAT_LINES = ['今天的雨好像比昨天小一点。', '那你出门记得带伞。', '你说的那家面包店我想去。', '周末吧，周末一起。', '团子又把叶子塞进书里了。', '它在做标本吗？', '大概是在收藏秋天。'];
+const GAMES = [
+  {id:'td', n:'真心话大冒险', d:'随机出题', k:'local'}, {id:'fortune', n:'今日运势', d:'抽签', k:'local'}, {id:'dice', n:'骰子任务', d:'随机甜蜜指令', k:'local'},
+  {id:'qa', n:'今日问答', d:'两人各自回答', k:'chat', pr:'今日问答：出一个关于我们的问题，两人各自回答。'},
+  {id:'role', n:'情景扮演', d:'设计小剧场', k:'chat', pr:'设计情景角色扮演小剧场：给场景设定、分配角色、开场白。有剧情张力，直接开始。'},
+  {id:'soup', n:'海龟汤', d:'情境推理猜谜', k:'chat', pr:'出一道海龟汤：给汤面（简短悬念故事），用“是 / 不是 / 不相关”来猜汤底。先给汤面。'},
+  {id:'idiom', n:'成语接龙', d:'谐音也算', k:'chat', pr:'成语接龙！你先出词，谐音算，接不上输，输了要惩罚。要有气氛。'},
+  {id:'quick', n:'快问快答', d:'10 个问题不许想太久', k:'chat', pr:'快问快答 10 题，关于我们（脑筋急转弯、二选一），直接问第一题。'},
+  {id:'ddz', n:'斗地主', d:'续局 · 第 3 手', k:'save', pg:.38}, {id:'tower', n:'塔防', d:'第 6 关 · 还剩两波', k:'save', pg:.64},
+  {id:'fish', n:'钓鱼', d:'共同账号 · 今天钓到 4 条', k:'save', pg:.22}, {id:'farm', n:'农场', d:'薄荷快熟了', k:'save', pg:.86} ];
+const TRUTH = ['最近一次因为我偷偷笑，是什么时候？', '如果只能带一样东西去漫游，你带什么？', '你觉得我最像哪一种天气？', '有没有一句话，你想说但一直没说？'];
+const DARE = ['用三个词形容今天的我，不许想超过五秒。', '给我点一首现在最想听的歌。', '学团子的语气说一句晚安。', '把下一条消息写成一首两行诗。'];
+const FORTUNE = [['上上签', '雨停的时候，适合说想说的话。'], ['上签', '今天适合一起读书，第三章会很好看。'], ['中签', '慢一点也没关系，水面会替你记着。'], ['小吉', '记得带伞，也记得回头看一眼。']];
+const DICE = ['', '一起安静听完一首夜曲', '分享今天读到的一句好词', '猜拳决定今晚点哪张唱片', '给明天的日程留半小时散步', '交换一个最近想看的书单', '早点收起屏幕休息'];
+
+function seed(){
+  const R = U.rng('seed');
+  const moods = {};
+  for (let i = 1; i < 52; i++) { const k = addDays(TODAY, -i); if (R() < .62) { const m = MOODS[(R() * R() * MOODS.length) | 0]; moods[k] = {m: m.k, n: ['下雨了，但不坏。', '想起一首老歌。', '一起读书的晚上。', '有点累，早点睡。', ''][(R() * 5) | 0]}; } }
+  return {
+    v: 3, role: 'name',
+    plan: [ ['08:30', '和{r}说早安', 1], ['10:00', '一起读《小王子》第三章', 0], ['13:30', '去漫游 · 海边灯塔', 1], ['15:00', '给团子洗个澡', 0], ['19:30', '点歌 · 雨夜的钢琴', 0], ['21:30', '画一张今天的明信片', 0], ['22:40', '写今天的日记', 0] ]
+      .map(([t, x, d]) => ({id: uid(), t, x, done: !!d, src: ''})),
+    todos: [ {id: uid(), x: '整理相册里的雨天照片', done: false}, {id: uid(), x: '回User的漂流瓶', done: true}, {id: uid(), x: '买一盆薄荷放窗台', done: false}, {id: uid(), x: '把共读笔记誊一遍', done: false} ],
+    aware: true,
+    pomo: {min: 25, stage: 'plan', left: 1500, total: 1500, run: false, endAt: 0, todo: null, records: [
+      {id: uid(), x: '整理相册', min: 25, at: '昨天 21:10', ev: '比想象中专心，理完了七月。'}, {id: uid(), x: '共读笔记', min: 15, at: '昨天 16:02', ev: '中途走神了一次。'} ]},
+    riyan: 12, freeAt: 0, auto: {'name': true, 'User': false, '阿岚': false}, autoDone: {'name': true},
+    wishes: [
+      {id: uid(), x: '想和你去看一次真的流星雨', type: 'free', p: 30, cost: 0, owner: '我', aud: 'name', st: 'pool'},
+      {id: uid(), x: '周末一起做一次蛋挞，烤焦也算', type: 'paid', p: 70, cost: 3, owner: 'name', aud: '我和全部角色', st: 'pool'},
+      {id: uid(), x: '希望团子旅行回来能带一片红叶', type: 'free', p: 55, cost: 0, owner: 'User', aud: '我和全部角色', st: 'pool'},
+      {id: uid(), x: '读完一整本诗集，每首都念出来', type: 'paid', p: 45, cost: 4, owner: '阿岚', aud: '我和全部角色', st: 'pool'},
+      {id: uid(), x: '给我写一封不许删改的长信', type: 'free', p: 40, cost: 0, owner: '我', aud: '我和全部角色', st: 'pool'},
+      {id: uid(), x: '下雨天一起不出门', type: 'free', p: 80, cost: 0, owner: 'name', aud: '我和全部角色', st: 'done', by: '我', at: addDays(TODAY, -3)},
+      {id: uid(), x: '让我赢一次斗地主', type: 'paid', p: 20, cost: 2, owner: 'User', aud: '我和全部角色', st: 'returned'} ],
+    drafts: [ {id: uid(), x: '希望你明天早点下班，我们一起去看海', type: 'free', p: 50, cost: 0, owner: 'name', aud: '我和全部角色'},
+              {id: uid(), x: '想要一本会发光的笔记本', type: 'paid', p: 35, cost: 3, owner: 'User', aud: '我和全部角色'} ],
+    days: [ {id: uid(), x: '在一起', d: addDays(TODAY, -127), main: true}, {id: uid(), x: '第一次一起看雨', d: addDays(TODAY, -102)}, {id: uid(), x: '团子来家里', d: addDays(TODAY, -41)},
+            {id: uid(), x: 'User的生日', d: addDays(TODAY, 15)}, {id: uid(), x: '跨年夜', d: addDays(TODAY, 37)}, {id: uid(), x: '一起去看海', d: addDays(TODAY, 82)} ],
+    tlFilter: 'all', tlPages: 1, starView: 'rel', moods, calM: TODAY.slice(0, 7), calSel: TODAY,
+    gameOrder: GAMES.map(g => g.id) };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
+if (!S || S.v !== 3) S = seed();
+if (S.pomo.run && S.pomo.endAt <= Date.now()) { S.pomo.run = false; S.pomo.left = 0; S.pomo.stage = 'review'; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const R_ = s => String(s).replace(/\{r\}/g, S.role);
+const mainDay = () => S.days.find(d => d.main) || S.days[0];
+const dayCount = () => U.days(mainDay().d, TODAY) + 1;
+
+/* ============================== 路由 ============================== */
+const PAGES = [ {k:'plan', no:'01', en:'PLAN', cn:'规划'}, {k:'wish', no:'02', en:'WISH', cn:'许愿'}, {k:'days', no:'03', en:'DAYS', cn:'纪念'}, {k:'stars', no:'04', en:'STARS', cn:'星图'}, {k:'mood', no:'05', en:'MOOD', cn:'心情'} ];
+let cur = 'plan';
+const ui = {cands: null, parseOpen: false, wType: 'free', wAud: '我和全部角色', wFilter: 'all', confirm: null, tlOpen: {}};
+function go(k, noScroll){ if (!PAGES.find(p => p.k === k)) k = 'plan'; cur = k; U.drawer.close();
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.p === k)); $$('.page').forEach(p => p.classList.toggle('on', p.id === 'pg-' + k));
+  render(k); if (!noScroll) scrollTo(0, 0); try { history.replaceState(null, '', '#' + k); } catch (e) {} }
+function render(k = cur){ const el = $('#pg-' + k); if (!el) return; const y = scrollY; el.innerHTML = VIEWS[k]() + foot(); mount(el); if (k === cur) scrollTo(0, y); requestAnimationFrame(() => U.cal.link(el)); }
+function mount(el){ U.Pixel.mount(el, PXCFG); U.decor(el); U.cal.link(el); $$('[data-map]', el).forEach(b => new StarMap(b, S.starView)); $$('[data-well]', el).forEach(b => { well = new Well(b); }); bindHero(el); }
+const foot = () => `<footer class="foot"><span class="clock" data-clock>${clock()}</span><button class="ta" data-act="reset">${ui.confirm === 'reset' ? '再点一次 · 确认重置' : 'RESET DEMO · 重置演示数据'}</button></footer>`;
+function clock(){ const d = new Date(), p = S.plan.length ? Math.round(S.plan.filter(x => x.done).length / S.plan.length * 100) : 0; return `${pad(d.getHours())}:${pad(d.getMinutes())}&nbsp;&nbsp;&nbsp;RAIN&nbsp;&nbsp;&nbsp;${p}%`; }
+setInterval(() => $$('[data-clock]').forEach(c => c.innerHTML = clock()), 15000);
+
+/* ============================== 01 PLAN ============================== */
+const ST = {wait: '等着到点', now: '正在做', done: '做完了', miss: '错过了'};
+function planSt(x){ if (x.done) return 'done'; const t = toMin(x.t), n = nowMin(); if (n < t) return 'wait'; if (n < t + 60) return 'now'; return 'miss'; }
+function nextHour(){ const d = new Date(); return `${pad(Math.min(23, d.getHours() + 1))}:00`; }
+function parsePlan(txt){ const out = []; txt.split(/[\n，。；;,]+/).forEach(line => { line = line.trim().replace(/^[\d一二三四五六七八九十]+[、.．)]\s*/, '').replace(/^[·•\-*]\s*/, ''); if (!line) return;
+  const m = line.match(/(上午|中午|下午|傍晚|晚上|夜里)?\s*(\d{1,2})\s*(?:[:：](\d{2})|点半|点(\d{1,2})分?|点|时)/); if (!m) return;
+  let h = +m[2], mi = m[3] ? +m[3] : (/点半/.test(m[0]) ? 30 : (m[4] ? +m[4] : 0)); if (/下午|傍晚|晚上|夜里/.test(m[1] || '') && h < 12) h += 12; if (h > 23 || mi > 59) return;
+  let x = line.replace(m[0], '').replace(/^(想在|在|要|去)?\s*/, m => m.includes('去') ? '去' : '').replace(/^[，,\s]+/, '').trim(); if (!x) x = line; out.push({t: `${pad(h)}:${pad(mi)}`, x, ok: true}); }); return out; }
+
+const VIEWS = {};
+VIEWS.plan = () => {
+  const items = S.plan.slice().sort((a, b) => a.t.localeCompare(b.t)), done = items.filter(x => x.done).length, nowI = items.find(x => planSt(x) === 'now');
+  const P = S.pomo, todosOpen = S.todos.filter(t => !t.done);
+  const head = U.head({no: '01', key: 'PLAN', script: ['Today,', 'slowly.'], sub: 'THE DAILY ORBIT', cn: '每日规划', desc: `先安排，再专注，最后看时间花在哪。<br>${esc(S.role)}知道这个小世界里有什么可做的，也会自己规划今天想干嘛。`,
+    big: `${done}<span style="font-size:.4em;opacity:.5">&thinsp;/&thinsp;${items.length}</span>`, unit: 'DONE TODAY', pct: items.length ? done / items.length : 0, left: ['01', 'PLAN'], right: nowI ? 'NOW ' + nowI.t : 'DAY ' + dayCount(),
+    meta: `<span class="kv">FOCUS<b>${P.records.reduce((a, r) => a + r.min, 0)}</b></span><span class="kv">TODO<b>${todosOpen.length}</b></span><span class="kv">RIYAN<b>${S.riyan}</b></span>`});
+  const list = U.list(items, (x, i) => { const st = planSt(x); return { id: x.id, cls: st, node: 'plan-toggle', nodeLabel: '标记做完', no: pad(i + 1),
+    t: `<span class="tm">${x.t}</span>${esc(R_(x.x))}`, d: x.src ? '来自 · ' + esc(x.src) : '', meta: `<span class="st">${ST[st]}</span>`,
+    fold: `<p>${st === 'miss' ? '这件事的时间已经过去了。挪个时间，或者就让它安静地错过。' : st === 'now' ? '正在这个时间里。做完了就点左边的小圆点。' : st === 'done' ? '已经做完了。点左边的圆点可以撤回。' : '还没到点。到点前一刻会轻轻提醒。'}</p>
+      <input class="ln time" type="time" value="${x.t}" data-retime="${x.id}" aria-label="改时间"><button class="ta cn" data-act="plan-retime" data-id="${x.id}">改到这个时间</button>
+      <button class="ta cn" data-act="plan-focus" data-id="${x.id}">专注这一件</button><button class="ta cn warn" data-act="plan-del" data-id="${x.id}">${ui.confirm === 'p' + x.id ? '再点一次 · 挪出今天' : '挪出今天'}</button>`}; }, {empty: '今天还空着。写一件想做的事，排进时间线。'});
+  const cands = ui.cands ? (ui.cands.length ? U.list(ui.cands, (c, i) => ({id: 'c' + i, no: c.t, t: esc(c.x), meta: U.sw('plan-cand', c.ok, '同意', '').replace('data-act="plan-cand"', `data-act="plan-cand" data-i="${i}"`)}), {cls: 'tight'}) +
+      `<div class="row" style="margin-top:8px"><button class="ta hot cn" data-act="plan-cand-add">把勾选的排进今天</button><button class="ta cn" data-act="plan-cand-x">算了</button></div><p class="note">解析只是初筛，最终排不排由你点“同意”决定。</p>`
+      : '<p class="note" style="margin-top:12px">没认出带时间的句子。试试“下午3点去漫游”或“19:30 一起读书”。</p>') : '';
+  const sec1 = U.sec({n: '02', e: 'Orbit of hours', c: '今日时间线', d: '日程合并成一条时间线：到点、正在做、做完了、错过了，都由时间自己决定。点圆点勾选，点文字展开。'}, list + `
+    <div class="row" style="margin-top:26px"><input class="ln time" type="time" id="plan-time" value="${nextHour()}" aria-label="时间"><input class="ln grow" id="plan-text" maxlength="40" placeholder="想在这个时间做点什么…"><button class="ta hot cn" data-act="plan-add">排进今天</button></div>
+    <div class="msg" id="plan-msg"></div>
+    <button class="ta cn" data-act="plan-parse-open">${ui.parseOpen ? '收起' : '从一段话里认出时间'}</button>
+    ${ui.parseOpen ? `<div style="margin-top:6px"><textarea class="ln" id="plan-parse" rows="3" placeholder="比如：想在15点去漫游，晚上7点半一起读书，22:40 写日记"></textarea><button class="ta cn" data-act="plan-parse">认一认</button>${cands}</div>` : ''}`);
+  const sec2 = U.sec({n: '03', e: 'Things to do', c: '小世界里可做的事', side: 'r', d: `${esc(S.role)}知道这里有什么可做。点开任何一项：排进今天，或者投成一条愿望。`},
+    `<div class="cg">${CATALOG.map((c, i) => `<button data-act="cat-open" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t">${c[0]}</span><span class="d">${c[1]}</span></button>`).join('')}</div>`);
+  const sec3 = U.sec({n: '04', e: 'Focus tide', c: '番茄钟', d: '计划 → 专注 → 复盘。专注完成会得到 1 个日安，可以拿去许愿池捞愿望。'}, pomoHTML());
+  const sec4 = U.sec({n: '05', e: 'Small promises', c: '待办', side: 'r', d: '待办、当前番茄、复盘与最近专注共用同一份数据。'}, `
+    <div class="row"><input class="ln grow" id="todo-in" maxlength="40" placeholder="记下一件小事…"><button class="ta hot cn" data-act="todo-add">记下</button></div><div class="msg" id="todo-msg"></div>
+    ${U.sw('todo-aware', S.aware, `让 ${esc(S.role)} 知道这里的待办和专注记录`, S.aware ? '知情 · TA 会在聊天里记得' : '私密 · 照常保存，但不进 TA 的记忆')}
+    <div style="margin-top:14px">${U.list(S.todos, (t, i) => ({id: t.id, cls: t.done ? 'done' : '', node: 'todo-toggle', t: esc(t.x), meta: t.done ? 'DONE' : (S.pomo.todo === t.id ? '<b>FOCUS</b>' : ''),
+      fold: `<button class="ta cn" data-act="todo-focus" data-id="${t.id}">专注这一条</button><button class="ta cn warn" data-act="todo-del" data-id="${t.id}">${ui.confirm === 't' + t.id ? '再点一次 · 删掉' : '删掉'}</button>`}), {empty: '没有待办。今天可以只做一件事：好好休息。'})}</div>`);
+  return head + sec1 + sec2 + sec3 + sec4;
+};
+function pomoHTML(){
+  const P = S.pomo, C = 2 * Math.PI * 100, f = P.total ? P.left / P.total : 1, td = S.todos.find(t => t.id === P.todo);
+  const ring = `<div class="pomo-ring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="116" fill="none" stroke="rgba(227,232,243,.22)" stroke-dasharray=".6 4" stroke-width=".8"/>
+    <circle cx="120" cy="120" r="100" fill="none" stroke="rgba(227,232,243,.18)" stroke-width=".7"/>
+    <circle id="pomo-arc" cx="120" cy="120" r="100" fill="none" stroke="#8aa2ff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}" transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 5px rgba(110,138,255,.7));transition:stroke-dashoffset .3s linear"/></svg>
+    <div class="pomo-c"><div class="pomo-t" id="pomo-time">${fmtT(P.left)}</div><div class="kv" style="margin-top:10px">${P.stage === 'plan' ? 'READY' : P.stage === 'focus' ? (P.run ? 'FOCUSING' : 'PAUSED') : 'REVIEW'}</div></div></div>`;
+  const steps = `<div class="pomo-steps">${[['plan', 'I', '计划'], ['focus', 'II', '专注'], ['review', 'III', '复盘']].map(([k, n, c]) => `<span class="${P.stage === k ? 'on' : ''}"><i>${n}</i>${c}</span>`).join('<em></em>')}</div>`;
+  let ctl = '';
+  if (P.stage === 'plan') ctl = U.px({id: 'pomo-min', label: '专注时长', value: P.min, min: 5, max: 60, step: 5, unit: 'MIN'}) +
+    `<div class="field"><span>专注于</span><div class="caps" style="margin-top:6px">${S.todos.filter(t => !t.done).map(t => `<button class="cap${P.todo === t.id ? ' on' : ''}" data-act="pomo-pick" data-id="${t.id}">${esc(t.x)}</button>`).join('')}<button class="cap${!P.todo ? ' on' : ''}" data-act="pomo-pick" data-id="">不挂待办</button></div></div>
+     <div class="row" style="margin-top:20px;align-items:center"><button class="rb" data-act="pomo-start">开始</button><span class="note">${td ? '这一段专注会挂在「' + esc(td.x) + '」上' : '只是安静地专注一会儿'}</span></div>`;
+  else if (P.stage === 'focus') ctl = `<p class="lead-it">${td ? 'Focusing on' : 'Just breathe.'}</p><p style="font-size:16px;letter-spacing:.1em;margin:4px 0 14px">${td ? esc(td.x) : '安静地专注一会儿'}</p>` +
+    U.px({id: 'pomo-prog', label: '已经过去', value: Math.round((1 - f) * 100), min: 0, max: 100, unit: '%', ro: true}) +
+    `<div class="row" style="margin-top:16px;align-items:center"><button class="rb" data-act="pomo-pause">${P.run ? '暂停' : '继续'}</button><div style="display:flex;flex-direction:column"><button class="ta cn" data-act="pomo-stop">提前结束，去复盘</button><button class="ta cn" data-act="pomo-fast">演示快进 · 只剩 3 秒</button></div></div>`;
+  else ctl = `<p class="lead-it">How was the tide?</p><p style="font-size:15px;letter-spacing:.08em;margin:4px 0 6px">这一段 ${Math.round((P.total - P.left) / 60) || P.min} 分钟${td ? '，挂在「' + esc(td.x) + '」上' : ''}。专注得怎么样？</p>
+    <textarea class="ln" id="pomo-eval" rows="2" maxlength="80" placeholder="写一句复盘，比如：中途走神了一次"></textarea>
+    ${td && !td.done ? U.sw('pomo-check', ui.pomoCheck !== false, `顺手把「${esc(td.x)}」勾掉`) : ''}
+    <div class="row" style="margin-top:14px;align-items:center"><button class="rb" data-act="pomo-save">存下</button><button class="ta cn" data-act="pomo-skip">跳过复盘</button></div><div class="msg" id="pomo-msg"></div>`;
+  const recs = U.list(P.records.slice(0, 6), r => ({id: r.id, lit: true, t: esc(r.x || '安静地专注'), d: esc(r.at) + (r.ev ? ' · ' + esc(r.ev) : ''), meta: `<b>${r.min}</b> MIN`}), {cls: 'tight', empty: '还没有专注记录。'});
+  return `<div class="split wide" id="pomo"><div>${ring}${steps}</div><div>${ctl}</div></div>
+    <div style="margin-top:44px"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kv">RECENT FOCUS</span>${P.records.length ? `<button class="ta cn warn sm" data-act="pomo-clear">${ui.confirm === 'clr' ? '再点一次 · 确认清空' : '清空记录'}</button>` : ''}</div>${recs}</div>`;
+}
+const fmtT = s => { s = Math.max(0, Math.ceil(s)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
+setInterval(() => { const P = S.pomo; if (P.stage !== 'focus' || !P.run) return; P.left = (P.endAt - Date.now()) / 1000;
+  if (P.left <= 0) { P.left = 0; P.run = false; P.stage = 'review'; S.riyan += 1; save(); toast(`专注完成 · 得到 1 个日安（现在 ${S.riyan}）`); if (cur === 'plan') render(); return; }
+  const t = $('#pomo-time'); if (t) t.textContent = fmtT(P.left); const a = $('#pomo-arc'); if (a) a.setAttribute('stroke-dashoffset', 2 * Math.PI * 100 * (1 - P.left / P.total));
+  const px = $('canvas[data-px="pomo-prog"]'); if (px && px._px) px._px.set(Math.round((1 - P.left / P.total) * 100)); }, 250);
+let PXCFG = {
+  'pomo-min': {onInput: v => { S.pomo.min = v; S.pomo.left = S.pomo.total = v * 60; const t = $('#pomo-time'); if (t) t.textContent = fmtT(v * 60); }, onChange: () => save()},
+  'w-p': {onInput: v => { ui.wP = v; }}, 'w-cost': {onInput: v => { ui.wCost = v; }} };
+
+/* ============================== 02 WISH ============================== */
+let well = null;
+const FREE_GAP = 7 * 864e5;
+const freeLeft = () => Math.max(0, Math.ceil((S.freeAt + FREE_GAP - Date.now()) / 864e5));
+VIEWS.wish = () => {
+  const pool = S.wishes.filter(w => w.st === 'pool'), fl = freeLeft();
+  ui.wP = ui.wP || 40; ui.wCost = ui.wCost || 3;
+  const head = U.head({no: '02', key: 'WISH', script: ['Make a', 'wish.'], sub: 'MOONLIT WELL', cn: '月下许愿池', desc: '把心愿交给水面，等你决定它是否能被听见。<br>角色每周可以自己许一次愿；七天一次免费捞取，额外捞取花日安。', big: S.riyan, unit: 'RIYAN · 日安', pct: Math.min(1, pool.length / 12), left: ['02', 'WISH'], right: `POOL ${pool.length}`, drop: true, flip: true,
+    meta: `<span class="kv">IN POOL<b>${pool.length}</b></span><span class="kv">GRANTED<b>${S.wishes.filter(w => w.st === 'done').length}</b></span><span class="kv">FREE IN<b>${fl ? fl + 'D' : 'NOW'}</b></span>`});
+  const sWell = U.sec({n: '02', e: 'The surface', c: '水面', side: 'w', d: '每一颗光点是一条还在池里的愿望。点它，看看是谁许的、对谁开放。'}, `<div class="well" data-well><canvas></canvas><div class="well-cap">( TAP A LIGHT ON THE WATER )</div></div>`);
+  const sMake = U.sec({n: '03', e: 'Drop a wish', c: '我自己许一个'}, `
+    <textarea class="ln" id="w-text" rows="2" maxlength="60" placeholder="把一个心愿写在这里…"></textarea>
+    <div class="split" style="margin-top:12px"><div>
+      <div class="field"><span>类型</span><div class="caps" style="margin-top:4px"><button class="cap${ui.wType === 'free' ? ' on' : ''}" data-act="w-type" data-v="free">免费愿望</button><button class="cap${ui.wType === 'paid' ? ' on' : ''}" data-act="w-type" data-v="paid">付费愿望</button></div></div>
+      ${U.px({id: 'w-p', label: '实现概率', value: ui.wP, min: 5, max: 100, step: 5, unit: '%'})}
+      ${ui.wType === 'paid' ? U.px({id: 'w-cost', label: '实现花费', value: ui.wCost, min: 1, max: 10, step: 1, unit: '日安'}) : ''}
+    </div><div>
+      <div class="field"><span>对谁开放</span><div class="caps" style="margin-top:4px">${['我和全部角色', ...ROLES].map(a => `<button class="cap${ui.wAud === a ? ' on' : ''}" data-act="w-aud" data-v="${a}">${a}</button>`).join('')}</div></div>
+      <div class="row" style="margin-top:22px;align-items:center"><button class="rb" data-act="w-make">投入</button><span class="note">投进去会落在水面上，<br>由被开放的人来捞。</span></div>
+      <div class="msg" id="w-msg"></div></div></div>`);
+  const shown = S.wishes.filter(w => ui.wFilter === 'all' || w.st === ui.wFilter);
+  const STW = {pool: '池中', done: '已实现', returned: '已退回'};
+  const sPool = U.sec({n: '04', e: 'In the water', c: '池中的愿望', side: 'r'}, `<div class="caps" style="margin-bottom:10px">${[['all', '全部'], ['pool', '池中'], ['done', '已实现'], ['returned', '已退回']].map(([k, n]) => `<button class="cap${ui.wFilter === k ? ' on' : ''}" data-act="w-filter" data-v="${k}">${n}</button>`).join('')}</div>` +
+    U.list(shown, w => ({id: w.id, cls: w.st === 'done' ? 'done' : '', lit: w.st === 'pool', t: esc(w.x), d: `${esc(w.owner)} 许的 · 对 ${esc(w.aud)} 开放${w.st === 'done' ? ' · ' + esc(w.by) + ' 捞到了' : ''}`,
+      meta: `${w.type === 'free' ? 'FREE' : w.cost + ' 日安'} · <b>${w.p}%</b><br><span class="st">${STW[w.st]}</span>`,
+      fold: `<p>${w.st === 'pool' ? '还在水面上漂着。被捞到的那一刻，它就实现了。' : w.st === 'done' ? `${esc(w.at || '')} 由 ${esc(w.by)} ${w.type === 'free' ? '免费实现' : '花 ' + w.cost + ' 个日安实现'}。` : '这条愿望已退回，不会出现在池里。'}</p>${w.st === 'pool' && w.owner === '我' ? `<button class="ta cn warn" data-act="w-withdraw" data-id="${w.id}">撤回这条</button>` : ''}`}), {empty: '这一栏暂时没有愿望。'}));
+  const sDraft = U.sec({n: '05', e: 'Their wishes', c: '角色的投递', d: '角色许的愿先到这里，由你决定批准入池还是退回。手动让角色许愿不占用 TA 的每周自主次数。'},
+    U.list(S.drafts, w => ({id: w.id, t: esc(w.x), d: `${esc(w.owner)} 想投进池里 · ${w.type === 'free' ? '免费' : w.cost + ' 日安'} · ${w.p}%`, meta: '<span class="st">待批准</span>',
+      fold: `<button class="ta cn hot" data-act="w-approve" data-id="${w.id}">批准入池</button><button class="ta cn warn" data-act="w-return" data-id="${w.id}">退回</button>`}), {empty: '没有待批准的投递。'}) +
+    `<div class="row" style="margin-top:16px">${ROLES.map(r => `<button class="ta cn" data-act="w-rolewish" data-r="${r}">手动让${r}许愿</button>`).join('')}</div>`);
+  const sRit = U.sec({n: '06', e: 'Ritual of the shore', c: '池岸仪式', side: 'r', d: '开启后，角色会自动使用每周一次的许愿额度，并在免费捞取可用、池里有适合的愿望时自动捞取。'}, `
+    ${ROLES.map(r => `<div class="rit">${U.sw('w-auto', S.auto[r], `${r} 的每周自动仪式`, S.auto[r] ? (S.autoDone[r] ? '本周已自动投入 · 等待自动捞取' : '等待自动投入') : '尚未开启')}</div>`).join('')}
+    <div class="rule"></div>
+    <div class="row" style="align-items:baseline"><span class="kv">BALANCE<b>${S.riyan}</b></span><span class="kv">FREE<b>${fl ? fl + ' 天后' : '可用'}</b></span></div>
+    <div style="display:flex;flex-direction:column;margin-top:10px">
+      <button class="ta cn hot" data-act="w-fish" data-who="我" data-free="1" ${fl ? 'disabled' : ''}>我自己免费捞一次${fl ? ` · ${fl} 天后再有` : ''}</button>
+      <button class="ta cn" data-act="w-fish" data-who="我">我自己额外捞一次 · 3 日安</button>
+      <button class="ta cn" data-act="w-fish" data-who="${S.role}">为 ${esc(S.role)} 额外捞一次 · 2 日安</button>
+      <button class="ta cn" data-act="w-earn">攒 3 个日安（演示 · 专注完成也会得）</button>
+      <button class="ta cn" data-act="w-rules">查看许愿规则</button></div>`);
+  return head + sWell + sMake + sPool + sDraft + sRit;
+};
+class Well{
+  constructor(box){ this.box = box; this.cv = $('canvas', box); this.cx = this.cv.getContext('2d'); this.rip = []; this.drops = []; this.rise = null; this.hover = null; this.lastRip = 0;
+    this.cv.addEventListener('pointermove', e => { const h = this.hit(e); this.hover = h; this.cv.style.cursor = h ? 'pointer' : 'default'; });
+    this.cv.addEventListener('pointerleave', () => this.hover = null);
+    this.cv.addEventListener('click', e => { const h = this.hit(e); if (h) openWish(h.w, () => this.anchor(h.w)); else { const r = this.cv.getBoundingClientRect(); this.ripple((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, 1); } });
+    U.onFrame(t => { if (!this.cv.isConnected) return false; if (U.visible(this.cv)) this.draw(t); }); }
+  geo(){ const w = this.cv.clientWidth, h = this.cv.clientHeight; return {w, h, cx: w / 2, cy: h * .6, rx: Math.min(w * .47, 560), ry: Math.min(h * .3, 110)}; }
+  pos(w, t = 0){ const g = this.geo(), a = U.hash(w.id) * 6.283, r = .2 + U.hash(w.id + 'r') * .72; return {x: g.cx + Math.cos(a) * g.rx * r, y: g.cy + Math.sin(a) * g.ry * r + Math.sin(t / 900 + a * 3) * 2.2}; }
+  anchor(w){ const r = this.cv.getBoundingClientRect(), p = this.pos(w, performance.now()); return {x: r.left + p.x, y: r.top + p.y}; }
+  hit(e){ const r = this.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 22;
+    for (const w of S.wishes) if (w.st === 'pool') { const p = this.pos(w, performance.now()), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = {w, p}; } } return best; }
+  ripple(u, v, k = 1){ const g = this.geo(); this.rip.push({x: u * g.w, y: v * g.h, t0: performance.now(), k}); }
+  drop(cb){ const g = this.geo(); const x = g.cx + (Math.random() - .5) * g.rx * .6, y = g.cy + (Math.random() - .5) * g.ry * .6; this.drops.push({x, y, t0: performance.now(), cb}); }
+  fish(w, cb){ this.rise = {w, t0: performance.now(), cb}; }
+  draw(t){ const cv = this.cv, cx = this.cx, d = Math.min(devicePixelRatio || 1, 1.75), g = this.geo(); if (!g.w) return;
+    if (cv.width !== Math.round(g.w * d) || cv.height !== Math.round(g.h * d)) { cv.width = Math.round(g.w * d); cv.height = Math.round(g.h * d); }
+    cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, g.w, g.h);
+    const sg = cx.createRadialGradient(g.cx, g.cy, 0, g.cx, g.cy, g.rx); sg.addColorStop(0, 'rgba(60,86,210,.26)'); sg.addColorStop(.6, 'rgba(24,40,120,.12)'); sg.addColorStop(1, 'rgba(10,18,60,0)');
+    cx.save(); cx.translate(g.cx, g.cy); cx.scale(1, g.ry / g.rx); cx.beginPath(); cx.arc(0, 0, g.rx, 0, 7); cx.restore(); cx.fillStyle = sg; cx.fill();
+    for (let i = 1; i <= 6; i++) { cx.save(); cx.translate(g.cx, g.cy); cx.scale(1, g.ry / g.rx); cx.beginPath(); cx.arc(0, 0, g.rx * i / 6.2, 0, 7); cx.restore(); cx.setLineDash(i % 2 ? [1, 5] : []); cx.strokeStyle = `rgba(200,212,255,${.035 + i * .012})`; cx.lineWidth = 1; cx.stroke(); }
+    cx.setLineDash([]);
+    const pool = S.wishes.filter(w => w.st === 'pool');
+    if (t - this.lastRip > 1700 && pool.length) { this.lastRip = t; const w = pool[(Math.random() * pool.length) | 0], p = this.pos(w); this.rip.push({x: p.x, y: p.y, t0: t, k: .6}); }
+    this.rip = this.rip.filter(r => t - r.t0 < 3200);
+    for (const r of this.rip) { const a = (t - r.t0) / 3200; for (let j = 0; j < 3; j++) { const rr = (a * 90 + j * 12) * r.k; if (rr <= 0) continue; cx.beginPath(); cx.ellipse(r.x, r.y, rr, rr * g.ry / g.rx * 1.25, 0, 0, 7); cx.strokeStyle = `rgba(190,205,255,${(1 - a) * (.4 - j * .1)})`; cx.lineWidth = 1; cx.stroke(); } }
+    const newest = pool[pool.length - 1];
+    if (newest) { const p = this.pos(newest, t); const lg = cx.createLinearGradient(0, 0, 0, p.y); lg.addColorStop(0, 'rgba(227,232,243,0)'); lg.addColorStop(1, 'rgba(227,232,243,.38)'); cx.strokeStyle = lg; cx.beginPath(); cx.moveTo(p.x + 0.5, 0); cx.lineTo(p.x + .5, p.y - 6); cx.stroke(); }
+    cx.font = '12px "Noto Serif SC",serif'; cx.textAlign = 'center';
+    for (const w of pool) { if (this.rise && this.rise.w === w) continue; const p = this.pos(w, t), k = .6 + .4 * Math.sin(t / 700 + U.hash(w.id) * 20), rr = 3 + w.p / 40;
+      const gl = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr * 5); gl.addColorStop(0, w.type === 'paid' ? `rgba(240,222,180,${.55 * k})` : `rgba(160,182,255,${.6 * k})`); gl.addColorStop(1, 'rgba(120,140,255,0)');
+      cx.fillStyle = gl; cx.beginPath(); cx.arc(p.x, p.y, rr * 5, 0, 7); cx.fill(); cx.fillStyle = '#f4f6ff'; cx.beginPath(); cx.arc(p.x, p.y, rr * .55, 0, 7); cx.fill();
+      cx.fillStyle = `rgba(180,195,255,${.12 * k})`; cx.fillRect(p.x - .5, p.y + 4, 1, 10 + rr * 2);
+      if (this.hover && this.hover.w === w) { cx.fillStyle = 'rgba(240,244,255,.92)'; const s = w.x.length > 14 ? w.x.slice(0, 14) + '…' : w.x; cx.fillText(s, p.x, p.y - 16); } }
+    this.drops = this.drops.filter(dr => { const a = (t - dr.t0) / 900; if (a >= 1) { this.rip.push({x: dr.x, y: dr.y, t0: t, k: 1.4}); dr.cb && dr.cb(); return false; }
+      const y = dr.y * a * a; cx.strokeStyle = 'rgba(227,232,243,.5)'; cx.beginPath(); cx.moveTo(dr.x, Math.max(0, y - 60)); cx.lineTo(dr.x, y); cx.stroke(); cx.fillStyle = '#e8eeff'; cx.beginPath(); cx.arc(dr.x, y, 2.6, 0, 7); cx.fill(); return true; });
+    if (this.rise) { const R = this.rise, a = Math.min(1, (t - R.t0) / 1300), p = this.pos(R.w, t), y = p.y - a * a * (p.y - 30);
+      cx.strokeStyle = 'rgba(227,232,243,.6)'; cx.beginPath(); cx.moveTo(p.x, 0); cx.lineTo(p.x, y); cx.stroke(); cx.fillStyle = '#fff'; cx.shadowColor = '#9fb3ff'; cx.shadowBlur = 18; cx.beginPath(); cx.arc(p.x, y, 4, 0, 7); cx.fill(); cx.shadowBlur = 0;
+      if (a >= 1) { const cb = R.cb; this.rise = null; this.rip.push({x: p.x, y: p.y, t0: t, k: 1.6}); cb && cb(); } }
+  }
+}
+function openWish(w, anchor){ U.drawer.open({anchor, k: '02 · WISH', t: w.type === 'paid' ? 'Paid wish' : 'Free wish', cn: `${esc(w.owner)} 许的愿`,
+  body: `<div class="q">${esc(w.x)}</div><dl><dt>OPEN TO</dt><dd>${esc(w.aud)}</dd><dt>CHANCE</dt><dd>${w.p}%</dd><dt>COST</dt><dd>${w.type === 'free' ? '免费' : w.cost + ' 个日安'}</dd></dl>`,
+  acts: [ {l: '我来捞这一条' + (w.type === 'free' && !freeLeft() ? ' · 免费' : ' · 3 日安'), hot: true, fn: () => { fishOne(w, '我', w.type === 'free' && !freeLeft()); }}, ...(w.owner === '我' ? [{l: '撤回这条', warn: true, fn: () => { w.st = 'returned'; save(); render(); toast('已撤回，这条愿望不会再出现在池里'); }}] : []), {l: '先放着', fn: () => {}} ]}); }
+function fishOne(w, who, free){ const cost = free ? 0 : (who === '我' ? 3 : 2);
+  if (!free && S.riyan < cost) { toast(`还差 ${cost - S.riyan} 个日安，不能进行这次额外捞取`); return; }
+  S.riyan -= cost; if (free) S.freeAt = Date.now(); save();
+  const done = () => { w.st = 'done'; w.by = who; w.at = TODAY; save(); render(); U.drawer.open({k: '02 · GRANTED', t: 'Granted.', cn: `${esc(who)} 捞到了`, body: `<div class="q">${esc(w.x)}</div><p>${free ? '免费实现！' : `已用 ${cost} 个日安实现。`}这是 ${esc(w.owner)} 许下的愿望，现在它被听见了。</p><p class="note">余额 ${S.riyan} 日安</p>`, acts: [{l: '好', hot: true, fn: () => {}}]}); };
+  if (well && U.visible(well.cv)) { scrollToEl(well.box); well.fish(w, done); } else done(); }
+function fish(who, free){ const cand = S.wishes.filter(w => w.st === 'pool' && w.owner !== who && (w.aud === '我和全部角色' || w.aud === who) && (!free || w.type === 'free'));
+  if (!cand.length) { toast(`池里暂时没有对 ${who} 开放的${free ? '免费' : ''}愿望`); return; }
+  let sum = cand.reduce((a, w) => a + w.p, 0), r = Math.random() * sum, pick = cand[0]; for (const w of cand) { r -= w.p; if (r <= 0) { pick = w; break; } }
+  fishOne(pick, who, free); }
+const scrollToEl = el => { const r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) scrollTo({top: scrollY + r.top - 90, behavior: 'smooth'}); };
+const ROLE_WISH = {'name': ['想听你念一页书再睡', '希望下一个雨天你在家'], 'User': ['想要一只会说话的纸鹤', '明天的漂流瓶能被人捡到'], '阿岚': ['把批注本借给你看一晚', '一起去一次旧书市场']};
+
+/* ============================== 03 DAYS ============================== */
+VIEWS.days = () => {
+  const m = mainDay(), n = dayCount(), up = S.days.filter(d => d.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d)), past = S.days.filter(d => d.d < TODAY).sort((a, b) => b.d.localeCompare(a.d));
+  const nx = up[0], prev = past[0], span = nx && prev ? U.days(prev.d, nx.d) : 1, pr = nx && prev ? U.days(prev.d, TODAY) / span : 0;
+  const head = U.head({no: '03', key: 'DAYS', script: ['Since the', 'rain.'], sub: 'DAYS TOGETHER', cn: '纪念日', desc: '记着每一个想珍藏的日子，也让 TA 期待一个日子。<br>天数按日历日算，跨了午夜才算新的一天。', big: n, unit: 'DAYS TOGETHER', pct: pr,
+    left: ['03', 'DAYS'], right: nx ? `NEXT · ${U.days(TODAY, nx.d)}D` : 'NO NEXT', meta: `<span class="kv">MARKED<b>${S.days.length}</b></span><span class="kv">AHEAD<b>${up.length}</b></span>`});
+  const hero = U.sec({n: '02', e: 'In days', c: '天数', side: 'w'}, `<div class="hero" id="days-hero" ${S.heroBg ? `style="--bg:url('${S.heroBg}')"` : ''}>
+      <canvas class="decor" data-seed="hero"></canvas>
+      <div class="hero-k">${esc(m.x)} · ${esc(S.role)}</div><div class="hero-n"><small>第</small>${n}<small>天</small></div>
+      <div class="hero-d">始于 ${m.d.replace(/-/g, '.')} · ${U.wk(m.d)}${nx ? `　/　距离「${esc(nx.x)}」还有 ${U.days(TODAY, nx.d)} 天` : ''}</div>
+      <div class="note" style="margin-top:14px">长按这里，换一张自己的底图</div></div>`);
+  const all = [...up, ...past];
+  const list = U.list(all, (d, i) => { const k = U.days(TODAY, d.d); return {id: d.id, lit: d.main, cls: k < 0 ? 'past' : (k <= 30 ? 'now' : ''), t: esc(d.x) + (d.main ? '<span class="kv" style="margin-left:12px">MAIN</span>' : ''), d: `${d.d.replace(/-/g, '.')} · ${U.wk(d.d)}`,
+    meta: k === 0 ? '<b>就是今天</b>' : k > 0 ? `还有 <b>${k}</b> 天` : `已经 <b>${-k}</b> 天`,
+    fold: `${!d.main ? `<button class="ta cn" data-act="day-main" data-id="${d.id}">设为主纪念日</button>` : ''}<button class="ta cn warn" data-act="day-del" data-id="${d.id}">${ui.confirm === 'd' + d.id ? '再点一次 · 删掉' : '删掉这一天'}</button>`}; });
+  const sList = U.sec({n: '03', e: 'Marked days', c: '纪念日', d: '未到的排在前面，已过去的按远近排在后面。'}, list + `
+    <div class="row" style="margin-top:26px"><input class="ln grow" id="day-t" maxlength="20" placeholder="这一天叫什么…"><input class="ln time" type="date" id="day-d" value="${addDays(TODAY, 7)}" aria-label="日期"><button class="ta hot cn" data-act="day-add">记下这一天</button></div><div class="msg" id="day-msg"></div>`);
+  return head + hero + sList + U.sec({n: '04', e: 'Shared history', c: '时光轴', side: 'w', d: '日记、重要记忆、纪念日、心情、漫游、点歌和聊天，按真实发生的时间汇成一条共同历史线。'}, tlHTML());
+};
+function tlEvents(){ const ev = []; TL_BASE.forEach((b, i) => ev.push({id: 'b' + i, k: b[0], d: addDays(TODAY, b[1]), t: b[2], x: R_(b[3]), s: b[4], n: b[5]}));
+  const R = U.rng('older'); const tpl = [['diary', '写了一篇日记', '关于一场没下成的雨。'], ['roam', '漫游 · 河边', '捡回三颗圆石头。'], ['song', '点歌 · 晚风', ''], ['memory', '一条重要的记忆', '第一次在群里替你说话。'], ['mood', '心情：想念', ''], ['game', '一起跑了一次团', '星野的骰子又掷出了 1。'], ['chat', '和{r}聊了一会儿', '', 1]];
+  for (let p = 1; p < S.tlPages; p++) for (let j = 0; j < 6; j++) { const tp = tpl[(R() * tpl.length) | 0]; ev.push({id: `o${p}-${j}`, k: tp[0], d: addDays(TODAY, -6 - p * 7 - j), t: `${pad(9 + (R() * 13 | 0))}:${pad(R() * 60 | 0)}`, x: R_(tp[1]), s: tp[2], n: tp[3] ? 8 + (R() * 40 | 0) : 0}); }
+  return ev.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t)); }
+function tlHTML(){ const f = S.tlFilter, ev = tlEvents().filter(e => f === 'all' || e.k === f || (f === 'chat' && e.k === 'group')); let lastD = '', side = 0, h = '';
+  for (const e of ev) { if (e.d !== lastD) { lastD = e.d; const k = U.days(e.d, TODAY); h += `<div class="tl-day"><span>${k === 0 ? 'TODAY' : k === 1 ? 'YESTERDAY' : e.d.slice(5).replace('-', ' · ')}</span></div>`; }
+    side ^= 1; const seg = e.k === 'chat' || e.k === 'group', open = ui.tlOpen[e.id];
+    h += `<div class="tl-i ${side ? 'L' : 'R'}${open ? ' open' : ''}"><span class="tl-n"></span><div class="tl-k">${KIND[e.k]} · ${e.t}</div><div class="tl-x">${esc(e.x)}</div>${e.s ? `<div class="tl-s">${esc(e.s)}</div>` : ''}
+      ${seg ? `<button class="ta cn sm" data-act="tl-fold" data-id="${e.id}">${open ? '收起' : `这一段共 ${e.n} 条消息 · 展开`}</button><div class="sl-fold" style="grid-column:auto"><div><div class="tl-lines">${CHAT_LINES.slice(0, 5).map((l, i) => `<p><i>${i % 2 ? '你' : (e.k === 'group' ? ['User', '阿岚', 'name'][i % 3] : S.role)}</i>${esc(l)}</p>`).join('')}<p class="note">…… 其余 ${Math.max(0, e.n - 5)} 条折叠在这里，不让逐句气泡淹没别的经历</p></div></div></div>` : ''}</div>`; }
+  return `<div class="caps" style="margin-bottom:18px">${[['all', '全部'], ...Object.entries(KIND).filter(([k]) => k !== 'group')].map(([k, n]) => `<button class="cap${f === k ? ' on' : ''}" data-act="tl-filter" data-v="${k}">${n}</button>`).join('')}</div>
+    <div class="tl">${h || '<p class="sl-empty">这一类还没有留下痕迹。</p>'}</div>
+    <div style="text-align:center;margin-top:20px">${S.tlPages < 5 ? '<button class="ta cn" data-act="tl-more">看更早</button>' : '<span class="note">已经翻到最早的痕迹了</span>'}</div>`; }
+function bindHero(root){ const h = $('#days-hero', root); if (!h) return; let tm = null, sx = 0, sy = 0;
+  const cancel = () => { clearTimeout(tm); tm = null; h.classList.remove('press'); };
+  h.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; h.classList.add('press'); tm = setTimeout(() => { tm = null; h.classList.remove('press'); heroMenu(h); }, 600); });
+  h.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => h.addEventListener(t, cancel)); h.addEventListener('contextmenu', e => e.preventDefault()); }
+function heroMenu(h){ U.drawer.open({anchor: h, k: '03 · BACKDROP', t: 'Backdrop', cn: '换一张天数卡底图', body: `<p>选一张自己的照片做底图，上面会盖一层轻纱，保证文字看得清。图片只留在这台设备的这个页面里。</p><input type="file" accept="image/*" id="hero-file" class="ln" style="margin-top:16px">`,
+  acts: [{l: '恢复默认底图', fn: () => { delete S.heroBg; save(); render(); toast('已恢复默认'); }}, {l: '先不换', fn: () => {}}],
+  onOpen: dw => { $('#hero-file', dw).addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 1280 / img.width); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.heroBg = c.toDataURL('image/jpeg', .78); save(); U.drawer.close(); render(); toast('底图换好了'); }; img.src = rd.result; }; rd.readAsDataURL(f); }); }}); }
+
+/* ============================== 04 STARS ============================== */
+const MEMS = Object.entries(MEMCAT).flatMap(([c, arr], ci) => arr.map((m, i) => ({id: `m${ci}-${i}`, c, x: m[0], imp: m[1], val: m[2], ev: i > 0 && i % 2 === 0 ? `m${ci}-${i - 2}` : null})));
+const starColor = v => v == null ? '#f1ecdf' : v > .55 ? '#f3d9a0' : v > .15 ? '#f4efe4' : v > -.3 ? '#b8c2dc' : '#7f9bff';
+VIEWS.stars = () => {
+  const bright = MEMS.filter(m => m.imp >= 4).length, rel = S.starView === 'rel';
+  const head = U.head({no: '04', key: 'STARS', script: ['Bound by', 'light.'], sub: 'CONSTELLATION OF US', cn: '关系星图', desc: `把你放在正中心，各角色沿圆周环绕；另一片天上，每条记忆是一颗会发光的绒籽。<br>拖动平移，滚轮或双指捏合缩放。`,
+    big: rel ? NODES.length : MEMS.length, unit: rel ? 'BONDS AROUND YOU' : 'MEMORY STARS', pct: rel ? IMPS.length / 12 : bright / MEMS.length, left: ['04', 'STARS'], right: rel ? `LINKS ${IMPS.length}` : `BRIGHT ${bright}`,
+    meta: `<span class="kv">ROLES<b>${NODES.length}</b></span><span class="kv">MEMORIES<b>${MEMS.length}</b></span>`});
+  const sMap = U.sec({n: '02', e: 'Two skies', c: '关系网 · 记忆星图', side: 'w'}, `<div class="caps"><button class="cap en${rel ? ' on' : ''}" data-act="st-view" data-v="rel">I · 关系网</button><button class="cap en${!rel ? ' on' : ''}" data-act="st-view" data-v="mem">II · 记忆星图</button></div>
+    <div class="map" data-map><canvas></canvas><div class="map-ctl"><button data-act="map-zoom" data-v="1.25">ZOOM +</button><button data-act="map-zoom" data-v="0.8">ZOOM −</button><button data-act="map-zoom" data-v="0">RESET</button></div><div class="map-hint">DRAG · PINCH · WHEEL &nbsp;/&nbsp; 点一颗星看详情</div></div>
+    ${rel ? `<div class="legend"><span>— 实线：你和 TA</span><span>┄ 虚线：彼此认识（同群或打过交道）</span><span>标签：相处中形成的认识</span></div>` : `<div class="legend">${[['#f3d9a0', '暖金 · 开心'], ['#f4efe4', '米白 · 温和'], ['#b8c2dc', '灰紫 · 平淡'], ['#7f9bff', '冷蓝 · 低落'], ['#f1ecdf', '象牙 · 没有情绪坐标']].map(([c, n]) => `<span><i style="background:${c};color:${c}"></i>${n}</span>`).join('')}<span>越重要越亮越大 · 细线是记忆的演变</span></div>`}`);
+  const sIdx = U.sec({n: '03', e: 'Index of stars', c: rel ? '星表 · 角色' : '星表 · 记忆', side: 'r', d: rel ? '每周低峰，角色之间会自然地形成新的印象。还没形成时，这里就安静地留白。' : '按类别聚成一朵朵种子头。纯读，不改动任何记忆。'},
+    rel ? U.list(NODES, nd => ({id: nd.id, t: `${nd.n}<span class="kv" style="margin-left:12px">${nd.g}</span>`, d: esc(nd.bond), meta: `${IMPS.filter(p => p[0] === nd.id || p[1] === nd.id).length} LINKS`,
+      fold: `<p>${esc(nd.p)}</p>${impHTML(nd.id)}<button class="ta cn" data-act="st-node" data-id="${nd.id}">在星图上看 TA</button>`}))
+    : U.list(Object.keys(MEMCAT), c => { const ms = MEMS.filter(m => m.c === c); return {id: c, t: c, d: ms.length + ' 颗', meta: `<b>${ms.filter(m => m.imp >= 4).length}</b> BRIGHT`, fold: `<div style="width:100%">${ms.map(m => `<button class="ta cn" style="white-space:normal;text-align:left" data-act="st-mem" data-id="${m.id}">${esc(m.x)}</button>`).join('')}</div>`}; }));
+  return head + sMap + sIdx;
+};
+function impHTML(id){ const o = IMPS.filter(p => p[0] === id), i = IMPS.filter(p => p[1] === id), nm = x => (NODES.find(n => n.id === x) || {}).n;
+  return `<p><span class="kv">TA 眼里的别人</span><br>${o.length ? o.map(p => `${nm(p[1])}（${p[2]}）：${esc(p[3])}`).join('<br>') : '还没有形成可展示的相处认识。'}</p><p><span class="kv">别人眼里的 TA</span><br>${i.length ? i.map(p => `${nm(p[0])}（${p[2]}）：${esc(p[3])}`).join('<br>') : '还没有形成可展示的相处认识。'}</p>`; }
+let mapInst = null;
+class StarMap{
+  constructor(box, view){ this.box = box; this.cv = $('canvas', box); this.cx = this.cv.getContext('2d'); this.view = view; this.cam = {x: 0, y: 0, k: 1}; this.sel = null; this.hover = null; this.ptr = new Map(); mapInst = this;
+    this.build(); this.fit(); this.bind(); U.onFrame(t => { if (!this.cv.isConnected) return false; if (U.visible(this.cv)) this.draw(t); }); }
+  build(){ this.obj = []; this.edges = [];
+    if (this.view === 'rel') { this.R = 300; this.obj.push({id: 'me', n: '你', x: 0, y: 0, r: 30, me: true});
+      NODES.forEach((nd, i) => { const a = i / NODES.length * Math.PI * 2 - Math.PI / 2; this.obj.push({id: nd.id, n: nd.n, x: Math.cos(a) * 230, y: Math.sin(a) * 230, r: 22, nd}); });
+      NODES.forEach(nd => this.edges.push({a: 'me', b: nd.id, l: nd.bond, main: true}));
+      const seen = new Set(); IMPS.forEach(p => { const k = [p[0], p[1]].sort().join('|'); if (seen.has(k)) return; seen.add(k); this.edges.push({a: p[0], b: p[1], l: p[2]}); });
+      NODES.forEach((a, i) => NODES.forEach((b, j) => { if (j <= i || a.g !== b.g) return; const k = [a.id, b.id].sort().join('|'); if (!seen.has(k)) { seen.add(k); this.edges.push({a: a.id, b: b.id, l: ''}); } }));
+    } else { this.R = 440; const cats = Object.keys(MEMCAT);
+      this.clusters = cats.map((c, i) => { const a = i / cats.length * Math.PI * 2 - Math.PI / 2 + .2, r = i % 2 ? 300 : 250; return {c, x: Math.cos(a) * r, y: Math.sin(a) * r}; });
+      MEMS.forEach(m => { const cl = this.clusters.find(c => c.c === m.c), R = U.rng(m.id), a = R() * 6.283, d = 18 + R() * 78; this.obj.push({id: m.id, m, x: cl.x + Math.cos(a) * d, y: cl.y + Math.sin(a) * d, r: 1.6 + m.imp * .75, ph: R() * 6.28}); });
+      MEMS.forEach(m => { if (m.ev) this.edges.push({a: m.ev, b: m.id}); }); }
+    this.byId = Object.fromEntries(this.obj.map(o => [o.id, o])); }
+  size(){ return {w: this.box.clientWidth, h: this.box.clientHeight}; }
+  fit(){ const {w, h} = this.size(); this.cam = {x: 0, y: 0, k: Math.max(.3, Math.min(w, h) / (2 * this.R + 40))}; }
+  scr(x, y){ const {w, h} = this.size(); return {x: w / 2 + (x - this.cam.x) * this.cam.k, y: h / 2 + (y - this.cam.y) * this.cam.k}; }
+  wor(sx, sy){ const {w, h} = this.size(); return {x: (sx - w / 2) / this.cam.k + this.cam.x, y: (sy - h / 2) / this.cam.k + this.cam.y}; }
+  zoom(f, sx, sy){ const {w, h} = this.size(); if (sx == null) { sx = w / 2; sy = h / 2; } const p = this.wor(sx, sy); const base = Math.min(w, h) / (2 * this.R + 40);
+    this.cam.k = Math.max(base * .5, Math.min(base * 5, this.cam.k * f)); this.cam.x = p.x - (sx - w / 2) / this.cam.k; this.cam.y = p.y - (sy - h / 2) / this.cam.k; }
+  hit(sx, sy){ let best = null, bd = 1e9; for (const o of this.obj) { const p = this.scr(o.x, o.y), d = Math.hypot(p.x - sx, p.y - sy), lim = Math.max(16, o.r * this.cam.k + 8); if (d < lim && d < bd) { bd = d; best = o; } } return best; }
+  bind(){ const cv = this.box; let moved = 0, pinch = null;
+    const loc = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+    cv.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; cv.setPointerCapture(e.pointerId); this.ptr.set(e.pointerId, loc(e)); moved = 0;
+      if (this.ptr.size === 2) { const [a, b] = [...this.ptr.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), k: this.cam.k}; } });
+    cv.addEventListener('pointermove', e => { const p = loc(e);
+      if (!this.ptr.has(e.pointerId)) { const h = this.hit(p.x, p.y); this.hover = h; cv.style.cursor = h ? 'pointer' : ''; return; }
+      const q = this.ptr.get(e.pointerId); this.ptr.set(e.pointerId, p);
+      if (this.ptr.size === 1) { moved += Math.abs(p.x - q.x) + Math.abs(p.y - q.y); this.cam.x -= (p.x - q.x) / this.cam.k; this.cam.y -= (p.y - q.y) / this.cam.k; }
+      else if (this.ptr.size === 2 && pinch) { moved = 99; const [a, b] = [...this.ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); this.zoom(pinch.k * d / pinch.d / this.cam.k, (a.x + b.x) / 2, (a.y + b.y) / 2); }
+      if (U.drawer.isOpen()) U.drawer.line(); });
+    const up = e => { const p = loc(e), single = this.ptr.size === 1; this.ptr.delete(e.pointerId); if (this.ptr.size < 2) pinch = null; if (single && moved < 6) { const h = this.hit(p.x, p.y); if (h) this.pick(h); } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { this.ptr.delete(e.pointerId); pinch = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); const p = loc(e); this.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y); if (U.drawer.isOpen()) U.drawer.line(); }, {passive: false});
+    new ResizeObserver(() => this.fit()).observe(this.box); }
+  anchorOf(o){ return () => { const r = this.box.getBoundingClientRect(), p = this.scr(o.x, o.y); return {x: r.left + p.x, y: r.top + p.y}; }; }
+  pick(o){ this.sel = o; const anchor = this.anchorOf(o), close = () => { this.sel = null; };
+    if (this.view === 'rel') { if (o.me) { U.drawer.open({anchor, onClose: close, k: '04 · CENTER', t: 'You.', cn: '你', body: `<p>这张网的正中心。${NODES.length} 个角色环绕着你，每一条实线上写着你们之间的称呼。</p>`, acts: [{l: '好', hot: true, fn: () => {}}]}); return; }
+      const nd = o.nd; U.drawer.open({anchor, onClose: close, k: `04 · ${nd.g}`, t: nd.id === 'tz' ? 'Little ghost' : 'Bond', cn: esc(nd.n), body: `<div class="q">${esc(nd.bond)}</div><p>${esc(nd.p)}</p>${impHTML(nd.id)}`, acts: [{l: `去和${nd.n}聊天（演示）`, hot: true, fn: () => toast(`已切到和${nd.n}的聊天（演示）`)}, {l: '关上', fn: () => {}}]}); }
+    else { const m = o.m, mood = m.val == null ? '没有情绪坐标' : m.val > .55 ? '开心' : m.val > .15 ? '温和' : m.val > -.3 ? '平淡' : '低落'; const evo = MEMS.find(x => x.ev === m.id), from = m.ev && MEMS.find(x => x.id === m.ev);
+      U.drawer.open({anchor, onClose: close, k: `04 · ${m.c}`, t: 'Memory', cn: esc(m.c) + ' · ' + '★'.repeat(m.imp), body: `<div class="q">${esc(m.x)}</div><dl><dt>WEIGHT</dt><dd>${m.imp} / 5</dd><dt>MOOD</dt><dd>${mood}</dd>${from ? `<dt>FROM</dt><dd>${esc(from.x)}</dd>` : ''}${evo ? `<dt>GREW INTO</dt><dd>${esc(evo.x)}</dd>` : ''}</dl><p class="note">星的位置只由记忆本身决定，每次打开都长得一样，像真的星座。</p>`, acts: [{l: '关上', fn: () => {}}]}); } }
+  focus(id){ const o = this.byId[id]; if (!o) return; this.cam.x = o.x; this.cam.y = o.y; this.zoom(1.6); this.pick(o); }
+  draw(t){ const cv = this.cv, cx = this.cx, d = Math.min(devicePixelRatio || 1, 1.75), {w, h} = this.size(); if (!w) return;
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h); const k = this.cam.k, c0 = this.scr(0, 0);
+    // museum star-chart rings + ticks
+    const rings = this.view === 'rel' ? [120, 230, 300] : [140, 280, 420];
+    rings.forEach((r, i) => { cx.beginPath(); cx.arc(c0.x, c0.y, r * k, 0, 7); cx.setLineDash(i === 1 ? [] : [1, 5]); cx.strokeStyle = `rgba(227,232,243,${i === 1 ? .1 : .14})`; cx.lineWidth = 1; cx.stroke(); });
+    cx.setLineDash([]); const rr = rings[2] * k;
+    for (let i = 0; i < 120; i++) { const a = i / 120 * 6.283, l = i % 10 ? 4 : 9; cx.strokeStyle = 'rgba(227,232,243,.16)'; cx.beginPath(); cx.moveTo(c0.x + Math.cos(a) * rr, c0.y + Math.sin(a) * rr); cx.lineTo(c0.x + Math.cos(a) * (rr + l), c0.y + Math.sin(a) * (rr + l)); cx.stroke(); }
+    cx.strokeStyle = 'rgba(227,232,243,.07)'; cx.beginPath(); cx.moveTo(c0.x - rr - 30, c0.y); cx.lineTo(c0.x + rr + 30, c0.y); cx.moveTo(c0.x, c0.y - rr - 30); cx.lineTo(c0.x, c0.y + rr + 30); cx.stroke();
+    cx.font = '9px Jost,Arial'; cx.fillStyle = 'rgba(227,232,243,.3)'; cx.textAlign = 'left'; cx.fillText(this.view === 'rel' ? 'R · 230' : 'R · 420', c0.x + rr + 12, c0.y - 6);
+    const sel = this.sel, hov = this.hover;
+    if (this.view === 'rel') {
+      for (const e of this.edges) { const A = this.byId[e.a], B = this.byId[e.b]; if (!A || !B) continue; const p = this.scr(A.x, A.y), q = this.scr(B.x, B.y), on = sel && (sel.id === e.a || sel.id === e.b);
+        cx.setLineDash(e.main ? [] : [2, 4]); cx.strokeStyle = e.main ? `rgba(227,232,243,${on ? .75 : .34})` : `rgba(160,180,255,${on ? .5 : .16})`; cx.lineWidth = on ? 1.2 : 1; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); cx.setLineDash([]);
+        if (e.l && (e.main || k > .9 || on)) { const f = e.main ? .6 : .5, lx = p.x + (q.x - p.x) * f, ly = p.y + (q.y - p.y) * f; cx.font = `${e.main ? 11.5 : 10.5}px "Noto Serif SC",serif`; cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(2,4,10,.9)'; cx.strokeText(e.l, lx, ly + 4); cx.fillStyle = e.main ? 'rgba(227,232,243,.82)' : 'rgba(170,188,255,.7)'; cx.fillText(e.l, lx, ly + 4); } }
+      for (const o of this.obj) { const p = this.scr(o.x, o.y), r = o.r * Math.max(.75, Math.min(1.4, k * 1.1)), on = sel === o || hov === o, br = .5 + .5 * Math.sin(t / 1400 + o.x);
+        const g = cx.createRadialGradient(p.x, p.y, r * .6, p.x, p.y, r * 2.6); g.addColorStop(0, `rgba(110,138,255,${(on ? .4 : .14) + br * .06})`); g.addColorStop(1, 'rgba(110,138,255,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, r * 2.6, 0, 7); cx.fill();
+        cx.fillStyle = '#050a18'; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 7); cx.fill(); cx.strokeStyle = on ? '#fff' : 'rgba(227,232,243,.62)'; cx.lineWidth = 1; cx.stroke();
+        if (o.me) { cx.save(); cx.translate(p.x, p.y); cx.rotate(t / 9000); cx.setLineDash([1, 4]); cx.strokeStyle = 'rgba(227,232,243,.5)'; cx.beginPath(); cx.arc(0, 0, r + 9, 0, 7); cx.stroke(); cx.restore(); cx.setLineDash([]); }
+        cx.fillStyle = '#eef2fa'; cx.font = `${o.me ? 18 : 15}px "Noto Serif SC",serif`; cx.textAlign = 'center'; cx.fillText(o.me ? '你' : o.n[0], p.x, p.y + (o.me ? 6 : 5));
+        if (!o.me) { cx.font = '10.5px "Noto Serif SC",serif'; cx.fillStyle = 'rgba(227,232,243,.6)'; cx.fillText(o.n, p.x, p.y + r + 16); } }
+    } else {
+      for (const cl of this.clusters) { const p = this.scr(cl.x, cl.y); cx.font = '12.5px "Noto Serif SC",serif'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(227,232,243,.72)'; cx.fillText(cl.c, p.x, p.y - 100 * k - 10);
+        cx.font = '8.5px Jost,Arial'; cx.fillStyle = 'rgba(125,151,255,.75)'; cx.fillText(String(MEMS.filter(m => m.c === cl.c).length).padStart(2, '0'), p.x, p.y - 100 * k - 24);
+        cx.beginPath(); cx.arc(p.x, p.y, 96 * k, 0, 7); cx.setLineDash([1, 6]); cx.strokeStyle = 'rgba(227,232,243,.08)'; cx.stroke(); cx.setLineDash([]); }
+      for (const e of this.edges) { const A = this.byId[e.a], B = this.byId[e.b]; const p = this.scr(A.x, A.y), q = this.scr(B.x, B.y); cx.strokeStyle = 'rgba(200,212,255,.22)'; cx.lineWidth = .8; cx.beginPath(); cx.moveTo(p.x, p.y); cx.quadraticCurveTo((p.x + q.x) / 2 + (q.y - p.y) * .2, (p.y + q.y) / 2 - (q.x - p.x) * .2, q.x, q.y); cx.stroke(); }
+      for (const o of this.obj) { const p = this.scr(o.x, o.y), tw = .65 + .35 * Math.sin(t / 900 + o.ph), r = o.r * Math.max(.8, Math.min(1.8, k * 1.2)), col = starColor(o.m.val), on = sel === o || hov === o;
+        const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 5); g.addColorStop(0, col); g.addColorStop(.18, col + 'aa'); g.addColorStop(1, col + '00');
+        cx.globalAlpha = (.35 + o.m.imp * .12) * tw; cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, r * 5, 0, 7); cx.fill(); cx.globalAlpha = 1;
+        cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, p.y, r * .5, 0, 7); cx.fill();
+        if (o.m.imp >= 5) { cx.strokeStyle = `rgba(255,255,255,${.5 * tw})`; cx.beginPath(); cx.moveTo(p.x - r * 3, p.y); cx.lineTo(p.x + r * 3, p.y); cx.moveTo(p.x, p.y - r * 3); cx.lineTo(p.x, p.y + r * 3); cx.stroke(); }
+        if (on) { cx.strokeStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(p.x, p.y, r + 7, 0, 7); cx.stroke(); cx.font = '11.5px "Noto Serif SC",serif'; cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(2,4,10,.9)'; const s = o.m.x.length > 16 ? o.m.x.slice(0, 16) + '…' : o.m.x; cx.strokeText(s, p.x, p.y - r - 14); cx.fillStyle = '#eef2fa'; cx.fillText(s, p.x, p.y - r - 14); cx.lineWidth = 1; } }
+    }
+    if (sel && U.drawer.isOpen()) U.drawer.line(); }
+}
+
+/* ============================== 05 MOOD ============================== */
+VIEWS.mood = () => {
+  const [y, mo] = S.calM.split('-').map(Number), m0 = mo - 1, inMonth = Object.keys(S.moods).filter(k => k.startsWith(S.calM)), dim = new Date(y, mo, 0).getDate();
+  const soFar = S.calM === TODAY.slice(0, 7) ? +TODAY.slice(8) : (S.calM < TODAY.slice(0, 7) ? dim : 0);
+  const MN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const head = U.head({no: '05', key: 'MOOD', script: ['Colour of', 'today.'], sub: 'MOOD ALMANAC', cn: '心情历', desc: `让 ${esc(S.role)} 记录此刻心情。每一天是一颗星，<br>连起来，就是这个月的样子。`, big: inMonth.length, unit: 'DAYS LOGGED', pct: soFar ? inMonth.length / soFar : 0, left: ['05', 'MOOD'], right: `${MN[m0]} · ${y}`, flip: true,
+    meta: `<span class="kv">THIS MONTH<b>${inMonth.length}</b></span><span class="kv">STREAK<b>${streak()}</b></span>`});
+  const sel = S.calSel, se = S.moods[sel], selFut = sel > TODAY;
+  const cal = U.cal({y, m: m0, today: TODAY, sel, act: 'cal-day', mark: k => S.moods[k] ? {c: MOOD[S.moods[k].m].c} : null});
+  const prevM = U.ymd(new Date(y, m0 - 1, 1)).slice(0, 7), nextM = U.ymd(new Date(y, m0 + 1, 1)).slice(0, 7);
+  const sCal = U.sec({n: '02', e: 'Almanac', c: '心情日历', d: '点一天，选一个心情，写一句感受。选中才会用那个心情的颜色轻轻染上。'}, `<div class="split wide"><div>
+      <div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:16px"><button class="ta" data-act="cal-m" data-v="${prevM}">${MN[(m0 + 11) % 12]}</button><span class="lead-it" style="font-size:24px;color:var(--sil)">${y} · ${pad(mo)}</span><button class="ta" data-act="cal-m" data-v="${nextM}" ${nextM > TODAY.slice(0, 7) ? 'disabled' : ''}>${MN[(m0 + 1) % 12]}</button></div>${cal}</div>
+    <div class="daypane"><div class="kv">${sel === TODAY ? 'TODAY' : 'SELECTED'}</div><div class="dp-n">${+sel.slice(8)}<small>${+sel.slice(5, 7)}月 · ${U.wk(sel)}</small></div>
+      ${selFut ? '<p class="note">这一天还没到。到了那天再来记吧。</p>' : `<div class="caps" style="margin:10px 0 6px">${MOODS.map(m => `<button class="cap${(ui.moodPick || (se && se.m)) === m.k ? ' on' : ''}" style="--mc:${m.c}" data-act="mood-pick" data-v="${m.k}"><i></i>${m.n}</button>`).join('')}</div>
+      <textarea class="ln" id="mood-note" rows="2" maxlength="60" placeholder="写点感受…">${esc(se ? se.n : '')}</textarea>
+      <div class="row" style="margin-top:16px;align-items:center"><button class="rb" data-act="mood-save">收好</button><span class="msg" id="mood-msg" style="margin:0">${se ? '已收好 · ' + MOOD[se.m].n : '还没记'}</span></div>`}</div></div>`);
+  const last = Object.entries(S.moods).filter(([k]) => U.days(k, TODAY) <= 30 && k <= TODAY), avg = last.length ? last.reduce((a, [, v]) => a + MOOD[v.m].v, 0) / last.length : 0;
+  const W = last.length < 4 ? ['数据不足', '再记几天，才看得出这阵子的底色。'] : avg > .55 ? ['晴', '这阵子多半是亮的，像雨后。'] : avg > .25 ? ['晴间多云', '大体温和，偶尔有一点想念。'] : avg > -.1 ? ['薄雾', '平平静静的，有些疲惫藏在里面。'] : ['小雨', '有点低，但雨总会停。'];
+  const cnt = MOODS.map(m => [m, last.filter(([, v]) => v.m === m.k).length]);
+  const sW = U.sec({n: '03', e: 'Relationship weather', c: '关系天气', side: 'r', d: '用近 30 天心情的情绪坐标，算这阵子的心情底色。切换角色时只读一次，不自动反复刷。'}, `
+    <div class="row" style="align-items:baseline;gap:20px"><span class="ph-big" style="font-size:clamp(40px,5vw,64px)">${W[0]}</span><span class="note" style="max-width:20em">${W[1]}</span></div>
+    ${U.px({id: 'mood-w', label: 'VALENCE · 低落 ← → 开心', value: Math.round((avg + 1) * 50), min: 0, max: 100, ro: true})}
+    <div class="bars">${cnt.map(([m, c]) => `<div><span style="--mc:${m.c};--w:${last.length ? c / last.length * 100 : 0}%"></span><em>${m.n}</em><b>${c}</b></div>`).join('')}</div>`);
+  const order = S.gameOrder.map(id => GAMES.find(g => g.id === id)).filter(Boolean);
+  const sG = U.sec({n: '04', e: 'Play together', c: '一起玩', side: 'w', d: '真心话、运势、骰子在这里直接玩；海龟汤、成语接龙这类会把题目带去聊天里演。拖右侧把手可以排顺序。'},
+    `<div class="games">${U.list(order, (g, i) => ({id: g.id, lit: g.k === 'save', t: esc(g.n) + (g.k === 'save' ? '<span class="kv" style="margin-left:12px;color:var(--blue)">● 进行中</span>' : ''), d: esc(g.d), body: 'game-open',
+      meta: `${g.k === 'local' ? 'HERE' : g.k === 'chat' ? 'TO CHAT' : 'SAVE ' + Math.round(g.pg * 100) + '%'}<span class="drag" data-drag="${g.id}" aria-label="拖动排序">⋮⋮</span>`}))}</div>`);
+  return head + sCal + sW + sG;
+};
+function streak(){ let n = 0, k = TODAY; if (!S.moods[k]) k = addDays(k, -1); while (S.moods[k]) { n++; k = addDays(k, -1); } return n; }
+function openGame(g, el){
+  if (g.k === 'chat') { toast(`已把「${g.n}」带去和${S.role}的聊天（演示）`); U.drawer.open({anchor: el, k: '05 · TO CHAT', t: 'To the chat', cn: esc(g.n), body: `<p>这类游戏本来就在聊天里演。发完题会把你带过去，题目是：</p><div class="q">${esc(g.pr)}</div><p class="note">演示版不发真实消息。</p>`, acts: [{l: '回到大厅', hot: true, fn: () => {}}]}); return; }
+  if (g.k === 'save') { U.drawer.open({anchor: el, k: '05 · SAVED GAME', t: 'Resume', cn: esc(g.n), body: `<p>${esc(g.d)}。重新点进只回到暂停的选择态，不重开，也不自动扣资源。</p>${U.px({id: 'g-pg', label: '进度', value: Math.round(g.pg * 100), unit: '%', ro: true})}`, onOpen: dw => U.Pixel.mount(dw), acts: [{l: '继续这一局（演示）', hot: true, fn: () => toast(`回到「${g.n}」上次暂停的地方（演示）`)}, {l: '回到大厅', fn: () => {}}]}); return; }
+  if (g.id === 'td') { let mode = 'truth'; const q = () => (mode === 'truth' ? TRUTH : DARE)[(Math.random() * 4) | 0];
+    const dw = U.drawer.open({anchor: el, k: '05 · TRUTH OR DARE', t: 'Truth or dare', cn: '真心话大冒险', body: `<div class="caps"><button class="cap on" data-m="truth">真心话</button><button class="cap" data-m="dare">大冒险</button></div><div class="q" id="td-q">${esc(q())}</div>`,
+      acts: [{l: '再来一题', hot: true, fn: d => { $('#td-q', d).textContent = q(); return false; }}, {l: '回到大厅', fn: () => {}}],
+      onOpen: d => $$('[data-m]', d).forEach(b => b.onclick = () => { mode = b.dataset.m; $$('[data-m]', d).forEach(x => x.classList.toggle('on', x === b)); $('#td-q', d).textContent = q(); })}); return; }
+  if (g.id === 'fortune') { const f = FORTUNE[Math.floor(U.hash(TODAY + S.role) * FORTUNE.length)];
+    U.drawer.open({anchor: el, k: '05 · FORTUNE', t: 'Fortune', cn: '今日运势 · ' + f[0], body: `<div class="q" style="font-size:22px;text-align:center;letter-spacing:.4em">${f[0]}</div><p style="text-align:center">${esc(f[1])}</p><p class="note" style="text-align:center">同一天、同一个角色，签是同一支。明天再来。</p>`, acts: [{l: '收下这支签', hot: true, fn: () => {}}]}); return; }
+  if (g.id === 'dice') { let busy = false; const roll = d => { if (busy) return false; busy = true; const box = $('#dice-n', d), tx = $('#dice-t', d); let i = 0; const iv = setInterval(() => { box.textContent = 1 + (Math.random() * 6 | 0); if (++i > 14) { clearInterval(iv); const n = 1 + (Math.random() * 6 | 0); box.textContent = n; tx.textContent = DICE[n]; busy = false; } }, 60); return false; };
+    U.drawer.open({anchor: el, k: '05 · DICE', t: 'Roll it', cn: '骰子任务', body: `<div class="dice"><canvas class="decor" data-seed="dice"></canvas><span id="dice-n">?</span></div><div class="q" id="dice-t" style="text-align:center">掷一下，看看今天的甜蜜指令</div>`, onOpen: d => U.decor(d), acts: [{l: '掷骰子', hot: true, fn: roll}, {l: '回到大厅', fn: () => {}}]}); }
+}
+function bindDrag(){ document.addEventListener('pointerdown', e => { const h = e.target.closest('[data-drag]'); if (!h) return; e.preventDefault(); e.stopPropagation(); const li = h.closest('.sl-i'), ol = li.parentElement; li.classList.add('dragging'); h.setPointerCapture(e.pointerId);
+  const mv = ev => { const sib = [...ol.children].find(c => c !== li && (() => { const r = c.getBoundingClientRect(); return ev.clientY > r.top && ev.clientY < r.bottom; })()); if (!sib) return; const r = sib.getBoundingClientRect(); ol.insertBefore(li, ev.clientY < r.top + r.height / 2 ? sib : sib.nextSibling); };
+  const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); li.classList.remove('dragging'); S.gameOrder = [...ol.children].map(c => c.dataset.id); save(); render(); };
+  h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf); }, true); }
+
+/* ============================== 动作表 ============================== */
+const byId = (arr, id) => arr.find(x => x.id === id);
+const val = id => ($('#' + id) || {}).value || '';
+const msg = (id, t, cls) => { const m = $('#' + id); if (m) { m.textContent = t; m.className = 'msg ' + (cls || ''); } };
+const confirm2 = (key, fn) => { if (ui.confirm === key) { ui.confirm = null; fn(); } else { ui.confirm = key; render(); setTimeout(() => { if (ui.confirm === key) { ui.confirm = null; } }, 4000); } };
+const ACT = {
+  go: el => go(el.dataset.p),
+  role: () => { S.role = ROLES[(ROLES.indexOf(S.role) + 1) % ROLES.length]; save(); $('#role-n').textContent = S.role; render(); toast(`现在和 ${S.role} 在一起`); },
+  reset: () => confirm2('reset', () => { S = seed(); save(); ui.cands = null; render(); $('#role-n').textContent = S.role; toast('演示数据已重置'); }),
+  // plan
+  'plan-toggle': el => { const x = byId(S.plan, el.closest('.sl-i').dataset.id); x.done = !x.done; save(); render(); toast(x.done ? '做完了 · 水面亮了一格' : '已撤回'); },
+  'plan-add': () => { const t = val('plan-time'), x = val('plan-text').trim(); if (!x) return msg('plan-msg', '先写一件想做的事', 'err'); if (!t) return msg('plan-msg', '选一个时间', 'err');
+    S.plan.push({id: uid(), t, x, done: false, src: '手动'}); save(); render(); toast(`已排进今天 · ${t}`); },
+  'plan-retime': el => { const inp = $(`[data-retime="${el.dataset.id}"]`); const x = byId(S.plan, el.dataset.id); if (inp && inp.value) { x.t = inp.value; save(); render(); toast('时间改好了'); } },
+  'plan-del': el => confirm2('p' + el.dataset.id, () => { S.plan = S.plan.filter(x => x.id !== el.dataset.id); save(); render(); toast('已挪出今天'); }),
+  'plan-focus': el => { const x = byId(S.plan, el.dataset.id); let td = S.todos.find(t => t.x === R_(x.x)); if (!td) { td = {id: uid(), x: R_(x.x), done: false}; S.todos.unshift(td); } S.pomo.todo = td.id; S.pomo.stage = 'plan'; save(); render(); scrollToEl($('#pomo')); toast('已挂到番茄钟上'); },
+  'plan-parse-open': () => { ui.parseOpen = !ui.parseOpen; ui.cands = null; render(); },
+  'plan-parse': () => { ui.cands = parsePlan(val('plan-parse')); const keep = val('plan-parse'); render(); const ta = $('#plan-parse'); if (ta) ta.value = keep; },
+  'plan-cand': el => { const c = ui.cands[+el.dataset.i]; c.ok = !c.ok; el.setAttribute('aria-checked', c.ok); },
+  'plan-cand-add': () => { const ok = ui.cands.filter(c => c.ok); ok.forEach(c => S.plan.push({id: uid(), t: c.t, x: c.x, done: false, src: '从规划正文解析'})); ui.cands = null; ui.parseOpen = false; save(); render(); toast(ok.length ? `排进了 ${ok.length} 件` : '一件都没勾'); },
+  'plan-cand-x': () => { ui.cands = null; render(); },
+  'cat-open': el => { const c = CATALOG[+el.dataset.i]; U.drawer.open({anchor: el, k: `01 · ${pad(+el.dataset.i + 1)}`, t: 'Shall we?', cn: c[0], body: `<p>${c[1]}。${esc(S.role)}知道这里可以做这件事，也可能自己把它排进今天。</p><label class="field"><span>什么时候</span><input class="ln time" type="time" id="cat-t" value="${nextHour()}"></label>`,
+    acts: [{l: '排进今天的时间线', hot: true, fn: d => { const t = $('#cat-t', d).value || nextHour(); S.plan.push({id: uid(), t, x: c[0] + ' · ' + c[1], done: false, src: '小世界清单'}); save(); render(); toast(`已排进今天 · ${t}`); }},
+           {l: '投成一条愿望', fn: () => { S.wishes.push({id: uid(), x: `想一起${c[0]}：${c[1]}`, type: 'free', p: 50, cost: 0, owner: '我', aud: '我和全部角色', st: 'pool'}); save(); toast('已投进许愿池'); }}, {l: '先不了', fn: () => {}}]}); },
+  'pomo-pick': el => { S.pomo.todo = el.dataset.id || null; save(); render(); },
+  'pomo-start': () => { const P = S.pomo; P.total = P.left = P.min * 60; P.endAt = Date.now() + P.left * 1000; P.run = true; P.stage = 'focus'; save(); render(); },
+  'pomo-pause': () => { const P = S.pomo; if (P.run) { P.left = (P.endAt - Date.now()) / 1000; P.run = false; } else { P.endAt = Date.now() + P.left * 1000; P.run = true; } save(); render(); },
+  'pomo-stop': () => { const P = S.pomo; if (P.run) P.left = (P.endAt - Date.now()) / 1000; P.run = false; P.stage = 'review'; save(); render(); },
+  'pomo-fast': () => { const P = S.pomo; P.left = 3; P.endAt = Date.now() + 3000; P.run = true; save(); },
+  'pomo-check': el => { ui.pomoCheck = el.getAttribute('aria-checked') !== 'true'; el.setAttribute('aria-checked', ui.pomoCheck); },
+  'pomo-save': () => { const P = S.pomo, td = S.todos.find(t => t.id === P.todo), ev = val('pomo-eval').trim(); const d = new Date();
+    P.records.unshift({id: uid(), x: td ? td.x : '', min: Math.max(1, Math.round((P.total - P.left) / 60)), at: `今天 ${pad(d.getHours())}:${pad(d.getMinutes())}`, ev});
+    if (td && ui.pomoCheck !== false) td.done = true; P.stage = 'plan'; P.left = P.total = P.min * 60; P.todo = null; ui.pomoCheck = true; save(); render(); toast('复盘存好了'); },
+  'pomo-skip': () => { const P = S.pomo; P.stage = 'plan'; P.left = P.total = P.min * 60; save(); render(); },
+  'pomo-clear': () => confirm2('clr', () => { S.pomo.records = []; save(); render(); toast('记录已清空（仅演示数据）'); }),
+  'todo-add': () => { const x = val('todo-in').trim(); if (!x) return msg('todo-msg', '先写点什么', 'err'); S.todos.unshift({id: uid(), x, done: false}); save(); render(); toast('记下了'); },
+  'todo-toggle': el => { const t = byId(S.todos, el.closest('.sl-i').dataset.id); t.done = !t.done; save(); render(); },
+  'todo-focus': el => { S.pomo.todo = el.dataset.id; S.pomo.stage = 'plan'; save(); render(); scrollToEl($('#pomo')); },
+  'todo-del': el => confirm2('t' + el.dataset.id, () => { S.todos = S.todos.filter(t => t.id !== el.dataset.id); if (S.pomo.todo === el.dataset.id) S.pomo.todo = null; save(); render(); }),
+  'todo-aware': () => { S.aware = !S.aware; save(); render(); toast(S.aware ? `${S.role} 会知道这里的待办` : `已设为私密，${S.role} 不会记住`); },
+  // wish
+  'w-type': el => { ui.wType = el.dataset.v; const keep = val('w-text'); render(); $('#w-text').value = keep; },
+  'w-aud': el => { ui.wAud = el.dataset.v; $$('[data-act="w-aud"]').forEach(b => b.classList.toggle('on', b === el)); },
+  'w-filter': el => { ui.wFilter = el.dataset.v; render(); },
+  'w-make': () => { const x = val('w-text').trim(); if (!x) return msg('w-msg', '先写下一个心愿', 'err');
+    const w = {id: uid(), x, type: ui.wType, p: ui.wP, cost: ui.wType === 'paid' ? ui.wCost : 0, owner: '我', aud: ui.wAud, st: 'pool'}; $('#w-text').value = ''; msg('w-msg', '正在落向水面……', 'ok');
+    const fin = () => { S.wishes.push(w); save(); render(); toast('你的愿望已经放进许愿池'); };
+    if (well && U.visible(well.cv)) { scrollToEl(well.box); setTimeout(() => well.drop(fin), 350); } else fin(); },
+  'w-withdraw': el => { const w = byId(S.wishes, el.dataset.id); w.st = 'returned'; save(); render(); toast('已撤回'); },
+  'w-approve': el => { const w = byId(S.drafts, el.dataset.id); S.drafts = S.drafts.filter(d => d !== w); S.wishes.push({...w, st: 'pool'}); save(); render(); toast(`已批准入池 · ${w.owner} 的愿望`); },
+  'w-return': el => { const w = byId(S.drafts, el.dataset.id); S.drafts = S.drafts.filter(d => d !== w); S.wishes.push({...w, st: 'returned'}); save(); render(); toast('这条愿望已退回，不会出现在池里'); },
+  'w-rolewish': el => { const r = el.dataset.r, arr = ROLE_WISH[r]; const x = arr[(Math.random() * arr.length) | 0];
+    S.drafts.push({id: uid(), x, type: Math.random() < .5 ? 'free' : 'paid', p: 30 + (Math.random() * 50 | 0), cost: 2, owner: r, aud: '我和全部角色'}); save(); render(); toast(`你手动让${r}许了一次愿 · 不占用 TA 的每周自主次数`); },
+  'w-auto': el => { const r = el.closest('.rit') && ROLES.find(n => el.textContent.includes(n)); if (!r) return; S.auto[r] = !S.auto[r]; save(); render(); toast(S.auto[r] ? `${r} 已开启每周自动仪式` : `${r} 已关闭每周自动许愿与自动免费捞取`); },
+  'w-fish': el => fish(el.dataset.who, !!el.dataset.free),
+  'w-earn': () => { S.riyan += 3; save(); render(); toast(`攒到了 · 现在 ${S.riyan} 个日安`); },
+  'w-rules': el => U.drawer.open({anchor: el, k: '02 · RULES', t: 'Rules', cn: '许愿规则', body: `<dl><dt>WEEKLY</dt><dd>每个角色每周可以自己许一次愿；开启自动仪式后会自己投。</dd><dt>FREE</dt><dd>七天一次免费捞取，只能捞免费愿望。</dd><dt>EXTRA</dt><dd>额外捞取花日安：自己捞 3 个，为角色捞 2 个，都不占自动次数。</dd><dt>MANUAL</dt><dd>手动让角色许愿不限次数，不占 TA 的每周自主次数，但要你批准才入池。</dd><dt>RIYAN</dt><dd>完成一次专注得 1 个日安。</dd></dl>`, acts: [{l: '知道了', hot: true, fn: () => {}}]}),
+  // days
+  'day-add': () => { const x = val('day-t').trim(), d = val('day-d'); if (!x) return msg('day-msg', '没存上：先给这一天起个名字', 'err'); if (!d) return msg('day-msg', '没存上：选一个日期', 'err');
+    S.days.push({id: uid(), x, d}); save(); render(); toast(`记下了 · ${x}`); },
+  'day-main': el => { S.days.forEach(d => d.main = d.id === el.dataset.id); save(); render(); toast('已设为主纪念日'); },
+  'day-del': el => { const d = byId(S.days, el.dataset.id); if (d.main && S.days.length > 1) return toast('主纪念日不能删，先把别的日子设为主纪念日'); confirm2('d' + el.dataset.id, () => { S.days = S.days.filter(x => x.id !== el.dataset.id); save(); render(); }); },
+  'tl-filter': el => { S.tlFilter = el.dataset.v; save(); render(); },
+  'tl-more': () => { S.tlPages = Math.min(5, S.tlPages + 1); save(); render(); toast('往回翻了一片'); },
+  'tl-fold': el => { ui.tlOpen[el.dataset.id] = !ui.tlOpen[el.dataset.id]; const it = el.closest('.tl-i'); it.classList.toggle('open', ui.tlOpen[el.dataset.id]); setTimeout(render, 700); },
+  // stars
+  'st-view': el => { S.starView = el.dataset.v; save(); render(); },
+  'map-zoom': el => { if (!mapInst) return; const v = +el.dataset.v; if (!v) mapInst.fit(); else mapInst.zoom(v); },
+  'st-node': el => { if (S.starView !== 'rel') { S.starView = 'rel'; render(); } scrollToEl($('[data-map]')); setTimeout(() => mapInst && mapInst.focus(el.dataset.id), 300); },
+  'st-mem': el => { if (S.starView !== 'mem') { S.starView = 'mem'; render(); } scrollToEl($('[data-map]')); setTimeout(() => mapInst && mapInst.focus(el.dataset.id), 300); },
+  // mood
+  'cal-m': el => { S.calM = el.dataset.v; const k = S.calM + '-01'; S.calSel = S.calM === TODAY.slice(0, 7) ? TODAY : k; ui.moodPick = null; save(); render(); },
+  'cal-day': el => { S.calSel = el.dataset.day; ui.moodPick = null; save(); render(); },
+  'mood-pick': el => { ui.moodPick = el.dataset.v; $$('[data-act="mood-pick"]').forEach(b => b.classList.toggle('on', b === el)); },
+  'mood-save': () => { const m = ui.moodPick || (S.moods[S.calSel] || {}).m; if (!m) return msg('mood-msg', '先选一个心情', 'err'); const n = val('mood-note').trim(); msg('mood-msg', '收纳中……');
+    setTimeout(() => { S.moods[S.calSel] = {m, n}; ui.moodPick = null; save(); render(); toast(`已收好 · ${MOOD[m].n}`); }, 420); },
+  'game-open': el => { const g = GAMES.find(x => x.id === el.closest('.sl-i').dataset.id); if (g) openGame(g, el); } };
+
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const f = ACT[el.dataset.act]; if (f) { if (el.tagName === 'A') e.preventDefault(); f(el, e); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#plan-text')) ACT['plan-add'](); if (e.key === 'Enter' && e.target.matches('#todo-in')) ACT['todo-add'](); if (e.key === 'Enter' && e.target.matches('#day-t')) ACT['day-add'](); });
+addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(() => { const el = $('#pg-' + cur); if (el) U.cal.link(el); }, 150); });
+
+/* ============================== 启动 ============================== */
+function boot(){
+  $('#tabs').innerHTML = PAGES.map(p => `<button class="tab" data-act="go" data-p="${p.k}"><i>${p.no}</i><b>${p.en}</b><span>${p.cn}</span></button>`).join('');
+  $('#role-n').textContent = S.role; U.stage(); U.fold.init(); bindDrag();
+  const q = new URLSearchParams(location.search).get('p'); go((location.hash || '').slice(1) || q || 'plan', true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const el = $('#pg-' + cur); if (el) U.cal.link(el); });
+}
+window.OP3 = {go, get S(){ return S; }, render, ACT};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+<script>
+/* FALL_MERIDIAN_CLEAR_OMBRE_RAYTRACED_SAPPHIRE_V2
+   100% Ported from Lapis/public/abyssal/index.html (Meridian S1 + Sanctuary 03B Clear Ombre Gradient Crystal):
+   - Brilliant Star/Kite/Pavilion Hulls + Step-Cut Hulls with Exact 3D Facet Crease Bevels (`hCrease`)
+   - Light-to-Deep Translucent Ombre Beer-Lambert Gradient (`#a8c8ff` icy clear -> `#4268f6` vivid cornflower -> `#1a2b96` deep royal sapphire)
+   - `thinClear` translucent crystal windows + 240-exp diamond fire pinpoints + `1/2.4` sRGB gamma encoding
+   - Subtle Meridian right-edge crystal micro-shimmer + upper-left star-flare glint (<40ms D3D11 compile!) */
+window.createFallRaytracedSapphireRenderer = function (canvas, opts) {
+  opts = opts || {};
+  var gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
+  if (!gl) return null;
+
+  function planesFromTriangles(tris) {
+    var verts = [];
+    var normals = [];
+    for (var ti = 0; ti < tris.length; ti++) {
+      var a = tris[ti][0], b = tris[ti][1], c = tris[ti][2];
+      verts.push(a, b, c);
+      var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+      var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+      var nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      var l = Math.hypot(nx, ny, nz);
+      if (l < 1e-6) continue;
+      nx /= l; ny /= l; nz /= l;
+      var mx = (a[0]+b[0]+c[0])/3, my = (a[1]+b[1]+c[1])/3, mz = (a[2]+b[2]+c[2])/3;
+      if (nx*mx + ny*my + nz*mz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      var dup = false;
+      for (var k = 0; k < normals.length; k++) {
+        if (normals[k][0]*nx + normals[k][1]*ny + normals[k][2]*nz > 0.9985) { dup = true; break; }
+      }
+      if (!dup) normals.push([nx, ny, nz]);
+    }
+    var flat = new Float32Array(72 * 4);
+    var count = Math.min(72, normals.length);
+    for (var ni = 0; ni < count; ni++) {
+      var n = normals[ni], maxW = -1e9;
+      for (var vi = 0; vi < verts.length; vi++) {
+        var d = n[0]*verts[vi][0] + n[1]*verts[vi][1] + n[2]*verts[vi][2];
+        if (d > maxW) maxW = d;
+      }
+      flat[ni*4] = n[0]; flat[ni*4+1] = n[1]; flat[ni*4+2] = n[2]; flat[ni*4+3] = maxW;
+    }
+    return { planes: flat, count: count };
+  }
+
+  // Authentic Meridian Chamfered-Square Asscher/Cushion Hull WITH Multi-Tier Crown Bevels + TIR Cross-Kite Pavilion Mirrors!
+  // Gives Meridian's crisp chamfered-square jewel silhouette (NEVER a round 16-sided ball!) while refracting rich geometric crystal facets inside the table!
+  function buildMeridianCushionHull(hx, hy, cutAmt, tS, hcS, pdS) {
+    var gb = 0.030;
+    function octRing(scale, z) {
+      var sx = hx * scale, sy = hy * scale, c = cutAmt * scale;
+      return [
+        [ sx - c,  sy, z], [ sx,  sy - c, z],
+        [ sx, -sy + c, z], [ sx - c, -sy, z],
+        [-sx + c, -sy, z], [-sx, -sy + c, z],
+        [-sx,  sy - c, z], [-sx + c,  sy, z]
+      ];
+    }
+    var rTable = octRing(tS, hcS);
+    var rC1    = octRing(tS + 0.34 * (1 - tS), gb + 0.72 * (hcS - gb));
+    var rC2    = octRing(tS + 0.68 * (1 - tS), gb + 0.38 * (hcS - gb));
+    var rGTop  = octRing(1.00, gb);
+    var rGBot  = octRing(1.00, -gb);
+    var rP1    = octRing(0.70, -gb - 0.36 * (pdS - gb));
+    // Rotated star-kite lower pavilion ring (creates crisp geometric X-star internal refraction inside the square table!)
+    var rPKite = [];
+    for (var k = 0; k < 8; k++) {
+      var a = (k + 0.5) * (Math.PI * 0.25);
+      rPKite.push([Math.cos(a) * hx * 0.40, Math.sin(a) * hy * 0.40, -gb - 0.70 * (pdS - gb)]);
+    }
+    var topC = [0, 0, hcS], culet = [0, 0, -pdS];
+    var rings = [rTable, rC1, rC2, rGTop, rGBot, rP1];
+    var tris = [];
+    for (var p = 0; p < 8; p++) tris.push([topC, rTable[p], rTable[(p+1)%8]]);
+    for (var r = 0; r < rings.length - 1; r++) {
+      for (var j = 0; j < 8; j++) {
+        var j1 = (j + 1) % 8;
+        tris.push([rings[r][j], rings[r+1][j], rings[r+1][j1]]);
+        tris.push([rings[r][j], rings[r+1][j1], rings[r][j1]]);
+      }
+    }
+    for (var m = 0; m < 8; m++) {
+      var m1 = (m + 1) % 8;
+      var mp = (m + 7) % 8;
+      tris.push([rP1[m], rPKite[m], rP1[m1]]);
+      tris.push([rP1[m], rPKite[mp], rPKite[m]]);
+      tris.push([rPKite[m], culet, rPKite[m1]]);
+    }
+    return planesFromTriangles(tris);
+  }
+
+  var CUT_PRESETS = [
+    buildMeridianCushionHull(0.88, 0.88, 0.16, 0.50, 0.38, 1.06),    // 0: Meridian 1:1 Chamfered-Square Asscher Sapphire
+    buildMeridianCushionHull(0.78, 0.96, 0.18, 0.52, 0.38, 1.08),    // 1: Meridian Architectural Emerald Step-Cut
+    buildMeridianCushionHull(0.90, 0.84, 0.17, 0.49, 0.37, 1.05),    // 2: Meridian Oblique Royal Cushion
+    buildMeridianCushionHull(0.86, 0.86, 0.22, 0.48, 0.39, 1.06)     // 3: Meridian Octagonal Asscher Jewel
+  ];
+
+  var VS = `#version 300 es
+  layout(location=0) in vec2 aQ;
+  out vec2 vUv;
+  void main(){ vUv = aQ * 0.5 + 0.5; gl_Position = vec4(aQ, 0.0, 1.0); }`;
+
+  var FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform vec2 uGemCtr;
+  uniform float uGemRad;
+  uniform mat3 uRot;
+  uniform vec4 uPlanes[72];
+  uniform int uPlaneCount;
+  uniform float uArcAlpha;
+  uniform float uGemAlpha;
+  out vec4 fragColor;
+
+  float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+  // Exact Sanctuary 03B + Meridian High-Contrast Studio with Crystal-Clear Windows & 240-Exp Pinpoint Fire:
+  float lumEnv(vec3 dLocal) {
+    vec3 dl = normalize(dLocal);
+    vec3 d  = normalize(uRot * dl);
+    float lum = mix(0.016, 0.058, clamp(d.y * 0.5 + 0.5, 0.0, 1.0));
+    lum += 4.35 * smoothstep(0.79, 0.97, dot(d, normalize(vec3(-0.46,  0.72,  0.52))));
+    lum += 3.05 * smoothstep(0.81, 0.97, dot(d, normalize(vec3( 0.62,  0.48,  0.62))));
+    lum += 2.75 * smoothstep(0.79, 0.96, dot(d, normalize(vec3(-0.86,  0.14,  0.49))));
+    lum += 4.75 * smoothstep(0.74, 0.96, dot(d, normalize(vec3(-0.38, -0.58, -0.72))));
+    lum += 3.70 * smoothstep(0.76, 0.96, dot(d, normalize(vec3( 0.44, -0.48, -0.76))));
+    float az = abs(dl.z);
+    lum += 2.45 * smoothstep(0.57, 0.63, az) * (1.0 - smoothstep(0.66, 0.71, az))
+         + 1.90 * smoothstep(0.82, 0.86, az) * (1.0 - smoothstep(0.89, 0.93, az));
+    float negFlag = smoothstep(0.34, 0.78, dot(d, normalize(vec3( 0.62, -0.22,  0.75)))) * 0.78
+                  + smoothstep(0.46, 0.85, dot(d, normalize(vec3(-0.18,  0.24, -0.95)))) * 0.58;
+    lum *= (1.0 - clamp(negFlag, 0.0, 0.78));
+    float p1 = pow(max(dot(d, normalize(vec3( 0.48,  0.64,  0.60))), 0.0), 220.0);
+    float p2 = pow(max(dot(d, normalize(vec3(-0.48, -0.52, -0.70))), 0.0), 220.0);
+    float p3 = pow(max(dot(d, normalize(vec3(-0.26,  0.34,  0.90))), 0.0), 180.0);
+    lum += 8.2 * (p1 + p2 * 0.92 + p3 * 0.70);
+    return lum;
+  }
+
+  float schlick(vec3 ray, vec3 n, float ior) {
+    float r0 = (1.0 - ior) / (1.0 + ior); r0 *= r0;
+    return clamp(r0 + (1.0 - r0) * pow(1.0 - max(dot(-ray, n), 0.0), 5.0), 0.0, 0.68);
+  }
+
+  // Single Shared uPlanes Slab Function returning exact 3D facet ridge crease distance (hCrease):
+  bool traceHullSlab(vec3 roH, vec3 rdH, out float cTN, out float cTF, out vec3 cNN, out vec3 cNF, out float hCrease) {
+    cTN = -1e9; float cTN2 = -1e9; cTF = 1e9;
+    float cDen2 = -1.0, cDenF = 1.0;
+    cNN = vec3(0.0, 0.0, 1.0); cNF = vec3(0.0, 0.0, -1.0);
+    hCrease = 1e9;
+    for (int i = 0; i < 72; i++) {
+      if (i >= uPlaneCount) break;
+      vec4 pl = uPlanes[i];
+      float denom = dot(pl.xyz, rdH);
+      float side  = dot(pl.xyz, roH) - pl.w;
+      if (abs(denom) < 1e-6) {
+        if (side > 0.0) return false;
+      } else {
+        float t = -side / denom;
+        if (denom < 0.0) {
+          if (t > cTN) {
+            if (dot(pl.xyz, cNN) < 0.996) { cTN2 = cTN; cDen2 = denom; }
+            cTN = t; cNN = pl.xyz;
+          } else if (t > cTN2 && dot(pl.xyz, cNN) < 0.996) {
+            cTN2 = t; cDen2 = denom;
+          }
+        } else {
+          if (t < cTF) { cTF = t; cNF = pl.xyz; cDenF = denom; }
+        }
+        if (cTN > cTF) return false;
+      }
+    }
+    if (cTF < cTN || cTF <= 0.0) return false;
+    float crCrown = (cTN2 > -1e8) ? ((cTN - cTN2) * abs(cDen2)) : 1e9;
+    hCrease = min(crCrown, (cTF - cTN) * abs(cDenF));
+    return true;
+  }
+
+  vec4 evalGemRay(vec2 fragPx, mat3 rotW2L, out vec2 topLeftFacetGlint) {
+    topLeftFacetGlint = vec2(0.0);
+    vec2 ctrPx = uGemCtr * uRes;
+    vec2 localXY = (fragPx - ctrPx) / max(12.0, uGemRad);
+    if (dot(localXY, localXY) > 4.80) return vec4(0.0);
+
+    vec3 roW = vec3(localXY * 1.52, 3.4);
+    vec3 rdW = normalize(vec3(-localXY * 0.14, -1.0));
+    vec3 ro = rotW2L * roW;
+    vec3 rd = normalize(rotW2L * rdW);
+
+    float tN, tF, minCrease;
+    vec3 nN, nF;
+    if (!traceHullSlab(ro, rd, tN, tF, nN, nF, minCrease)) return vec4(0.0);
+
+    tN = max(tN, 0.0);
+    vec3 entryPos = ro + rd * tN;
+    vec3 entryW   = uRot * entryPos;
+    vec3 wN       = normalize(uRot * nN);
+    vec3 rDir     = reflect(rd, nN);
+    vec3 wR       = normalize(uRot * rDir);
+
+    float rEnv = lumEnv(rDir);
+    float tableGlint = pow(max(dot(wR, normalize(vec3(-0.34, 0.74, 0.58))), 0.0), 38.0) * 2.55
+                     + pow(max(dot(wR, normalize(vec3( 0.56, 0.42, 0.71))), 0.0), 50.0) * 1.75;
+    vec3 reflected = vec3(rEnv * 0.88 + tableGlint) * vec3(0.86, 0.93, 1.00);
+
+    float uIor = 1.77;
+    float sp   = 0.048 * 0.58;
+    float uPathMul = 0.74;
+    vec3 ray = refract(rd, nN, 1.0 / uIor);
+    vec3 col;
+
+    // Crystal-Clear Light-to-Deep Diagonal Ombre Beer-Lambert Gradient (1:1 Matched to Homepage Meridian!):
+    // Upper-left / upper-right clear facets = crystal-clear icy cornflower-periwinkle (#8ab4ff -> #4f76f8),
+    // Lower-left / inner trenches = vivid deep Royal Kashmir Sapphire (#263ec8 -> #121c78) — NEVER pale white ball, NEVER murky black!
+    float vGrad = smoothstep(-0.68, 0.68, entryW.y * 0.62 + entryW.x * 0.56);
+    vec3 uAbsorbDeep  = vec3(3.05, 1.96, 0.22);
+    vec3 uAbsorbClear = vec3(1.08, 0.62, 0.09);
+    vec3 absEff = mix(uAbsorbDeep, uAbsorbClear, vGrad);
+
+    if (dot(ray, ray) < 1e-8) {
+      col = reflected;
+    } else {
+      vec3 pos = entryPos;
+      vec3 transmitted = vec3(0.0);
+      float pathLen = 0.0;
+      vec3 dispAx = normalize(cross(rd, nN) + vec3(0.0, 0.001, 0.001));
+      vec3 finalExitRay = vec3(0.0);
+      vec3 firstPavN = vec3(0.0, 0.0, -1.0);
+      int exitMode = 0;
+
+      for (int b = 0; b < 3; b++) {
+        vec3 o = pos + ray * 0.002;
+        float eN, eF, dCr; vec3 dNN, outN;
+        if (!traceHullSlab(o, ray, eN, eF, dNN, outN, dCr)) break;
+        if (b == 0) firstPavN = outN;
+        pathLen += eF;
+        vec3 exitPos = o + ray * eF;
+        vec3 exitRay = refract(ray, -outN, uIor);
+        if (dot(exitRay, exitRay) > 1e-8) { finalExitRay = exitRay; exitMode = 1; break; }
+        ray = reflect(ray, outN);
+        pos = exitPos;
+        if (b == 2) exitMode = 2;
+      }
+
+      float paleTint = clamp(1.0 - absEff.r / 3.15, 0.0, 1.0);
+      if (exitMode == 1) {
+        vec3 envRgb = vec3(
+          lumEnv(normalize(finalExitRay - dispAx * sp)),
+          lumEnv(finalExitRay),
+          lumEnv(normalize(finalExitRay + dispAx * sp))
+        );
+        vec3 beer = exp(-absEff * (pathLen + 0.12) * uPathMul);
+        float thinClear = pow(exp(-pathLen * 1.45), 1.30) * smoothstep(0.08, 0.84, -finalExitRay.z);
+        vec3 clearCol = mix(vec3(0.08, 0.19, 0.86), vec3(0.38, 0.58, 0.98), paleTint);
+        transmitted = envRgb * beer + clearCol * thinClear * 0.42;
+      } else if (exitMode == 2) {
+        transmitted = vec3(lumEnv(ray) + 0.16) * exp(-absEff * (pathLen + 0.16) * uPathMul) * 1.04;
+      }
+
+      // Crisp 3D Pavilion Facet Reflection Hierarchy visible through the central square Table (prevents flat solid table!):
+      float isTable = step(0.96, nN.z);
+      vec3 pavNW = normalize(uRot * firstPavN);
+      float pavKeyA = clamp(dot(normalize(pavNW.xy + vec2(1e-5)), normalize(vec2(-0.58,  0.81))) * 0.5 + 0.5, 0.0, 1.0);
+      float pavKeyB = clamp(dot(normalize(pavNW.xy + vec2(1e-5)), normalize(vec2( 0.68, -0.73))) * 0.5 + 0.5, 0.0, 1.0);
+      float pavStepTier = smoothstep(0.52, 0.84, abs(firstPavN.z));
+      float pavFacetLum = mix(
+        mix(0.10, 0.95, pow(pavKeyA, 1.85)),
+        mix(0.05, 0.78, pow(pavKeyB, 2.10)),
+        pavStepTier
+      );
+      vec3 tableCrystal = mix(
+        vec3(0.008, 0.022, 0.145),
+        mix(vec3(0.10, 0.24, 0.90), vec3(0.42, 0.64, 1.00), vGrad),
+        pavFacetLum
+      );
+      transmitted = mix(transmitted, transmitted * 0.52 + tableCrystal * 0.82, isTable * 0.78);
+
+      vec3 floorCol = mix(vec3(0.004, 0.012, 0.082), vec3(0.026, 0.058, 0.215), paleTint);
+      transmitted = max(transmitted, floorCol);
+
+      // Razor-sharp 3D facet ridge bevel glints + glassy sky Fresnel (shadow-gated so dark moats stay deep)!
+      float bevel = exp(-max(minCrease, 0.0) * 145.0);
+      float keyFace = max(0.0, dot(wN, normalize(vec3(-0.44, 0.72, 0.54))));
+      float ndv = max(dot(-rd, nN), 0.0);
+      float shadowGate = 0.20 + 0.80 * smoothstep(0.04, 0.42, transmitted.b);
+      float f = clamp(schlick(rd, nN, uIor) * 0.44 * shadowGate, 0.0, 0.68);
+      col = mix(transmitted, reflected, f);
+      col += vec3(0.48, 0.68, 1.42) * bevel * (0.10 + 0.58 * pow(keyFace, 1.6));
+      col += mix(vec3(0.14, 0.30, 1.12), vec3(0.42, 0.64, 1.32), vGrad) * pow(1.0 - ndv, 3.6) * (0.16 + 0.24 * shadowGate);
+    }
+
+    // Calibrated Meridian Exposure + Hue-Preserving Tone-Map + Crisp Specular Spark + 1/2.4 sRGB Gamma!
+    col *= 1.24;
+    float lumC = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    float lumM = lumC / (1.0 + lumC * 0.48);
+    vec3 base  = col * (lumM / max(lumC, 1e-4));
+    float spark = smoothstep(2.25, 4.65, lumC);
+    vec3 lin = clamp(mix(base, vec3(0.90, 0.96, 1.00), spark * 0.65), 0.0, 1.0);
+    vec3 srgb = mix(lin * 12.92, pow(lin, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), lin));
+    return vec4(srgb, 1.0);
+  }
+
+  void main() {
+    vec2 fragPx = vUv * uRes;
+    vec2 ctrPx  = uGemCtr * uRes;
+    mat3 rotW2L = transpose(uRot);
+
+    // 1. Hair-thin 0.5px tilted cold-silver meridian astrolabe arc + traveling specular pulse
+    vec3 bgAcc = vec3(0.0);
+    float bgA = 0.0;
+    if (uArcAlpha > 0.01) {
+      vec2 dp = fragPx - ctrPx;
+      float ca = cos(-0.32), sa = sin(-0.32);
+      vec2 rp = vec2(dp.x * ca - dp.y * sa, dp.x * sa + dp.y * ca);
+      vec2 ell = vec2(rp.x / (uGemRad * 2.12), rp.y / (uGemRad * 0.70));
+      float rEll = length(ell);
+      float dPx = abs(rEll - 1.0) * uGemRad * 1.15;
+      float arcLine = exp(-dPx * dPx * 1.45);
+      float ang = atan(ell.y, ell.x);
+      float pulse = pow(0.5 + 0.5 * cos(ang - uTime * 0.85), 18.0);
+      float arcLum = arcLine * (0.28 + 0.68 * pulse) * uArcAlpha;
+      float behindMask = smoothstep(uGemRad * 0.72, uGemRad * 1.05, length(dp));
+      arcLum *= mix(0.22, 1.0, behindMask);
+      bgAcc += mix(vec3(0.62, 0.76, 1.00), vec3(0.94, 0.98, 1.00), pulse) * arcLum;
+      bgA = clamp(arcLum, 0.0, 1.0);
+    }
+
+    // 2. 2x2 Rotated-Grid Subpixel Supersampling (RGSS)
+    vec2 g0, g1, g2, g3;
+    vec4 s0 = evalGemRay(fragPx + vec2(-0.375,  0.125), rotW2L, g0);
+    vec4 s1 = evalGemRay(fragPx + vec2( 0.125,  0.375), rotW2L, g1);
+    vec4 s2 = evalGemRay(fragPx + vec2( 0.375, -0.125), rotW2L, g2);
+    vec4 s3 = evalGemRay(fragPx + vec2(-0.125, -0.375), rotW2L, g3);
+    float sumA = s0.a + s1.a + s2.a + s3.a;
+    float cov = (sumA * 0.25) * uGemAlpha;
+    vec3 gemRgb = (s0.rgb * s0.a + s1.rgb * s1.a + s2.rgb * s2.a + s3.rgb * s3.a) / max(1e-4, sumA);
+
+    // 3. Subtle Meridian Right-Edge Translucent Micro-Crystal Shimmer & Upper-Left Diamond Star-Flare (when uArcAlpha > 0.15)
+    vec3 fxRgb = vec3(0.0);
+    float fxA = 0.0;
+    if (uGemRad > 24.0) {
+      vec2 rel = (fragPx - ctrPx) / uGemRad;
+      // Crisp 4-point jewelry star flare on upper-left crown bevel (just like Meridian!)
+      vec2 dSt = rel - vec2(-0.34, 0.36);
+      float tw = 0.86 + 0.14 * sin(uTime * 0.62);
+      float stFlare = (exp(-abs(dSt.y) * 46.0) * smoothstep(0.28, 0.0, abs(dSt.x))
+                     + exp(-abs(dSt.x) * 46.0) * smoothstep(0.28, 0.0, abs(dSt.y))
+                     + exp(-dot(dSt, dSt) * 1100.0)) * tw * 0.78 * uGemAlpha;
+      fxRgb += vec3(0.92, 0.97, 1.00) * stFlare;
+      fxA = clamp(fxA + stFlare * 0.85, 0.0, 1.0);
+
+      // Sparse facet-coupled translucent micro-crystal crumbs drifting gently OUTSIDE the right rim (cov < 0.08 so NEVER drawn over central table!)
+      if (cov < 0.08 && rel.x > 0.65 && rel.x < 1.85 && abs(rel.y) < 0.80) {
+        float cellPx = max(3.5, uGemRad * 0.085);
+        vec2 cid = floor((fragPx - ctrPx) / cellPx);
+        vec2 cuv = fract((fragPx - ctrPx) / cellPx) - 0.5;
+        float seed = h21(cid + vec2(floor(uTime * 0.16), 3.7));
+        float reach = exp(-(rel.x - 0.78) * 2.3) * exp(-abs(rel.y) * 2.5);
+        if (seed < reach * 0.24) {
+          float sq = 1.0 - smoothstep(0.24, 0.34, max(abs(cuv.x), abs(cuv.y)));
+          vec3 crCol = mix(vec3(0.30, 0.52, 0.96), vec3(0.74, 0.88, 1.00), h21(cid * 2.3));
+          float crA = sq * (0.42 + 0.42 * reach) * uGemAlpha * clamp(uArcAlpha + 0.20, 0.0, 1.0);
+          fxRgb += crCol * crA;
+          fxA = clamp(fxA + crA, 0.0, 1.0);
+        }
+      }
+    }
+
+    // Soft clear cornflower ambient aura behind crystal
+    float dAura = length(fragPx - ctrPx) / max(16.0, uGemRad * 1.85);
+    float aura = exp(-dAura * dAura * 2.2) * 0.24 * uGemAlpha;
+    vec3 auraRgb = vec3(0.14, 0.26, 0.68) * aura;
+
+    vec3 outRgb = auraRgb + bgAcc * (1.0 - cov) + gemRgb * cov + fxRgb;
+    float outA  = clamp(aura + bgA * (1.0 - cov) + cov + fxA * (1.0 - cov * 0.5), 0.0, 1.0);
+    fragColor = vec4(clamp(outRgb, 0.0, 1.0), outA);
+  }`;
+
+  function compile(type, src) {
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
+  }
+  var prg = gl.createProgram();
+  gl.attachShader(prg, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prg, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prg);
+
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  var qb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  var uLoc = {
+    uRes: gl.getUniformLocation(prg, 'uRes'),
+    uTime: gl.getUniformLocation(prg, 'uTime'),
+    uGemCtr: gl.getUniformLocation(prg, 'uGemCtr'),
+    uGemRad: gl.getUniformLocation(prg, 'uGemRad'),
+    uRot: gl.getUniformLocation(prg, 'uRot'),
+    uPlanes: gl.getUniformLocation(prg, 'uPlanes[0]'),
+    uPlaneCount: gl.getUniformLocation(prg, 'uPlaneCount'),
+    uArcAlpha: gl.getUniformLocation(prg, 'uArcAlpha'),
+    uGemAlpha: gl.getUniformLocation(prg, 'uGemAlpha')
+  };
+
+  function rotMat3(rx, ry, rz) {
+    var cx = Math.cos(rx), sx = Math.sin(rx);
+    var cy = Math.cos(ry), sy = Math.sin(ry);
+    var cz = Math.cos(rz), sz = Math.sin(rz);
+    var m00 = cz*cy, m01 = sz*cy, m02 = -sy;
+    var m10 = cz*sy*sx - sz*cx, m11 = sz*sy*sx + cz*cx, m12 = cy*sx;
+    var m20 = cz*sy*cx + sz*sx, m21 = sz*sy*cx - cz*sx, m22 = cy*cx;
+    return new Float32Array([m00, m01, m02, m10, m11, m12, m20, m21, m22]);
+  }
+
+  return {
+    render: function (state) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(16, Math.round((state.width || rect.width || 360) * dpr));
+      var h = Math.max(16, Math.round((state.height || rect.height || 192) * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      var cut = CUT_PRESETS[(state.cutIdx || 0) % CUT_PRESETS.length];
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(prg);
+      gl.uniform2f(uLoc.uRes, w, h);
+      gl.uniform1f(uLoc.uTime, state.time || 0);
+      gl.uniform2f(uLoc.uGemCtr, state.cx != null ? state.cx : 0.5, state.cy != null ? state.cy : 0.5);
+      gl.uniform1f(uLoc.uGemRad, (state.radPx || 44) * dpr);
+      gl.uniformMatrix3fv(uLoc.uRot, false, rotMat3(state.rx || 0.18, state.ry || 0.0, state.rz || 0.785));
+      gl.uniform4fv(uLoc.uPlanes, cut.planes);
+      gl.uniform1i(uLoc.uPlaneCount, cut.count);
+      gl.uniform1f(uLoc.uArcAlpha, state.arcAlpha != null ? state.arcAlpha : 1.0);
+      gl.uniform1f(uLoc.uGemAlpha, state.gemAlpha != null ? state.gemAlpha : 1.0);
+      gl.bindVertexArray(vao);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  };
+};
+
+(function(){
+  var sapRenderer = null, sapCv = null, t0 = performance.now();
+  function ensurePhSapphire() {
+    var ph = document.querySelector('.ph');
+    if (!ph) return;
+    if (!sapCv || !ph.contains(sapCv)) {
+      sapCv = document.createElement('canvas');
+      sapCv.id = 'kitSapGl';
+      ph.appendChild(sapCv);
+      sapRenderer = window.createFallRaytracedSapphireRenderer ? window.createFallRaytracedSapphireRenderer(sapCv) : null;
+    }
+  }
+  function loop(now) {
+    ensurePhSapphire();
+    if (sapRenderer && sapCv) {
+      var t = (now - t0) * 0.001;
+      sapRenderer.render({
+        width: 132, height: 132, time: t,
+        cx: 0.50, cy: 0.50, radPx: 33, cutIdx: 0,
+        rx: 0.16 + Math.sin(t * 0.6) * 0.08,
+        ry: Math.sin(t * 0.45) * 0.25,
+        rz: 0.785 + Math.cos(t * 0.35) * 0.06,
+        arcAlpha: 0.82, gemAlpha: 1.0
+      });
+    }
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('scroll', function(){
+    if (window.__kitLockCompact) return;
+    document.body.classList.toggle('kit-compact', window.scrollY > 72);
+  }, { passive: true });
+
+  window.__pgyStepInnerBack = function() {
+    var openDw = document.querySelector('.dw.on');
+    if (openDw) {
+      var cls = openDw.querySelector('[data-dw-close], .dw-x');
+      if (cls) cls.click(); else openDw.classList.remove('on');
+      return true;
+    }
+    return false;
+  };
+
+  window.__setKitCompact = function(on) {
+    window.__kitLockCompact = !!on;
+    document.body.classList.toggle('kit-compact', !!on);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ requestAnimationFrame(loop); });
+  else requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

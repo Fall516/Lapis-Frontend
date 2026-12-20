@@ -1,0 +1,89 @@
+/* Use the existing status border. The chat header has a separate safe-area contract. */
+html.skin-starline .app-status-bar {
+  border-bottom-color: var(--color-dock-border);
+  color: var(--color-brown-light);
+}
+
+html.skin-starline .chat-drawer-left {
+  border-inline-end: 1px solid var(--color-dock-border);
+}
+
+html.skin-starline .chat-drawer-right {
+  border-inline-start: 1px solid var(--color-dock-border);
+}
+
+html.skin-starline :is(.page-card, .space-card, .stat-card, .glass-card, .glass-v4) {
+  background-image: none !important;
+}
+
+/* Outline only the editor; the floating input wrapper stays transparent. */
+html.skin-starline .chat-composer-editor:not(:focus-within) {
+  border-color: var(--color-dock-border);
+}
+
+/* Corner star: concave four-point shape via mask; the halo lives on ::before because a mask
+   would clip any glow drawn on the star itself. Both stay static when motion is disabled. */
+html.skin-starline:not(.pgy-launching) .app-status-bar::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: calc(0.42rem - 1.5px);
+  width: 11px;
+  height: 11px;
+  background-color: var(--color-star-decor);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.8 7.4 16.6 11.2 24 12C16.6 12.8 12.8 16.6 12 24C11.2 16.6 7.4 12.8 0 12C7.4 11.2 11.2 7.4 12 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.8 7.4 16.6 11.2 24 12C16.6 12.8 12.8 16.6 12 24C11.2 16.6 7.4 12.8 0 12C7.4 11.2 11.2 7.4 12 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.6;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+html.skin-starline:not(.pgy-launching) .app-status-bar::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: calc(max(1rem, env(safe-area-inset-right)) - 6.5px);
+  inset-block-end: calc(0.42rem - 8px);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-star-decor) 42%, transparent) 0, transparent 66%);
+  opacity: 0;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+/* Brown glow reads as a grey smudge on the cream day bar; keep it fainter by day. */
+html.skin-starline:not(.dark, .pgy-launching) .app-status-bar::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-star-decor) 24%, transparent) 0, transparent 62%);
+}
+
+/* The open nav orb fades the status bar's children to a clean band; pseudo-elements must follow. */
+html.skin-starline.compact-nav-open .app-status-bar::before,
+html.skin-starline.compact-nav-open .app-status-bar::after {
+  opacity: 0 !important;
+  transition: opacity 200ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.skin-starline:not(.pgy-launching, .motion-off) .app-status-bar::after {
+    animation: starline-glint 6.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    will-change: opacity, transform;
+  }
+  html.skin-starline:not(.pgy-launching, .motion-off) .app-status-bar::before {
+    animation: starline-halo 6.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    will-change: opacity, transform;
+  }
+}
+
+/* Long rest, then one soft glint: brighten, swell, turn a little, settle back. */
+@keyframes starline-glint {
+  0%, 48%, 100% { opacity: 0.5; transform: scale(0.84) rotate(0deg); }
+  62% { opacity: 1; transform: scale(1.14) rotate(14deg); }
+  78% { opacity: 0.68; transform: scale(0.94) rotate(4deg); }
+}
+
+@keyframes starline-halo {
+  0%, 50%, 100% { opacity: 0; transform: scale(0.55); }
+  63% { opacity: 0.9; transform: scale(1); }
+  84% { opacity: 0; transform: scale(1.35); }
+}

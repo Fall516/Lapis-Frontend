@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#03050a"/>
+  <g transform="translate(32 32) rotate(-18)">
+    <polygon points="0,-19 17,-4 6,18 -17,6" fill="#121968"/>
+    <polygon points="0,-19 17,-4 4,-2 -9,-11" fill="#4558d8"/>
+    <polygon points="-9,-11 4,-2 -4,10 -17,6" fill="#242e7d"/>
+    <polygon points="4,-2 17,-4 6,18 -4,10" fill="#2e388e"/>
+    <polygon points="-5,-8 6,-4 2,7 -9,3" fill="#3b44b3" stroke="#9ec0ff" stroke-width="0.7"/>
+  </g>
+  <rect x="46" y="43" width="2.6" height="2.6" fill="#244ad8"/>
+  <rect x="51" y="47" width="2" height="2" fill="#4558d8"/>
+  <circle cx="49" cy="38" r="0.9" fill="#eef5ff"/>
+</svg>

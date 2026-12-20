@@ -1,0 +1,165 @@
+/* 一一一〇批·全站搜索框统一外观（components/SearchField.tsx）。
+   只用主题令牌（--color-card-bg / brown / brown-light / accent），各主题与韩系 ins 换色后自动跟随；
+   不用整层透明度淡化文字，输入字与占位字始终读主题墨色。
+   与弹窗/抽屉里 input 的 !important 玻璃底同层级竞争：胶囊自身是玻璃，里面的 input 必须透明。 */
+.pgy-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 6px 0 14px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-brown-light, #7a6a5c) 20%, transparent);
+  background-color: color-mix(in srgb, var(--color-card-bg, #ffffff) 64%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 18px -12px color-mix(in srgb, var(--color-brown, #3a2e26) 38%, transparent);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.pgy-search:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent, #c8a470) 58%, transparent);
+  background-color: color-mix(in srgb, var(--color-card-bg, #ffffff) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 3px color-mix(in srgb, var(--color-accent, #c8a470) 16%, transparent),
+    0 8px 22px -12px color-mix(in srgb, var(--color-brown, #3a2e26) 42%, transparent);
+}
+.pgy-search-sm {
+  min-height: 34px;
+  gap: 6px;
+  padding: 0 4px 0 11px;
+}
+.dark .pgy-search {
+  border-color: color-mix(in srgb, var(--color-accent, #c8a470) 16%, transparent);
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 58%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 22px -14px rgba(0, 0, 0, 0.6);
+}
+.dark .pgy-search:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent, #c8a470) 50%, transparent);
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 74%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 3px color-mix(in srgb, var(--color-accent, #c8a470) 18%, transparent),
+    0 8px 22px -14px rgba(0, 0, 0, 0.6);
+}
+/* 用户关掉磨砂：不模糊，底色加实保证可读 */
+html.no-frost .pgy-search {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: color-mix(in srgb, var(--color-card-bg, #ffffff) 92%, transparent);
+}
+html.dark.no-frost .pgy-search {
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 92%, transparent);
+}
+
+.pgy-search-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--color-brown-light, #7a6a5c) 80%, transparent);
+  transition: color 0.18s ease;
+}
+.pgy-search:focus-within .pgy-search-icon {
+  color: var(--color-accent, #c8a470);
+}
+
+.pgy-search-input-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+}
+.pgy-search .pgy-search-input {
+  position: absolute;
+  inset: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--color-brown, #3a2e26);
+  font-size: 13px;
+  line-height: 1.35;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pgy-search-sm .pgy-search-input {
+  font-size: 13px;
+}
+.pgy-search .pgy-search-input::placeholder {
+  color: color-mix(in srgb, var(--color-brown-light, #7a6a5c) 72%, transparent);
+  opacity: 1;
+}
+
+.pgy-search-clear {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  color: var(--color-brown-light, #7a6a5c);
+  background-color: color-mix(in srgb, var(--color-brown-light, #7a6a5c) 16%, transparent);
+  transition: background-color 0.15s ease, color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 22px 的圆点看着精致，手指点按区扩到约 38px */
+.pgy-search-clear::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.pgy-search-clear:hover,
+.pgy-search-clear:active {
+  color: var(--color-brown, #3a2e26);
+  background-color: color-mix(in srgb, var(--color-brown-light, #7a6a5c) 28%, transparent);
+}
+.pgy-search-clear:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent, #c8a470) 60%, transparent);
+  outline-offset: 1px;
+}
+
+/* iOS Safari 聚焦字号小于 16px 的输入框会放大整个视口（连带主题壁纸缩放）：触屏与 iOS WebKit 一律 16px 绝对像素 */
+@media (pointer: coarse) {
+  .pgy-search .pgy-search-input { font-size: 16px; }
+}
+@supports (-webkit-touch-callout: none) {
+  .pgy-search .pgy-search-input { font-size: 16px; }
+}
+
+/* 保留 Safari 读取的 16px 防聚焦放大；只把文字绘制为 13px。
+   独立占位框补偿缩放宽高，放大镜/清空键/点按区域不被拉宽或挤出胶囊。 */
+@media (pointer: coarse) {
+  .pgy-search .pgy-search-input {
+    width: calc(100% / 0.8125);
+    height: calc(100% / 0.8125);
+    transform: scale(0.8125);
+    transform-origin: left top;
+  }
+}
+@supports (-webkit-touch-callout: none) {
+  .pgy-search .pgy-search-input {
+    width: calc(100% / 0.8125);
+    height: calc(100% / 0.8125);
+    transform: scale(0.8125);
+    transform-origin: left top;
+  }
+}

@@ -1,0 +1,21 @@
+/* 四一九〇批：五族字体经 npmmirror 单源投递（阿里官方npm镜像：大陆直连快，海外走其全球CDN亦通）。
+   此前 LXGW 走 jsdelivr、其余四族走 fonts.googleapis.com——后者大陆常年不通，而五四三批
+   all-or-nothing 闸门要求五族全到才启用 → 国内设备实际从未见过手账字体，一直停在系统字体。
+   版本全部钉死（不用 latest，杜绝镜像重定向与内容漂移）；镜像也不通时，index.html 的闸门
+   让全站稳定留在系统字体，页面本身不受影响。 */
+@import url('https://registry.npmmirror.com/lxgw-wenkai-webfont/1.7.0/files/style.css');
+@import url('https://registry.npmmirror.com/@fontsource/noto-serif-sc/5.2.8/files/200.css');
+@import url('https://registry.npmmirror.com/@fontsource/noto-serif-sc/5.2.8/files/300.css');
+@import url('https://registry.npmmirror.com/@fontsource/noto-serif-sc/5.2.8/files/400.css');
+@import url('https://registry.npmmirror.com/@fontsource/noto-serif-sc/5.2.8/files/500.css');
+@import url('https://registry.npmmirror.com/@fontsource/cormorant-garamond/5.3.0/files/300.css');
+@import url('https://registry.npmmirror.com/@fontsource/cormorant-garamond/5.3.0/files/400.css');
+@import url('https://registry.npmmirror.com/@fontsource/cormorant-garamond/5.3.0/files/500.css');
+@import url('https://registry.npmmirror.com/@fontsource/cormorant-garamond/5.3.0/files/300-italic.css');
+@import url('https://registry.npmmirror.com/@fontsource/cormorant-garamond/5.3.0/files/400-italic.css');
+@import url('https://registry.npmmirror.com/@fontsource/inter/5.3.0/files/200.css');
+@import url('https://registry.npmmirror.com/@fontsource/inter/5.3.0/files/300.css');
+@import url('https://registry.npmmirror.com/@fontsource/inter/5.3.0/files/400.css');
+@import url('https://registry.npmmirror.com/@fontsource/inter/5.3.0/files/500.css');
+@import url('https://registry.npmmirror.com/@fontsource/dm-mono/5.3.0/files/300.css');
+@import url('https://registry.npmmirror.com/@fontsource/dm-mono/5.3.0/files/400.css');

@@ -1,0 +1,363 @@
+/* 深海夜雨 · 现代数字点云解构 × 馆藏级光学星图雕塑 — 二级功能专页零卡片四重空间分境与高分全宽底衬引擎
+ * 仅在 [data-pgy-abyssal-subpage] 作用域内生效，100% 不影响 classic_v1 旧版前端。
+ * 最高死命令：
+ * 1) 85%+ #03050a 哑光深渊黑 | Meridian 皇家矢车菊蓝宝 (#121968 -> #242e7d~#2e388e -> #3b44b3~#4558d8)
+ * 2) 全站矩形方块卡片 = 0！严禁四边框盒子、严禁深蓝填充方块按钮！
+ * 3) 全宽左右贯通无界羽化底衬 (left:0; right:0; width:100% + 上下渐隐羽化 mask)，区块间留足 36px 深渊呼吸黑带！
+ * 4) 交互统一采用 0.5px 发丝底线或左侧单根 1.2px #4558d8 皇家蓝宝竖脊，正文行高 1.92。
+ */
+
+@font-face { font-family: "Chill JinshuSong Compact"; font-weight: 300; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_2393ae3cee23.woff2") format("woff2"); }
+@font-face { font-family: "Noto Serif SC"; font-weight: 300; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_5b6e048b9108.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 300; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_4755701d1a52.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 300; font-style: italic; font-display: swap; src: url("/abyssal/_shared_assets/font_b931f0a45f9d.woff2") format("woff2"); }
+@font-face { font-family: "Imperial Script"; font-weight: 400; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_a7efc19b6f51.woff2") format("woff2"); }
+@font-face { font-family: "Pinyon Script"; font-weight: 400; font-style: normal; font-display: swap; src: url("/abyssal/_shared_assets/font_3e1f69a20157.woff2") format("woff2"); }
+
+[data-pgy-abyssal-subpage] {
+  --color-bg: #03050a;
+  --color-subpage-bg: #03050a;
+  --color-tavern-bg: #03050a;
+  --color-surface: transparent;
+  --color-card: transparent;
+  --color-text: #eef4ff;
+  --color-brown: #eef4ff;
+  --color-brown-light: #a2b8e2;
+  --color-accent: #4558d8;
+  --color-primary: #2e388e;
+  --pgy-band-bg: linear-gradient(180deg, rgba(36, 52, 122, 0.30) 0%, rgba(8, 14, 34, 0.68) 30%, rgba(4, 8, 20, 0.74) 74%, rgba(3, 5, 10, 0.08) 100%);
+  --pgy-band-blur: blur(18px) saturate(160%);
+  background: #03050a !important;
+  color: #eef4ff !important;
+  font-family: "Chill JinshuSong Compact", "Noto Serif SC", "PingFang SC", "Microsoft YaHei UI", serif;
+  font-synthesis: none;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* ============================================================================
+   9 款用户亲评高分（7分主力 & 6分优选）全宽无界羽化底衬轮换映射
+   ============================================================================ */
+
+/* ID 6 · 05-墨海水镜 (7分主力) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="6"] {
+  --pgy-band-bg: linear-gradient(180deg, rgba(36, 52, 122, 0.34) 0%, rgba(8, 14, 34, 0.70) 28%, rgba(4, 8, 20, 0.78) 76%, rgba(3, 5, 10, 0.12) 100%);
+  --pgy-band-blur: blur(18px) saturate(160%);
+}
+
+/* ID 15 · 14-海图等高冷漏光 (7分主力) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="15"] {
+  --pgy-band-bg:
+    radial-gradient(50% 92% at 0% 45%, rgba(69, 88, 216, 0.38) 0%, rgba(36, 46, 125, 0.14) 54%, transparent 100%),
+    radial-gradient(42% 84% at 100% 58%, rgba(168, 198, 255, 0.20) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(6, 10, 24, 0.66), rgba(9, 15, 36, 0.78), rgba(6, 10, 24, 0.66));
+  --pgy-band-blur: blur(22px) saturate(165%);
+}
+
+/* ID 16 · 15-拜耳有序抖动像素纱 (6.5~7分主力) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="16"] {
+  --pgy-band-bg:
+    radial-gradient(rgba(69, 88, 216, 0.28) 0.85px, transparent 0.95px),
+    radial-gradient(rgba(196, 216, 255, 0.13) 0.65px, transparent 0.8px),
+    linear-gradient(180deg, rgba(5, 9, 22, 0.72), rgba(7, 12, 28, 0.80));
+  --pgy-band-blur: blur(16px) saturate(150%);
+}
+
+/* ID 3 · 02-竖纹长虹折射海玻璃 (6分优选) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="3"] {
+  --pgy-band-bg:
+    repeating-linear-gradient(90deg, rgba(222, 236, 255, 0.085) 0px, rgba(222, 236, 255, 0.018) 1.5px, rgba(4, 8, 20, 0.50) 3.6px, rgba(59, 68, 179, 0.095) 5.2px, rgba(222, 236, 255, 0.085) 6.5px),
+    linear-gradient(180deg, rgba(7, 12, 28, 0.68), rgba(9, 16, 38, 0.76));
+  --pgy-band-blur: blur(12px) saturate(165%);
+}
+
+/* ID 7 · 06-微米半调银丝声学网 (6分优选) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="7"] {
+  --pgy-band-bg:
+    radial-gradient(circle, rgba(212, 228, 255, 0.20) 0.68px, transparent 0.92px),
+    linear-gradient(180deg, rgba(5, 9, 22, 0.72), rgba(7, 13, 30, 0.78));
+  --pgy-band-blur: blur(15px) saturate(140%);
+}
+
+/* ID 8 · 07-宽银幕丝绒暗场 (6分优选) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="8"] {
+  --pgy-band-bg: linear-gradient(180deg, rgba(3, 5, 10, 0.64) 0%, rgba(5, 9, 22, 0.84) 50%, rgba(3, 5, 10, 0.64) 100%);
+  --pgy-band-blur: blur(14px) saturate(135%);
+}
+
+/* ID 10 · 09-液态折射厚海玻 (6分优选) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="10"] {
+  --pgy-band-bg: linear-gradient(180deg, rgba(196, 218, 255, 0.10) 0%, rgba(18, 28, 72, 0.68) 18%, rgba(7, 12, 30, 0.78) 84%, rgba(168, 198, 252, 0.08) 100%);
+  --pgy-band-blur: blur(24px) saturate(175%);
+}
+
+/* ID 12 · 11-天球摩尔干涉纹 (6分优选) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="12"] {
+  --pgy-band-bg:
+    radial-gradient(circle at 16% 32%, transparent 48%, rgba(168, 198, 255, 0.065) 49%, transparent 50%),
+    radial-gradient(circle at 84% 68%, transparent 44%, rgba(69, 88, 216, 0.11) 45%, transparent 46%),
+    linear-gradient(180deg, rgba(6, 10, 26, 0.70), rgba(12, 19, 48, 0.80), rgba(6, 10, 26, 0.70));
+  --pgy-band-blur: blur(20px) saturate(155%);
+}
+
+/* ID 13 · 12-潮汐百叶微棱栅 (6分优选) */
+[data-pgy-abyssal-subpage][data-pgy-backdrop-id="13"] {
+  --pgy-band-bg: repeating-linear-gradient(180deg, rgba(218, 234, 255, 0.075) 0px, rgba(36, 48, 122, 0.20) 1.3px, rgba(4, 8, 20, 0.78) 5.5px, rgba(9, 15, 36, 0.72) 8px);
+  --pgy-band-blur: blur(18px) saturate(152%);
+}
+
+[data-pgy-abyssal-subpage] p,
+[data-pgy-abyssal-subpage] span,
+[data-pgy-abyssal-subpage] div,
+[data-pgy-abyssal-subpage] li {
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+[data-pgy-abyssal-subpage] p,
+[data-pgy-abyssal-subpage] article {
+  line-height: 1.92 !important;
+  letter-spacing: 0.03em;
+}
+
+/* ============================================================================
+   彻底清零旧版一切矩形卡片底色与四边框（方块卡片 = 0！）
+   ============================================================================ */
+[data-pgy-abyssal-subpage] .v4-page-bg,
+[data-pgy-abyssal-subpage] .cham-card,
+[data-pgy-abyssal-subpage] .chamPanel,
+[data-pgy-abyssal-subpage] .v4-card,
+[data-pgy-abyssal-subpage] .bg-cream,
+[data-pgy-abyssal-subpage] .bg-cream-light,
+[data-pgy-abyssal-subpage] .bg-white,
+[data-pgy-abyssal-subpage] [class*="bg-white/"],
+[data-pgy-abyssal-subpage] [class*="bg-black/"],
+[data-pgy-abyssal-subpage] [class*="bg-[#"],
+[data-pgy-abyssal-subpage] [class*="bg-amber-"],
+[data-pgy-abyssal-subpage] [class*="bg-orange-"],
+[data-pgy-abyssal-subpage] [class*="bg-yellow-"],
+[data-pgy-abyssal-subpage] [class*="bg-stone-"],
+[data-pgy-abyssal-subpage] [class*="bg-slate-"],
+[data-pgy-abyssal-subpage] [class*="bg-zinc-"],
+[data-pgy-abyssal-subpage] [class*="bg-neutral-"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* 铲除所有圆角矩形四边框 -> 仅保留极简 0.5px 发丝底线 */
+[data-pgy-abyssal-subpage] .cham-card,
+[data-pgy-abyssal-subpage] .chamPanel,
+[data-pgy-abyssal-subpage] .v4-card,
+[data-pgy-abyssal-subpage] .rounded,
+[data-pgy-abyssal-subpage] .rounded-md,
+[data-pgy-abyssal-subpage] .rounded-lg,
+[data-pgy-abyssal-subpage] .rounded-xl,
+[data-pgy-abyssal-subpage] .rounded-2xl,
+[data-pgy-abyssal-subpage] .rounded-3xl {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-top: 0 !important;
+  border-right: 0 !important;
+  border-left: 0 !important;
+  border-bottom: 0.5px solid rgba(176, 200, 246, 0.14) !important;
+  background: transparent !important;
+}
+
+/* 顶层独立大段落采用纯无框 #03050a 深渊留白 + 0.5px 发丝分隔（零蓝色底衬方块！） */
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body > div > article,
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body > div > section {
+  position: relative;
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 0.5px solid rgba(176, 200, 246, 0.16) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 18px 2px 20px !important;
+  margin-bottom: 22px !important;
+}
+
+/* 彻底根治原生子页「双返回箭头」与「四角准星深蓝方框按钮」！ */
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body button[aria-label="返回"],
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body button.absolute.top-4.left-4,
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body > div > .flex > .flex > button:first-child:has(svg.lucide-arrow-left),
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body button:has(> svg.lucide-arrow-left):not([data-keep-back]) {
+  display: none !important;
+}
+
+[data-pgy-abyssal-subpage] button::before,
+[data-pgy-abyssal-subpage] button::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* 选中项仅用左侧单根皇家矢车菊蓝宝竖脊 */
+[data-pgy-abyssal-subpage] [aria-selected="true"],
+[data-pgy-abyssal-subpage] [data-active="true"] {
+  border-left: 1.2px solid #4558d8 !important;
+  padding-left: 10px;
+}
+
+/* ============================================================================
+   按钮 100% 纯无框发丝底线化（彻底清零深蓝矩形方块按钮与全局圆角描边！）
+   ============================================================================ */
+[data-pgy-abyssal-subpage] button {
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  outline: none !important;
+}
+
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body button {
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0.6px solid rgba(168, 194, 246, 0.28) !important;
+  color: rgba(232, 242, 255, 0.90) !important;
+  letter-spacing: 0.06em;
+}
+
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body button.bg-brown,
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body button[class*="bg-accent"],
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body button[class*="bg-primary"] {
+  min-height: 40px !important;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+  border-bottom: 1px solid #4558d8 !important;
+  color: #ffffff !important;
+}
+
+[data-pgy-abyssal-subpage] .rounded-full:not(img):not([class*="w-2"]):not([class*="w-1"]):not([class*="h-2"]):not([class*="avatar"]) {
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0.6px solid rgba(186, 206, 246, 0.26) !important;
+}
+
+/* 文本与点缀色净化 */
+[data-pgy-abyssal-subpage] [class*="text-brown"],
+[data-pgy-abyssal-subpage] [class*="text-stone-"],
+[data-pgy-abyssal-subpage] [class*="text-neutral-"],
+[data-pgy-abyssal-subpage] [class*="text-gray-"],
+[data-pgy-abyssal-subpage] [class*="text-slate-"] {
+  color: rgba(230, 238, 255, 0.90) !important;
+}
+
+[data-pgy-abyssal-subpage] [class*="text-amber-"],
+[data-pgy-abyssal-subpage] [class*="text-yellow-"],
+[data-pgy-abyssal-subpage] [class*="text-rose-warm"] {
+  color: #9ec0ff !important;
+}
+
+/* 输入框与文本域：纯无框左细竖线 + 发丝底线（零四边框方盒！） */
+[data-pgy-abyssal-subpage] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-pgy-abyssal-subpage] textarea,
+[data-pgy-abyssal-subpage] select {
+  background: transparent !important;
+  color: #f4f8ff !important;
+  font-size: 16px !important;
+  border-top: 0 !important;
+  border-right: 0 !important;
+  border-left: 1.2px solid rgba(69, 88, 216, 0.62) !important;
+  border-bottom: 0.6px solid rgba(142, 172, 236, 0.36) !important;
+  border-radius: 0 !important;
+  padding-left: 10px !important;
+  box-shadow: none !important;
+}
+
+[data-pgy-abyssal-subpage] input:focus,
+[data-pgy-abyssal-subpage] textarea:focus {
+  border-bottom-color: #6b82ff !important;
+  border-left-color: #6b82ff !important;
+  outline: none !important;
+}
+
+/* ============================================================================
+   全站模态弹层与底部抽屉规格大一统（真羽化毛玻璃 blur(30px) + 严格居中 min(88vw, 356px)）
+   ============================================================================ */
+[data-pgy-abyssal-subpage] .fixed[class*="inset-0"] {
+  background: rgba(2, 4, 10, 0.68) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
+[data-pgy-abyssal-subpage] .fixed[class*="inset-0"] > div {
+  width: min(88vw, 356px) !important;
+  max-width: 356px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 22px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, rgba(14, 24, 58, 0.84) 0%, rgba(6, 11, 26, 0.94) 100%) !important;
+  backdrop-filter: blur(30px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(165%) !important;
+  border-top: 0.5px solid rgba(198, 218, 255, 0.42) !important;
+  border-bottom: 0.5px solid rgba(69, 88, 216, 0.52) !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.86) !important;
+}
+
+[data-pgy-abyssal-subpage] .fixed[class*="inset-0"][class*="items-end"] > div,
+[data-pgy-abyssal-subpage] .fixed[class*="bottom-0"][class*="left-0"][class*="right-0"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, rgba(14, 24, 58, 0.82) 0%, rgba(5, 9, 22, 0.96) 100%) !important;
+  backdrop-filter: blur(30px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(165%) !important;
+  border-top: 0.5px solid rgba(196, 218, 255, 0.42) !important;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--pgy-safe-bot, 0px)) + 16px) !important;
+}
+
+
+/* Restore Translucent Frosted Sea-Glass Blur Backdrops (半透明磨砂模糊毛玻璃底衬) on Real Native Subpages & Settings! */
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body {
+  background:
+    radial-gradient(72% 48% at 50% 0%, rgba(45, 72, 168, 0.18) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(4, 8, 20, 0.72) 0%, rgba(3, 5, 12, 0.88) 100%) !important;
+}
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body section,
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body .rounded-2xl,
+[data-pgy-abyssal-subpage] .pgy-legacy-native-body .rounded-xl {
+  background: linear-gradient(165deg, rgba(16, 28, 68, 0.42) 0%, rgba(7, 13, 32, 0.56) 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  border: 0.65px solid rgba(186, 212, 255, 0.16) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 28px rgba(0, 2, 10, 0.38), inset 0 1px 0 rgba(236, 244, 255, 0.08) !important;
+}
+
+/* Mobile Touch Compositor Budget (v83): avoid stacking 14px + 30px + 22px backdrop-filter blur storms on iPhone Safari */
+@media (pointer: coarse) {
+  [data-pgy-abyssal-subpage] .fixed[class*="inset-0"] {
+    background: rgba(2, 4, 12, 0.74) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-pgy-abyssal-subpage] .fixed[class*="inset-0"] > div,
+  [data-pgy-abyssal-subpage] .fixed[class*="inset-0"][class*="items-end"] > div,
+  [data-pgy-abyssal-subpage] .fixed[class*="bottom-0"][class*="left-0"][class*="right-0"] {
+    backdrop-filter: blur(12px) saturate(136%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(136%) !important;
+  }
+  [data-pgy-abyssal-subpage] .pgy-legacy-native-body section,
+  [data-pgy-abyssal-subpage] .pgy-legacy-native-body .rounded-2xl,
+  [data-pgy-abyssal-subpage] .pgy-legacy-native-body .rounded-xl {
+    background: linear-gradient(165deg, rgba(14, 24, 58, 0.66) 0%, rgba(6, 11, 28, 0.78) 100%) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(126%) !important;
+    backdrop-filter: blur(8px) saturate(126%) !important;
+  }
+}

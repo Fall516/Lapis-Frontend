@@ -1,0 +1,3849 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* ── Memory Atlas Palette ── */
+  --color-rose-warm: #bf8568;
+  --color-rose-deep: #9e6b52;
+  /* 一五七批·第二轮拉层次（用户0715"还是糊在一起"）：页面底从近白的 #f4efe8 压深成米色羊皮纸 #ece1cb，
+     白卡片与底色差 ~12 个明度点、一眼浮出来；分块带再深一档 #dbcca9。
+     三档：页面底 #ece1cb < 分块带 #dbcca9 < 卡片 #ffffff（越往里越亮=内容为王）。 */
+  --color-cream: #ece1cb;
+  --color-cream-dark: #dbcca9;
+  --color-brown: #3a2e26;
+  --color-brown-light: #7a6a5c;
+  --color-lavender: #a599b8;
+  --color-lavender-light: #ddd4ea;
+  --color-mint: #88ac90;
+  --color-peach: #cfa07a;
+  --color-sky: #89a5b8;
+  --color-gold: #c5a24e;
+  --color-gold-light: #e6d4a0;
+  --color-amber: #cca240;
+  --color-maple: #c07058;
+  --color-sage: #94a683;
+  --color-rust: #b0684a;
+  --color-autumn: #be8050;
+  --color-warm-gray: #a89e94;
+  --color-accent: #c8a470;
+  --color-accent-dim: #7a6545;
+  --color-card-bg: #ffffff;
+  --font-sans: 'Inter', 'LXGW WenKai', 'PingFang SC', system-ui, sans-serif;
+  --font-serif: 'Noto Serif SC', 'LXGW WenKai', 'Source Han Serif SC', Georgia, serif;
+  --font-display: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-warm: 'LXGW WenKai', 'Noto Serif SC', serif;
+}
+
+/* 调色盘把可读的重点文字与实心按钮容器拆成两个色阶。透明的
+   bg-accent/xx、bg-mint/10 等仍沿用前景色；只有精确实心类使用 fill。 */
+.bg-accent {
+  background-color: var(--color-accent-fill, var(--color-accent)) !important;
+  color: var(--color-accent-fill-ink, #ffffff) !important;
+}
+.bg-rose-warm { background-color: var(--color-rose-warm-fill, var(--color-rose-warm)) !important; color: var(--color-rose-warm-ink, #ffffff) !important; }
+
+/* 精确类选择器不会碰带透明度后缀的轻底色。旧主题没有 *-fill 时
+   继续回落原语义色；新版算法与十套纯配色统一为昼亮、夜暗的实心容器。 */
+.bg-lavender { background-color: var(--color-lavender-fill, var(--color-lavender)) !important; color: var(--color-lavender-ink, #ffffff) !important; }
+.bg-mint { background-color: var(--color-mint-fill, var(--color-mint)) !important; color: var(--color-mint-ink, #ffffff) !important; }
+.bg-peach { background-color: var(--color-peach-fill, var(--color-peach)) !important; color: var(--color-peach-ink, #ffffff) !important; }
+.bg-sky { background-color: var(--color-sky-fill, var(--color-sky)) !important; color: var(--color-sky-ink, #ffffff) !important; }
+.bg-gold { background-color: var(--color-gold-fill, var(--color-gold)) !important; color: var(--color-gold-ink, #ffffff) !important; }
+.bg-amber { background-color: var(--color-amber-fill, var(--color-amber)) !important; color: var(--color-amber-ink, #ffffff) !important; }
+.bg-maple { background-color: var(--color-maple-fill, var(--color-maple)) !important; color: var(--color-maple-ink, #ffffff) !important; }
+.bg-sage { background-color: var(--color-sage-fill, var(--color-sage)) !important; color: var(--color-sage-ink, #ffffff) !important; }
+.bg-rust { background-color: var(--color-rust-fill, var(--color-rust)) !important; color: var(--color-rust-ink, #ffffff) !important; }
+.bg-autumn { background-color: var(--color-autumn-fill, var(--color-autumn)) !important; color: var(--color-autumn-ink, #ffffff) !important; }
+
+/* 恢复时保留现有页面；只给系统不可避免的空帧提供与当前日夜一致的基础画布。
+   颜色由首屏脚本和 Layout 在主题变化时写入，前后台事件不临时切色。 */
+html, body { background: var(--pgy-resume-paint-color, #101011); }
+#root { background: transparent; }
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  color: var(--color-brown);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  /* 主页不允许左右拉动：横向溢出一律裁掉 */
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  /* 一四七〇批：外壳纵向同样锁死。此前只锁横向，overflow-x:hidden 会把纵向的
+     visible 计算成 auto——html/body/#root 一直是潜伏的纵向滚动容器：壁纸画布
+     （.app-shell 下的 absolute 盒子）被键盘平移补偿加高超过视口时，可见溢出把
+     #root 撑出真实滚动量程，手指就能把整页（背景+输入框）拖上去；拖动 #root 不
+     触发任何 visualViewport/window 事件，归零机制不会醒，位移永久滞留（顶部被
+     盖、底部露 html 底色）。App 所有页面的内容滚动都发生在 .app-content-shell
+     （overflow:hidden）内部的 .overflow-y-auto 容器里，文档级纵滚从来不是设计
+     行为。hidden 只禁用户滚动：restoreOuterViewportPan/forceVisualViewportReclamp
+     的程序化归零、UA 露光标滚动都照常（同款语义已在 kb-open/主页锁上验证过）。 */
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+}
+
+/* 三六六〇批·浏览器标签页视口对齐（用户0813「example.com 布局跟原网址错位/最下面露出一块基底」）：
+   iOS Safari 浏览器模式下 height:100% 钉在工具栏展开时的布局视口——工具栏一收起，
+   可视高度变大而外壳不跟着长，dock 之下露出一条 body 底色（＝用户看到的"基底"），
+   聊天壁纸画布也在旧底边被截断（"背景图截断了又放了一块"）。dvh 按定义跟随动态视口；
+   主屏 PWA / 桌面浏览器没有可收纳工具栏，100dvh≡100%，独立模式逐字节等价零回归。
+   键盘机械（kb 车道各批）全部读 innerHeight/visualViewport，不吃 CSS 高度，零触碰。 */
+@supports (height: 100dvh) {
+  html, body, #root {
+    height: 100dvh;
+  }
+}
+
+/* 五七七〇批·主屏 PWA 底边实色带（用户 0814 三图：Safari 标签页正常，加到主屏幕
+   后键盘下/底栏下多出一块）。三六六〇假定 standalone 的 100dvh≡100%；iOS 独立
+   模式里 100dvh 钉在可达布局视口，物理屏（含 Home 指示条）更长，html 米色从壳
+   底露出来。Safari 工具栏动态视口仍走上方 100dvh。本规则只挂 html.pgy-standalone
+   （index.html 启动脚本按 matchMedia 或 navigator.standalone 打标），不用
+   display-mode:standalone 媒体查询——文件前部第一处媒体查询被 3960 等卷当
+   「主页档位查询」切点。必须写在收缩世界门之前：html.kb-shrunk-world 同级
+   特异性靠后文压过，键盘期仍箍 --kb-shrunk-shell-height。 */
+/* Shell switches must repaint the safe-area canvas immediately, so the previous shell cannot leave a white strip. */
+html[data-ui-shell="abyssal_v2"],
+html[data-ui-shell="abyssal_v2"] body { background-color: #03050a !important; }
+html[data-ui-shell="classic_v1"],
+html[data-ui-shell="classic_v1"] body { background-color: var(--pgy-resume-paint-color, #f8fafb); }
+/* Standalone WebClips paint through the full device viewport while Safari tabs keep their dynamic viewport. */
+html.pgy-standalone:not(.kb-shrunk-world),
+html.pgy-standalone:not(.kb-shrunk-world) body,
+html.pgy-standalone:not(.kb-shrunk-world) #root {
+  height: 100%;
+  min-height: 100%;
+  min-height: -webkit-fill-available;
+}
+@supports (height: 100lvh) {
+  html.pgy-standalone:not(.kb-shrunk-world),
+  html.pgy-standalone:not(.kb-shrunk-world) body,
+  html.pgy-standalone:not(.kb-shrunk-world) #root {
+    height: 100lvh;
+    min-height: 100lvh;
+    max-height: 100lvh;
+  }
+}
+/* Keyboard-open mode leaves the large-viewport rule and follows its measured shell height. */
+html.pgy-standalone:not(.kb-shrunk-world) #root {
+  background-color: var(--pgy-resume-paint-color, #101011);
+}
+html.pgy-standalone:not(.kb-shrunk-world) .app-shell {
+  height: 100%;
+  min-height: 100%;
+}
+@supports (height: 100lvh) {
+  html.pgy-standalone:not(.kb-shrunk-world) .app-shell {
+    height: 100lvh;
+    min-height: 100lvh;
+    max-height: 100lvh;
+  }
+}
+/* 四五一〇批·收缩世界门（0813 10:48Z 真机双账实锤：无参包上 open-gap vt=435 ih=377 +
+   open-input-lost-late ib=372——iOS 26 无需 meta 邀请也会在键盘期把布局视口收缩整键盘高，
+   4240 探针裁决=常驻双重补偿）：ICB 缩到 377 时上面的 100dvh 仍按 812 解析（哨兵实测
+   shell=812 vp=377），html 平白多出 435px 可卷量程（三六九〇把 body 以下全 clip，唯 html
+   按注意事项①保持 hidden 作一〇三〇杠杆）——UA 为露光标卷的正是它：输入框飞出可视带、
+   顶栏滚出屏、开态闩只涨不落。门开（ChatWindow 稳定帧判 ih≤基线−120，写入本变量+挂类）
+   即让壳链跟随收缩后的 ICB：量程物理消失、UA 无处卷、composer 天然贴键盘顶＝
+   resizes-content 世界的原生正确形态。门关撤板回 100dvh。特异性 (0,1,*) 稳压上方
+   基础/dvh 规则，刻意不用 !important（四一二〇审计口径）。 */
+html.kb-shrunk-world,
+html.kb-shrunk-world body,
+html.kb-shrunk-world #root {
+  height: var(--kb-shrunk-shell-height, 100dvh);
+  /* 一〇一七批·B6 曾在此加 min-height:0（解主屏档 100lvh 压住收缩高）：真机上线即回归——
+     点输入框后壳链缩到键盘顶、聊天区整块露黑底（用户 10-16 23:55 截图）。已撤回，禁止再加；
+     「输入框飞走」须另找不改壳链最小高度的方案。 */
+}
+
+/* 四五四批：App页面只由纵向容器滚动。关闭态左右抽屉仍保留在DOM中，
+   但不能再把390px手机画布的内部滚动宽度撑到600px以上；明确带
+   overflow-x-auto 的附件/横向卡片容器仍保留自己的横滑能力。 */
+.app-shell,
+.app-content-shell,
+.chat-page-stage,
+.chat-messages-shell {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+.overflow-y-auto:not(.overflow-x-auto) {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+/* 三六九〇批：滚动量程物理清除——真机遥测 848 恒等式定案（61.242.* 设备两日全部
+   位移笔迹：部分压缩帧 ih+vt≡848、全压缩帧 ds=471=848−377、关闭残留 ds≡36=848−812）：
+   文档在真机上恒比 812 屏高出 36px 的可卷量程，iOS「露光标」UA 滚动对 overflow:hidden
+   的盒子照卷不误（WebKit 特性：hidden 只挡手指，程序化/UA 滚动都放行），壁纸画布的
+   键盘补偿加高又反过来把这份量程维持住＝跨会话自锁死循环，一四七〇批 hidden 的盲区。
+   clip 与 hidden 的绘制裁剪逐像素相同，唯一区别是 clip 在规格层面「不是滚动容器」——
+   量程直接不存在，UA 想卷也无处下手（Safari 16+，用户 iOS26）。两个用户主诉
+   （开键盘输入卡与键盘间大缝＝ds 被卷到 471；关键盘整页上移＝ds 残留 36）同源同灭。
+   注意事项三条：①html 刻意不进清单——一〇三〇 forceVisualViewportReclamp 需要
+   viewport 级 minHeight+2px 真滚杠杆收 offsetTop 纯视觉残留，html 保持 hidden；
+   ②kb-open / 主页锁两处 hidden !important 会在键盘期（恰是 iOS 卷动的窗口）盖掉
+   基础 clip，必须同优先级后置 clip !important 压回；③overflow 轴组合规则：单轴 clip
+   搭配另一轴 hidden 会被用值降级回 hidden（四五四批壳层 x:clip 此前实际一直按 hidden
+   跑），两轴必须同 clip 才真正取消量程。 */
+body, #root, .app-shell, .app-content-shell {
+  overflow-x: clip;
+  overflow-y: clip;
+}
+/* （kb-open/主页锁的 clip !important 压回规则在两处 hidden !important 之后就位，
+   同优先级靠后置生效——见 home-document-scroll-lock 规则下方。） */
+/* 三九〇〇批：clip 量程语义的第二只靴子——.app-content-shell 是 .app-shell 纵向
+   flexbox 里的 flex-1 项：overflow:hidden 时代它是滚动容器，flex 自动最小高度=0，
+   高度被视口箍死，App 全部页面的内层 .overflow-y-auto 才有「高度受限→内容溢出→
+   可滚」。三六九〇换 clip 后它不再是滚动容器，min-height:auto 回落为内容最小高度
+   （css-sizing §5.1 自动最小尺寸只豁免滚动容器，Chromium/WebKit 同口径）——聊天史
+   一长整条高度链被内容撑爆（0813 真机实测 9706px），内层滚动量程归零、composer 被
+   裁出视口，文档层又全是 clip/hidden＝用户「聊天页整个卡住上下滑不动」（07:41 报障，
+   开机信标 14 秒 3 连=杀 PWA 重开无效）。min-height:0 显式钉回视口箍束，与四五四批
+   min-width:0 成对；「非滚动容器」语义原样保留＝文档量程仍为 0，三六九〇/三七四〇
+   成果一个字节不动。禁删；若日后拆 clip 回 hidden 本规则也无害（hidden 时代 flex
+   自动最小高度本就为 0，显式 0 等价）。契约：batchThirtyNineHundredContentShellMinHeight。 */
+.app-content-shell {
+  min-height: 0;
+}
+
+/* 五五〇批：安全区不再由独立 fixed 色块绘制。聊天顶栏本身从物理屏幕顶端开始，
+   把安全区 padding 包进同一个背景/磨砂盒子，因此系统状态区与姓名栏只能得到同一份材质。 */
+html.chat-safe-area-bleed .chat-page-stage {
+  padding-top: 0;
+}
+/* 时间氛围覆盖整块视口，包括系统安全区和顶栏。它们先使用同一份基色，
+   再由同一张全屏氛围层压暗一次，避免漏染或重复压暗。 */
+html.time-ambient-active .chat-topbar {
+  background-color: var(--app-chrome-surface-color) !important;
+  background-image: none !important;
+}
+/* Keyboard activation can make WebKit composite the physical status area and
+   the chat header through different paths. Keep the header on the exact same
+   pre-ambient color source while the keyboard is present; the existing full
+   ambient layer then shades both web surfaces once, while html keeps the
+   matching already-composited native status-bar color. */
+body.kb-open .chat-topbar {
+  background-color: var(--app-chrome-surface-color) !important;
+  background-image: none !important;
+  /* 顶栏属于正常布局坐标，键盘不得再给它叠加正向位移。真机上WebKit已恢复
+     前景但留下陈旧viewport信号时，旧transform会把姓名/额度整条推到下面。 */
+  transform: none !important;
+  /* Keep the solid header above the keyboard underlay. */
+  z-index: 12;
+}
+body.kb-open .chat-topbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--app-chrome-surface-color);
+  animation: chat-topbar-surface-repaint 0.6s steps(2, end) infinite;
+}
+@keyframes chat-topbar-surface-repaint {
+  0% { background-color: var(--app-chrome-surface-color); }
+  100% { background-color: color-mix(in srgb, var(--app-chrome-surface-color) 97.8%, #808080 2.2%); }
+}
+html.kb-open,
+body.kb-open {
+  overflow-y: hidden !important;
+  overscroll-behavior-y: none;
+}
+/* iOS键盘会缩短布局视口，收起后还可能把底部安全行留在innerHeight之外。
+   键盘关闭时html/body继续提供顶部安全区颜色；聊天图片本身只允许下面的
+   PersistentMainBackgrounds取样一次，任何文档根节点都不得重新cover。
+   ▍二九四〇批·开屏让行守卫（一四八〇封印的第六漏点，用户2026-08-13 04:16复报根治）：
+   ▍本规则的 !important 击败一四八〇封印的全部内联写入（body标签内联/引导脚本/Layout）。
+   ▍用户上次停在聊天页时 ChatWindow 在开屏罩在场期间就挂上本类，iOS26 系统条（颜色取
+   ▍body 底色）随即从水波实测顶色被强改为方案 chrome 色（夜 #46526C 压 #161B25 水波）
+   ▍＝反复复发的「开屏顶部遮挡块」真身；停在别页开机则不发作，故历次修复总"看似修好"。
+   ▍开屏期垫层必须让行给封印色。
+   ▍五三五〇批·第十漏点（用户 2026-08-13 16:15 再报「修了快 20 遍又出现」）：
+   ▍一五〇〇对焦设计在挂 launch-leave 的同一帧摘 pgy-launching，罩子还要 260ms 才 remove()。
+   ▍只挂 :not(.pgy-launching) 时，摘类瞬间本规则 !important 改写 body 底色，iOS 26 系统条
+   ▍（颜色取 body）从水波顶色被切成方案 chrome＝开屏动画顶端那块遮挡色块。
+   ▍4410 已用 :has(#launch-cover) 护顶浮件；垫层必须同一生命周期——罩子 DOM 在场全程让行，
+   ▍remove() 后才接管。禁止改 1500 摘类时序（对焦契约）。键盘缝壁纸功能非开屏期一字不变。
+   ▍契约：batchTwentyNineFortyLaunchUnderlayYield + batchFiftyThreeFiftyLaunchUnderlayCoverLinger。 */
+html.kb-chat-wallpaper-underlay:not(.pgy-launching):not(:has(#launch-cover)),
+html:not(.pgy-launching):not(:has(#launch-cover)) body.kb-chat-wallpaper-underlay:not(.kb-open) {
+  background-color: var(--pgy-resume-paint-color, #101011) !important;
+}
+/* 键盘辅助栏会露出 html 的底板：只在聚焦/开键盘期间把这块底板换成当前
+   聊天主题的页面色。恢复空帧仍使用上面的日夜底色，开屏罩在场时也不抢色。 */
+html.kb-chat-wallpaper-underlay:is(.kb-open, :has(body.kb-focus-intent)):not(.pgy-launching):not(:has(#launch-cover)) {
+  background-color: var(--color-chat-page-bg, var(--color-cream, #ece1cb)) !important;
+}
+body.kb-chat-wallpaper-underlay.kb-open,
+#root.kb-chat-wallpaper-underlay,
+.app-shell.kb-chat-wallpaper-underlay {
+  background-color: transparent !important;
+}
+/* 第五八三批：聊天只允许Layout现有的persistent背景层取样一次。把它从被键盘
+   缩短的app-shell高度扩到完整物理画布（含iPhone底部安全行），html/body/root不再
+   各自cover；输入框底部因此不可能切到另一张图。 */
+html.kb-chat-wallpaper-underlay .persistent-main-backgrounds {
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 0 !important;
+  width: var(--kb-chat-wallpaper-canvas-width, 100%) !important;
+  height: var(--kb-chat-wallpaper-canvas-height, 100%) !important;
+  min-height: var(--kb-chat-wallpaper-canvas-height, 100%) !important;
+  max-height: none !important;
+}
+html.kb-chat-wallpaper-underlay [data-theme-bg-slot="chat-bg"] {
+  background-position:
+    center calc(
+      var(--kb-chat-wallpaper-render-top, 0px)
+      + var(--kb-chat-viewport-offset-top, 0px)
+      + var(--theme-bg-bleed, 0px)
+    ) !important;
+  background-repeat: no-repeat !important;
+  background-size: var(--kb-chat-wallpaper-size, cover) !important;
+  /* 壁纸几何只能由聊天页的像素基线一次性决定；输入聚焦期间禁任何后续样式给它补
+     transition/animation，否则 WebKit 重建键盘合成面时会把同一次 cover 改写画成缩放。 */
+  transition: none !important;
+  animation: none !important;
+}
+/* 波点是无缝图案，不按键盘画布重新 cover；所有页面保持同一物理疏密。 */
+html.kb-chat-wallpaper-underlay [data-theme-bg-slot="chat-bg"][data-theme-wallpaper-pattern="korean-dot"] {
+  background-size: 62px 62px !important;
+  background-repeat: repeat !important;
+  background-position: center calc(var(--kb-chat-viewport-offset-top, 0px) + var(--theme-bg-bleed, 0px)) !important;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-thumb { background: #d0c8bc; border-radius: 2px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.overflow-y-auto, .overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* 五七三批：首页是固定的一屏画布，不参与页面级纵向滚动。额度卡加入双窗口后，
+   短屏只压缩装饰留白和组件间距；功能入口仍全部留在同一屏内。 */
+html.home-document-scroll-lock,
+body.home-document-scroll-lock,
+#root.home-document-scroll-lock {
+  overflow-y: hidden !important;
+  overscroll-behavior-y: none !important;
+}
+/* 三六九〇批压回规则：kb-open 与主页锁的 hidden !important 在键盘期/主页态会盖掉
+   基础 clip（恰是 iOS 卷动的窗口），此处同优先级后置 clip !important 压回。html
+   刻意不压（一〇三〇重钳制杠杆，语义见三六九〇基础块注释）。 */
+body.kb-open {
+  overflow-x: clip !important;
+  overflow-y: clip !important;
+}
+body.home-document-scroll-lock,
+#root.home-document-scroll-lock {
+  overflow-x: clip !important;
+  overflow-y: clip !important;
+}
+.persistent-main-backgrounds {
+  min-height: 0;
+  max-height: 100%;
+  contain: layout paint size;
+}
+.home-page-screen,
+.home-page-canvas {
+  min-height: 0;
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+}
+.home-page-content {
+  height: 100%;
+}
+/* 五八六批：主页弹性空隙——正常屏把剩余高度按比例分给「头像下方 / 额度卡下方 /
+   组件区与搜索之间 / 搜索之后」，主体自然落在视觉中心；高度不够时空隙先被压缩
+   （真实内容块全部 shrink-0），720/620 两级媒体查询再把基准间距收回。
+   一〇五〇批（用户 07:01"整个东西太靠下了"）：尾部空隙 d 的成长配重 1.6→2.8 拿走
+   剩余高度的大头，整列从"垂直居中"上提到视觉黄金位；内容内部空隙改用更大的
+   flex-basis 保底（07:03"要呼吸感"），成长比例反而收小——多余高度沉底而不是塞进
+   内容缝里把列越撑越散。 */
+.home-flex-space {
+  min-height: 0;
+}
+/* 4310批（用户 0813「starlight 上面的标志移动的高一点点，这个标志挺好看的」）：
+   绒球标纯视觉上浮 4px——用 transform 不占布局：锁排 gap-1.5 与英雄簇 pt-1.5 的
+   既有契约（2860/3960 等五处钉顶断言）零触碰，标题原位不动、只有图腾离字远一点
+   往横幅方向抬。620 极矮档图标本就隐藏，不受影响。 */
+.home-title-mark {
+  transform: translateY(-4px);
+}
+/* 五八八〇批：真机反馈 72 秒一圈几乎感知不到，提速为 36 秒一圈；仍保留线性匀速与
+   减动总闸。旋转轴对准 SVG 上浮 4px 后
+   的视觉中心（20px 盒内 y=6px），因此偏心星点绕行而绒球本体不画圈晃动。 */
+.home-title-mark-wrap {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+  transform-origin: 50% 6px;
+  animation: home-title-mark-turn 36s linear infinite;
+}
+.home-title-mark-orbit {
+  position: absolute;
+  left: 16.5px;
+  top: -2.5px;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.48;
+  box-shadow: 0 0 8px color-mix(in srgb, currentColor 46%, transparent);
+}
+@keyframes home-title-mark-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+/* 一一〇四批（用户 08:57"感觉排版好挤没有呼吸感"）：一一〇二便当盒长高后版心≈填满一屏，
+   四个空隙全被压到保底值——大块之间只剩十来像素，格内怎么放都救不了"块挤块"。
+   横幅/便当盒各减一档省出的高度全部还给大块之间：a/b/c 保底与成长同时加大，
+   底部 d 的配重 2.8→1.8 让位（列仍偏上，但剩余高度大头流进内容缝隙）。
+   一三〇〇批（用户真机反馈④"主页整体偏中下要提回中上；Meadow 与上方板块再隔开一点、
+   上面那部分再往上去一点"）：一一〇四把 d 让位后重心实际掉到中下——d 配重 1.8→3
+   重新拿走剩余高度大头（一〇五〇"整列上提"意图回归，d > a+b+c 之和=机械保证）；
+   a 缝成长与保底同收（0.9/1.4rem→0.5/1rem）把头图下方整组向上牵引；
+   b 缝保底 1.5rem→2.1rem 拉开 Meadow 与额度卡（一一〇四"大块呼吸"意图保留在 b）。
+   一三五二批（用户 19:47 真机回验："太集中在中间偏下的一块，应该分散在中上和中下，
+   上半部分再偏上一点"）：一三五一放大后剩余高度变薄，四缝实测 17/38/25/19px 近乎均匀
+   ＝无分组感，且 d 保底 0px 空间吃紧时整列贴底。改「两簇结构」：
+   a 缝收小（0.5/1rem→0.3/0.5rem）把英雄簇（横幅→锁排→额度卡）钉在中上；
+   b 缝升为唯一大分隔带（1.3/2.1rem→2.6/2.75rem，成长与保底都是四缝之最）——
+   页面在额度卡下方一分为二，中段设计=空气即分组（Meadow 节题的双细线就是下簇刊头）；
+   c 缝收小（1/1.3rem→0.4/0.75rem）让组件簇（Meadow→便当盒→档案→搜索）抱团坐进中下；
+   d 缝改非零保底（3/0px→1.6/1.25rem）＝任何机型底部恒有空气、贴底禁回潮；
+   「d>a+b+c」机械律随本批作废（其"整列上提"职责由 a 收小+b/d 分持接棒）。
+   一三五三批（用户 20:22"还是太上下靠在一起；上半部分再往上移动一下"）：
+   a 缝再收（0.3/0.5rem→0.2/0.25rem）+ 锁排 pt-5→pt-2.5（HomePage）＝英雄簇再上提约14px；
+   省出的保底全数转存 b 缝（2.75→3rem，四缝保底总量不变），紧屏时分隔带也更厚；
+   b 缝内新增「Fall茎絮」过渡装饰（.home-pass-*，见下），过渡不再是纯空气。
+   二四九〇批（用户 8-13 02:12"Meadow 还要往上移一些不用太多；中间空出来的空格做些
+   排版和美化，不要突兀的一块空白"）：b 缝收一档（2.6/3rem→2/2.4rem，Meadow 上移约
+   10px 不过量）、省量全数转存 d 缝（1.6/1.25rem→1.9/1.85rem，四缝保底总量 5.25rem
+   守恒、底部空气更足）；b 成长与保底仍是四缝之最＝一三五二两簇形状不破。
+   分隔带装饰同批升级为「茎絮+微文案章节饰线」（见 .home-pass-*）。 */
+/* 2780批：用户复诉二四九〇约10px上移在844pt高屏不可辨——b缝配重大头转存d缝（总量守恒：
+   基数和5.25rem、grow和4.5与二四九〇逐项相同），Meadow+组件簇实抬约30px；
+   b保底1.5rem足够「风起 · 絮往花田」饰线行（line-height:1）。 */
+/* 2860批（用户 03:57 三诉「上半部分还要再往上、下半部分还要再往下，中间空出来的部分
+   也要做好设计，不要突兀的空着」）：方向反转——不再单抬 Meadow，而是两簇向两端撑开：
+   a 再收钉顶（0.2/0.25→0.1/0.1rem，配合锁排 pt-1.5 英雄簇再上约 9px）；
+   d 让出配重大头（2.75/2.75→0.8/1.4rem）下簇沉向底部，但保底 1.4rem=底部恒有空气；
+   b 吃回大头（1.15/1.5→3.3/3.25rem）——一三五二「b 唯一大分隔带」教义回归。
+   目检实测（390×844、额度卡空态）：内容近满屏＝四缝处于收缩态，缝高由 basis 比例决定——
+   b 实测 39px（旧 18px 翻倍）、d 17px（旧 33px 沉底）、Meadow 下移 21px、列尾下沉 26px、
+   英雄簇上移约 8px；更高屏时 grow 生效、中带继续变厚。饰组百分比定位随带高自适应
+   （扩编见 .home-pass-*）。总量守恒不变式原样：基数和 5.25rem、grow 和 4.5，一克没丢。 */
+.home-flex-space-a { flex: 0.1 1 0.1rem; }
+.home-flex-space-b { flex: 3.3 1 3.25rem; }
+.home-flex-space-c { flex: 0.3 1 0.5rem; }
+.home-flex-space-d { flex: 0.8 1 1.4rem; }
+/* 一三五三批起中带走过「茎絮→章节饰微文案（2490）→扩编（2860）→减法提浓（3170）→
+   细分隔线（3180）」五轮：文案路线被用户 06:11「又土又难看」证伪，细线又被 08:17
+   「中间那个地方不好看，你用了一条横线」证伪——Meadow 节题自带对称刊头线，带内再画线
+   ＝双层分隔符堆叠。3960批装饰全谱系退役，中带定稿纯空气（留白即分组）；
+   带高与保底原样（.home-cluster-pass 紧凑档 min-height 不动，Meadow 不贴额度卡）。 */
+.home-cluster-pass { min-height: 3.6rem; }
+/* 4560批（用户12:04 N10「余额下面空白加点装饰，美观高级」）：中带第六代装饰「絮航迹」——
+   与图腾同笔的小幅线描（点线航迹弧+五丝单絮），带内 flex 居中、不占额外高度、带高/flex 值
+   零触碰。5880 真机反馈后基调由 0.62 提到 0.74，仍低于图腾 0.8，但在冰川底图上不再
+   淡到近乎消失；
+   5940 起基准缩至 64px、720 档缩至 36px、620 极矮档隐藏（规则并在既有主块内——
+   独立媒体块会制造重复锚点）。 */
+.home-pass-drift { opacity: 0.58; }
+/* 六〇〇〇批：中段改成“眉题—主句—中央插图—尾注”的杂志刊签。英文不再三行等距堆叠；
+   Fall是视觉中心，两侧极短基线让插图成为真正分隔，仍无卡底、圆形或通栏横线。 */
+.home-cluster-pass {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.home-ins-collage {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  width: min(80vw, 310px);
+  height: min(calc(100% - 4px), 68px);
+  min-height: 52px;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0.9;
+  animation: home-ins-breathe 28s ease-in-out infinite alternate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.home-ins-editorial {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  /* 六〇二〇批：用户点名上面两行再往下落一点；只移动眉题+主句这一组，
+     Fall航迹和尾注仍留在原基线，形成更自然的层次收束。 */
+  transform: translateY(3px);
+  pointer-events: none;
+  color: currentColor;
+  text-shadow: 0 1px 8px color-mix(in srgb, white 34%, transparent);
+}
+.home-ins-collage.is-editing .home-ins-editable {
+  pointer-events: auto;
+  outline: 1px dashed color-mix(in srgb, var(--color-accent, #b28b67) 52%, transparent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.home-ins-masthead {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.home-ins-rule {
+  height: 1px;
+  flex: 0 1 40px;
+  min-width: 18px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 34%, transparent), transparent);
+  opacity: 0.72;
+}
+.home-ins-kicker {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 7.5px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: 0.31em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.home-ins-feature {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 13px;
+  padding-inline: 13px 4px;
+  /* 六〇三〇批：主句单独再往下落，眉题不跟着走。 */
+  transform: translateY(6px);
+}
+.home-ins-quote-mark {
+  position: absolute;
+  left: 0;
+  top: -5px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  line-height: 1;
+  font-style: italic;
+  opacity: 0.2;
+}
+.home-ins-headline {
+  position: relative;
+  width: 100%;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 11px;
+  line-height: 1.15;
+  font-style: italic;
+  letter-spacing: 0.055em;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0.84;
+}
+.home-ins-colophon {
+  width: min(72%, 224px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  /* 与主句同向下落；外层负边距把两句之间的视觉距离再收一点。 */
+  transform: translateY(7px);
+}
+.home-ins-foot-bit { margin-top: -3px; }
+.home-ins-colophon-rule {
+  height: 1px;
+  flex: 1 1 28px;
+  max-width: 36px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 28%, transparent));
+  opacity: 0.68;
+}
+.home-ins-colophon-rule:last-child {
+  transform: scaleX(-1);
+}
+.home-ins-editorial-foot {
+  position: relative;
+  display: block;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 6.2px;
+  line-height: 1.1;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.52;
+}
+.home-ins-seed {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(52%, 158px);
+  line-height: 0;
+}
+.home-ins-seed::before,
+.home-ins-seed::after {
+  content: "";
+  width: 24px;
+  height: 1px;
+  flex: 0 1 24px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 24%, transparent));
+  opacity: 0.62;
+}
+.home-ins-seed::after { transform: scaleX(-1); }
+.home-pass-drift {
+  position: relative;
+  z-index: 1;
+  width: 58px;
+  height: 13.5px;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 18%, transparent));
+  animation: home-pass-drift-slow 30s ease-in-out infinite alternate;
+}
+@keyframes home-ins-breathe {
+  from { transform: translate3d(-50%, -50%, 0) scale(0.99); opacity: 0.82; }
+  to { transform: translate3d(-50%, calc(-50% - 1px), 0) scale(1.01); opacity: 0.96; }
+}
+@keyframes home-pass-drift-slow {
+  from { transform: translate3d(0, 0.5px, 0) rotate(-0.6deg); }
+  to { transform: translate3d(0, -0.5px, 0) rotate(0.6deg); }
+}
+html.motion-off .home-title-mark-wrap,
+html.motion-off .home-ins-collage,
+html.motion-off .home-pass-drift {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-title-mark-wrap,
+  .home-ins-collage,
+  .home-pass-drift { animation: none !important; }
+}
+/* 二一二〇批：装饰循环动画的 prefers-reduced-motion 静态呈现（复用九九一轨道星口径）。
+   （3180批注：主页茎絮呼吸随饰组撤编整体退场，减动名单同步除名；中带细线本身全静态。）
+   前庭障碍用户开了"减少动态"时：
+   环境粒子（种子/落叶/Fall絮）本就从透明起雾散，静态口径=不呈现；
+   摇摆/浮动/卡片呼吸/装饰星辰定格各自 0% 的自然形态（animation:none 即达）。
+   功能指示动画刻意不罩：typing-dot（对方正在输入）、pulse-soft（加载中）、
+   pulse-dot（在线状态）、orbit/vinyl（运行中）——动效本身承载状态语义，
+   罩死等于抹掉信息；它们的减动处理归各自车道按语义单独设计。 */
+@media (prefers-reduced-motion: reduce) {
+  .animate-leaf,
+  .animate-float,
+  .animate-breathe,
+  .animate-star-twinkle,
+  .animate-star-spin { animation: none; }
+  .animate-seed,
+  .animate-drift,
+  .animate-starlight { animation: none; opacity: 0; }
+}
+/* 五七三批曾让两个半区向中线靠拢；五八六批起双窗收拢为内容宽度、整体居中，
+   不再机械占满整张卡片；中缝分隔线两侧留对称呼吸距。 */
+.quota-window-five {
+  padding-left: 0.4rem;
+  padding-right: 1.1rem;
+}
+.quota-window-week {
+  padding-left: 1.1rem;
+  padding-right: 0.4rem;
+}
+/* 3060批·紧凑基准档（用户 04:45「改了好几次我这边看着一模一样」——错误账本+真机几何复现定案）：
+   用户机 375×812 + 额度卡填满态（约162px）＝内容恰好吃满一屏，四条弹性缝全被压到 0px——
+   二四九〇/二七八〇/二八六〇三批改的都是"剩余空间怎么分"，在剩余=0 的机器上分什么都是 0，
+   用户三轮"没变化/一模一样"全部属实（844pt 高屏测试有剩余、真机没有＝复测盲区）。
+   真修=向固定内容要空间，不再摆弄分配比例：721~840px 高度档横幅 130→108px 让出 22px
+   （上半簇整体实打实上移 22px），额度卡 mt 16→12、节题 pt 16→12、搜索行 mt 16→12 再凑 12px；
+   34px 全部注给过渡带一个不参与 flex 收缩的 min-height 保底（22+4+4+4=34=2.125rem 收支平衡，
+   底簇位置一分不动）——内容再满，「风起·絮往花田」饰组也永远有房住、Meadow 永远不贴额度卡。
+   >840px 高屏有天然剩余不受影响；≤720 矮屏档既有规则原样。 */
+/* 3120批·紧凑档二段（用户 05:18 首次真机可辨后追令「还有再往上下拉开一点」）：
+   底簇被悬浮导航钉死无处再沉，继续向上半固定内容要空间——横幅 108→100px（与 720 档持平，
+   三档非增秩序 130>100=100>60 不破）。
+   3170批·和谐化（用户 05:37「有点不太美观，看着布局很难受」）：三一二〇为凑带宽把胶囊行
+   压到 10px、额度卡贴到 8px——上簇密不透气、中带独一块大空档，疏密失衡正是"难受"的来源。
+   还上簇呼吸：胶囊行/额度卡边距一并回 12px（组内 12px 统一节奏），带保底 3.125→2.75rem；
+   收支 30+4+2+4+4 = 44px 重新平账。带窄 5px 换全页节奏均匀，横幅 100 维持不再动。 */
+/* 五九四〇批·手机宽度：典型 iPhone 高度可能大于 720px，不能只依赖短屏档。
+   全组保持中轴紧凑排版；种子独立缩小到文字组下方，不再以负位移压进文字层。 */
+@media (max-width: 520px) {
+  .home-ins-collage {
+    width: min(84vw, 318px);
+  }
+  .home-pass-drift {
+    width: 56px;
+    height: 13.1px;
+  }
+  .home-ins-kicker {
+    font-size: 7px;
+    letter-spacing: 0.27em;
+  }
+  .home-ins-headline {
+    font-size: 9.6px;
+  }
+  .home-ins-editorial-foot {
+    font-size: 5.6px;
+    letter-spacing: 0.19em;
+  }
+}
+@media (min-height: 721px) and (max-height: 840px) {
+  /* 3960批：锁排从「48px圆图+名字」横排改「20px图标叠名字」竖排，本档净增约 17px——
+     横幅 100→84 让出 16px 平账（三档非增秩序 130>84=84>60 仍成立），
+     余 1px 由弹性缝吸收；额度卡/节题/搜索的 12px 组内节奏（3170）原样不动。 */
+  .home-banner-frame {
+    height: 84px !important;
+  }
+  .home-banner-art {
+    height: 172px !important;
+  }
+  /* 3820批：胶囊行并入「档案牌组」后基准 mt 已收 0.875→0.375rem（组内紧排），
+     本档旧覆盖 0.75rem 反而会把组内缝放大——覆盖删除，紧凑档沿用基准组团节奏；
+     组间 16px 大停顿（.home-handle mt-4）本档原样保留＝节奏设计不因矮屏塌掉。 */
+  .home-quota-card {
+    margin-top: 0.75rem !important;
+  }
+  .home-widgets-heading {
+    padding-top: 0.75rem;
+  }
+  .home-search-row {
+    margin-top: 0.75rem;
+  }
+  .home-cluster-pass {
+    min-height: 3rem;
+  }
+  .home-ins-collage {
+    min-height: 44px;
+    gap: 2.5px;
+  }
+  .home-ins-editorial {
+    gap: 3px;
+    transform: translateY(2px);
+  }
+  .home-ins-feature { transform: translateY(5px); }
+  .home-ins-colophon { transform: translateY(5px); }
+  .home-ins-foot-bit { margin-top: -2px; }
+  .home-ins-kicker {
+    font-size: 6.4px;
+  }
+  .home-ins-headline {
+    font-size: 8.6px;
+  }
+  .home-ins-editorial-foot {
+    font-size: 5.1px;
+  }
+  .home-pass-drift {
+    width: 44px;
+    height: 10.3px;
+  }
+}
+@media (max-height: 720px) {
+  .home-page-content {
+    padding-top: 0;
+  }
+  /* 短屏第一档：空隙基准收小，且把成长比重压到搜索行之后（d），
+     保证内容优先贴近上方、不去挤底部悬浮导航。
+     一〇五〇批：d 配重再加大（2.4→3.2）整列上提，基准空隙微放（呼吸感）。 */
+  /* 一一〇四批：短屏第一档同步——缝隙保底/成长加大、d 让位 */
+  /* 一三〇〇批：随基准档同步上提——a 收、b 保底加大、d 配重回大头 */
+  /* 一三五二批：随基准档同改两簇结构——a/c 收小抱团、b 大分隔带、d 非零保底防贴底 */
+  /* 一三五三批：随基准档再上提——a 再收、省量转存 b */
+  /* 二四九〇批：随基准档同构——b 收一档转存 d（1.55→1.3 / 0.8→1.05rem，总量 3rem 守恒），
+     b 成长与保底仍居四缝之最；缝薄容不下竖排茎絮，只留微文案饰线行居中（见下） */
+  /* 2780批：与基准档同向让位（基数和3rem、grow和3.85守恒），b保底0.85rem仍容居中饰线行。 */
+  /* 2860批：随基准档两簇撑开——a 钉顶、b 吃回大头（保底 1.5rem 饰线行余裕）、
+     d 沉底但保底 1rem 恒有空气；基数和 3rem、grow 和 3.85 守恒原样。 */
+  .home-flex-space-a { flex: 0.1 1 0.1rem; }
+  .home-flex-space-b { flex: 2.35 1 1.5rem; }
+  .home-flex-space-c { flex: 0.3 1 0.4rem; }
+  .home-flex-space-d { flex: 1.1 1 1.0rem; }
+  .home-cluster-pass { min-height: 1.75rem; }
+  /* 3820批：档案牌组（眉行+胶囊）矮屏三档随缩——
+     组间停顿 16>12>8px、胶囊组内缝 6>4>3.2px，「基准>720>620」递减秩序照旧 */
+  .home-handle {
+    margin-top: 0.75rem;
+  }
+  .home-profile-pills {
+    margin-top: 0.25rem;
+  }
+  /* 额度接口异常时的提示框在短屏也保持紧凑，别把搜索/编辑行挤向底部悬浮栏 */
+  .home-quota-card .quota-card-issue {
+    margin-top: 0.3rem !important;
+    padding: 0.25rem 0.5rem !important;
+    line-height: 1.15;
+  }
+  .home-quota-card .quota-card-issue-detail {
+    display: inline;
+    margin-top: 0;
+    margin-left: 0.25rem;
+  }
+  /* 九一〇批：英雄区在短屏第一档保留主视觉分量但整体收缩（88/148）；
+     一〇三〇批头像随默认档缩小下沉：64→56px、垂出 40px；
+     一〇五〇批（"不要紧凑要呼吸感"）：呼吸距 3rem→3.5rem＝垂出40px+16px 空气，
+     其余纵向间距同步微放 */
+  /* 一三五一批（"整体放大，特别是上半部分"）：短屏第一档随基准档等比升——
+     88/148→100/168、头像 34→40px；620 极矮档空间见底，维持原缩排不跟 */
+  /* 3960批：竖排图标锁排在本档净增约 24px（旧行高 40=头像主导）——
+     横幅 100→84（-16）+ 额度卡/节题/搜索各 -2px（下方三条）平账 */
+  .home-banner-frame {
+    height: 84px !important;
+  }
+  .home-banner-art {
+    height: 168px !important;
+  }
+  /* 3960批：Fall绒球图标矮屏随缩 20→18px（620 极矮档整枚隐藏，见下） */
+  .home-title-mark {
+    width: 18px;
+    height: 18px;
+  }
+  /* 六〇〇〇批：短屏只保留眉题、主句与中央种子，尾注退场；仍维持主次而非挤成三行。 */
+  .home-pass-drift {
+    width: 36px;
+    height: 8.4px;
+  }
+  .home-ins-collage {
+    width: min(72vw, 240px);
+    height: 27px;
+    min-height: 27px;
+    opacity: 0.86;
+    gap: 1px;
+  }
+  .home-ins-editorial {
+    width: 100%;
+    gap: 1px;
+    transform: translateY(1px);
+  }
+  .home-ins-feature { transform: translateY(3px); }
+  .home-ins-masthead {
+    gap: 4px;
+  }
+  .home-ins-rule {
+    min-width: 9px;
+  }
+  .home-ins-kicker {
+    font-size: 5.5px;
+    letter-spacing: 0.21em;
+  }
+  .home-ins-headline {
+    width: 100%;
+    font-size: 6.4px;
+    letter-spacing: 0.035em;
+  }
+  .home-ins-editorial-foot {
+    display: none;
+  }
+  .home-ins-colophon {
+    display: none;
+  }
+  .home-ins-quote-mark {
+    display: none;
+  }
+  /* 一三五三批：随基准档 pt-2.5 同比收（1→0.5rem），矮屏也保持"基准>720>620"的递减秩序
+     2860批：基准档钉顶到 pt-1.5（0.375rem），本档随收 0.5→0.3rem 维持递减秩序 */
+  .home-profile {
+    padding-top: 0.3rem;
+  }
+  /* 3960批：随竖排图标平账各让 2px（0.5→0.375 / 0.75→0.625 / 0.5→0.375rem），
+     跨档递减秩序（基准>紧凑>720>620）逐项复核仍成立 */
+  .home-quota-card {
+    margin-top: 0.375rem !important;
+  }
+  .home-widgets-heading {
+    padding-top: 0.625rem;
+  }
+  .home-widgets-grid {
+    /* 一一〇三批（"太紧凑了"）：矮屏档也等比放松，纵向 0.5→0.75、格间 0.875→0.625 */
+    gap: 0.75rem;
+    padding-top: 0.35rem;
+  }
+  .home-folders-grid {
+    gap: 0.625rem;
+  }
+  .home-search-row {
+    margin-top: 0.375rem;
+  }
+  .home-edit-row {
+    padding-top: 0.15rem;
+  }
+}
+@media (max-height: 620px) {
+  .home-flex-space,
+  .home-flex-space-a,
+  .home-flex-space-b,
+  .home-flex-space-c,
+  .home-flex-space-d {
+    flex: 0 1 0px;
+  }
+  /* 3960批：极矮档空间见底，绒球图标整枚隐藏＝锁排行高与旧版持平（零收支） */
+  .home-title-mark {
+    display: none;
+  }
+  /* 4560批：极矮档 b 缝已归零，絮航迹随带整枚隐藏（不占一像素） */
+  .home-pass-drift {
+    display: none;
+  }
+  .home-title-mark-wrap,
+  .home-ins-collage {
+    display: none;
+  }
+  /* 3820批：档案牌组极矮档收尾档——组间停顿 8px、胶囊组内缝 3.2px（递减秩序见 720 档注） */
+  .home-handle {
+    margin-top: 0.5rem;
+  }
+  .home-profile-pills {
+    margin-top: 0.2rem;
+  }
+  /* 九一〇批：最矮档英雄区收到 60/100；一〇三〇批头像缩到 44px、垂出 28px，
+     呼吸距 2.25rem=垂出+8px 间隙，最矮屏也不撞标题 */
+  .home-banner-frame {
+    height: 60px !important;
+  }
+  .home-banner-art {
+    height: 100px !important;
+  }
+  /* 一三五三批：随基准档钉顶同比收（0.65→0.35rem），维持三档递减秩序
+     2860批：基准档再钉顶（0.375rem），本档随收 0.35→0.25rem 秩序不破 */
+  .home-profile {
+    padding-top: 0.25rem;
+  }
+  .home-quota-card {
+    margin-top: 0.1rem !important;
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+  }
+  .home-quota-card .quota-card-summary {
+    row-gap: 0;
+  }
+  .home-quota-card .quota-card-windows {
+    margin-top: 0.375rem !important;
+    padding-top: 0.375rem !important;
+  }
+  .home-quota-card .quota-card-membership,
+  .home-quota-card .quota-card-status,
+  .home-quota-card .quota-card-loading {
+    margin-top: 0.2rem !important;
+  }
+  .home-quota-card .quota-card-issue {
+    margin-top: 0.3rem !important;
+    padding: 0.25rem 0.5rem !important;
+    line-height: 1.15;
+  }
+  .home-quota-card .quota-card-issue-detail {
+    display: inline;
+    margin-top: 0;
+    margin-left: 0.25rem;
+  }
+  .home-widgets-heading {
+    padding-top: 0.15rem;
+  }
+  .home-widgets-grid {
+    width: 76%;
+    margin-inline: auto;
+    /* 一一〇三批：极矮屏也稍松半口气（0.4→0.5），再紧就回到"太紧凑"老路 */
+    gap: 0.5rem;
+    padding-top: 0.15rem;
+  }
+  .home-folders-grid {
+    gap: 0.45rem;
+    /* 一一〇二批：矮屏把便当盒压扁一档，省出的高度还给弹性空隙（原 .home-folder-cell
+       gap 规则随"标签收进格内"作废，一并移除）；一一〇四批 118→110 随基准档再扁 */
+    aspect-ratio: 320 / 110;
+  }
+  /* 一三〇〇批：620 矮屏格子更扁——预览网格（planFolderPreview 按基准视口配的尺寸）
+     整体缩放兜底，收纳件再多也不顶出格面 */
+  .home-folder-preview-grid {
+    transform: scale(0.8);
+  }
+  .home-archive-card {
+    padding: 0.35rem 0.6rem !important;
+    border-radius: 1.2rem;
+  }
+  /* 七九〇批：统计条改横排后，最矮档只收紧左右间距（旧竖排药丸行规则随重排删除） */
+  .home-archive-content {
+    gap: 0.5rem;
+    min-height: 30px;
+  }
+  .home-search-row {
+    margin-top: 0;
+  }
+  .home-search-row button {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+  .home-edit-row {
+    padding-top: 0;
+  }
+}
+
+/* ── Dark Mode —— 原暖色金棕 ── */
+/* 夜间默认变量只挂在页面根节点。Layout 内层也会带 .dark（给 Tailwind dark: 变体用），
+   若这里写成裸 .dark，内层会再次写入默认棕黑并盖掉根节点上的自定义夜间方案色。 */
+html.dark {
+  /* 一六七批还原：一六〇批曾把默认夜间转成中性灰系，用户0715点名"经典默认夜间要回原来的金棕黑"——
+     整套回到 0714 存档原值（用户要浅灰的其实是「静谧」方案，158批已单独处理过，别再动默认）。 */
+  --color-cream: #141210;
+  --color-cream-dark: #1a1816;
+  --color-brown: #e4ddd4;
+  --color-brown-light: #a09888;
+  --color-card-bg: #1e1c18;
+}
+
+/* 老页面曾把夜间卡片写成多档固定棕黑。统一接回主题的卡片/分层底色，
+   让“方案”真正覆盖所有页面，而不是只有使用 page-card 的新页面会变。 */
+.dark [class~="dark:bg-[#1c1a17]"], .dark [class~="dark:bg-[#221f1c]"],
+.dark [class~="dark:bg-[#252220]"], .dark [class~="dark:bg-[#2a2724]"],
+.dark [class~="dark:bg-[#2a2825]"], .dark [class~="dark:bg-[#201c18]"],
+.dark [class~="dark:bg-[#2a2420]"], .dark [class~="dark:bg-[#16131f]"] { background-color: var(--color-card-bg) !important; }
+.dark [class~="dark:bg-[#15120f]"], .dark [class~="dark:bg-[#151311]"],
+.dark [class~="dark:bg-[#1a1613]"], .dark [class~="dark:bg-[#1a1816]"],
+.dark [class~="dark:bg-[#1c1917]"], .dark [class~="dark:bg-[#221e18]"],
+.dark [class~="dark:bg-[#0f0d0b]"], .dark [class~="dark:bg-[#0a0908]"] {
+  background-color: var(--color-cream-dark) !important;
+}
+/* 更浅的"抬起/悬停"档固定棕黑 → 卡片底色掺一点主文字色提亮，方案换全灰时一起变 */
+.dark [class~="dark:bg-[#3a3228]"], .dark [class~="dark:bg-[#3a3428]"],
+.dark [class~="dark:bg-[#3a3520]"] {
+  background-color: color-mix(in srgb, var(--color-card-bg) 86%, var(--color-brown)) !important;
+}
+/* 老页面固定的夜间暖白文字(#f2ead9 一族)：接到 --color-text-bright（方案可给夜间主文字），
+   没自定义时回落原值，默认观感零变化。带透明度的档位用 color-mix 复刻。 */
+.dark [class~="dark:text-[#f2ead9]"] { color: var(--color-text-bright, #f2ead9) !important; }
+.dark [class~="dark:text-[#f2ead9]/90"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 90%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/85"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 85%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/80"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 80%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/75"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 75%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/60"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 60%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/55"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 55%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/50"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 50%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/45"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 45%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/40"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 40%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/35"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 35%, transparent) !important; }
+.dark [class~="dark:text-[#f2ead9]/25"] { color: color-mix(in srgb, var(--color-text-bright, #f2ead9) 25%, transparent) !important; }
+.dark [class~="dark:text-[#e4ddd4]"] { color: var(--color-brown) !important; }
+.dark [class~="dark:text-[#c8beb2]/68"] { color: color-mix(in srgb, var(--color-brown-light) 68%, transparent) !important; }
+.dark [class~="dark:text-[#c8beb2]/72"] { color: color-mix(in srgb, var(--color-brown-light) 72%, transparent) !important; }
+.dark [class~="dark:text-[#d8cfc2]/80"] { color: color-mix(in srgb, var(--color-brown) 80%, transparent) !important; }
+.dark [class~="dark:text-[#cfc4b2]/60"] { color: color-mix(in srgb, var(--color-brown-light) 60%, transparent) !important; }
+.dark [class~="dark:text-[#b8ad9f]/70"] { color: color-mix(in srgb, var(--color-brown-light) 70%, transparent) !important; }
+/* 老页面固定的夜间边框色 → 接回分层底色/次文字，方案换色时边线不再残留暖棕 */
+.dark [class~="dark:border-[#1c1a17]"], .dark [class~="dark:border-[#1a1714]"],
+.dark [class~="dark:border-[#15120f]"] { border-color: var(--color-cream-dark) !important; }
+.dark [class~="dark:border-[#4a3f35]/50"] { border-color: color-mix(in srgb, var(--color-brown-light) 50%, transparent) !important; }
+.dark [class~="dark:border-[#5a5030]/30"] { border-color: color-mix(in srgb, var(--color-brown-light) 30%, transparent) !important; }
+/* 带透明度的固定夜间棕黑档（dark:bg-[#…]/xx）：上面只接了不带透明度的整档，
+   这里把 /35–/98 全档也接回 card-bg / cream-dark，透明度用 color-mix 原样复刻。 */
+.dark [class~="dark:bg-[#252220]/35"] { background-color: color-mix(in srgb, var(--color-card-bg) 35%, transparent) !important; }
+.dark [class~="dark:bg-[#1c1a17]/40"], .dark [class~="dark:bg-[#221f1c]/40"] { background-color: color-mix(in srgb, var(--color-card-bg) 40%, transparent) !important; }
+.dark [class~="dark:bg-[#1c1a17]/45"] { background-color: color-mix(in srgb, var(--color-card-bg) 45%, transparent) !important; }
+.dark [class~="dark:bg-[#1c1a17]/50"], .dark [class~="dark:bg-[#221f1c]/50"], .dark [class~="dark:bg-[#252220]/50"],
+.dark [class~="dark:bg-[#16131f]/50"] { background-color: color-mix(in srgb, var(--color-card-bg) 50%, transparent) !important; }
+.dark [class~="dark:bg-[#1c1a17]/60"], .dark [class~="dark:bg-[#221f1c]/60"], .dark [class~="dark:bg-[#252220]/60"],
+.dark [class~="dark:bg-[#2a2825]/60"] { background-color: color-mix(in srgb, var(--color-card-bg) 60%, transparent) !important; }
+.dark [class~="dark:bg-[#1c1a17]/65"] { background-color: color-mix(in srgb, var(--color-card-bg) 65%, transparent) !important; }
+.dark [class~="dark:bg-[#1c1a17]/70"], .dark [class~="dark:bg-[#2a2825]/70"] { background-color: color-mix(in srgb, var(--color-card-bg) 70%, transparent) !important; }
+.dark [class~="dark:bg-[#211d19]/70"] { background-color: color-mix(in srgb, var(--color-card-bg) 70%, transparent) !important; }
+.dark [class~="dark:bg-[#211d19]/78"] { background-color: color-mix(in srgb, var(--color-card-bg) 78%, transparent) !important; }
+.dark [class~="dark:bg-[#2a2825]/95"] { background-color: color-mix(in srgb, var(--color-card-bg) 95%, transparent) !important; }
+.dark [class~="dark:bg-[#1c1917]/70"] { background-color: color-mix(in srgb, var(--color-cream-dark) 70%, transparent) !important; }
+.dark [class~="dark:bg-[#15120f]/80"] { background-color: color-mix(in srgb, var(--color-cream-dark) 80%, transparent) !important; }
+.dark [class~="dark:bg-[#15120f]/95"], .dark [class~="dark:bg-[#1a1613]/95"] { background-color: color-mix(in srgb, var(--color-cream-dark) 95%, transparent) !important; }
+.dark [class~="dark:bg-[#0f0d0b]/98"] { background-color: color-mix(in srgb, var(--color-cream-dark) 98%, transparent) !important; }
+/* hover 档的固定夜间棕黑 */
+.dark [class~="dark:hover:bg-[#1c1a17]"]:hover,
+.dark [class~="dark:hover:bg-[#252220]"]:hover { background-color: var(--color-card-bg) !important; }
+/* 夜间渐变卡的固定色端点（漫游焦点卡/梦境卡）：改从分层底色变量调出，方案换全灰/纯黑时一起变。
+   梦境卡默认会失去一点点紫调（原 #1a1726→card-bg），观感差异极小。 */
+.dark [class~="dark:from-[#221e18]/85"] { --tw-gradient-from: color-mix(in srgb, var(--color-cream-dark) 85%, transparent) !important; }
+.dark [class~="dark:via-[#1c1917]/70"] { --tw-gradient-via: color-mix(in srgb, var(--color-cream-dark) 70%, transparent) !important; }
+.dark [class~="dark:to-[#221e18]/55"] { --tw-gradient-to: color-mix(in srgb, var(--color-cream-dark) 55%, transparent) !important; }
+/* 五八八批·漫游概览卡夜间更实底（用户0811点名"夜晚透明度低一点"）：三个端点各提约7%，
+   仍走 cream-dark 变量，换方案跟着变；白天与梦境卡等其它渐变卡不动。 */
+.dark [class~="dark:from-[#221e18]/92"] { --tw-gradient-from: color-mix(in srgb, var(--color-cream-dark) 92%, transparent) !important; }
+.dark [class~="dark:via-[#1c1917]/78"] { --tw-gradient-via: color-mix(in srgb, var(--color-cream-dark) 78%, transparent) !important; }
+.dark [class~="dark:to-[#221e18]/62"] { --tw-gradient-to: color-mix(in srgb, var(--color-cream-dark) 62%, transparent) !important; }
+.dark [class~="dark:from-[#1a1726]/55"] { --tw-gradient-from: color-mix(in srgb, var(--color-card-bg) 55%, transparent) !important; }
+.dark [class~="dark:to-[#141019]/45"] { --tw-gradient-to: color-mix(in srgb, var(--color-cream-dark) 45%, transparent) !important; }
+/* 金色按钮渐变的固定深金端（to-[#b58c50]）：夜间接回 accent 调深，银灰方案下不再冒出金色。
+   默认夜间 accent=#c8a470，调深后≈原 #b58c50，观感几乎不变；白天不动。 */
+.dark [class~="to-[#b58c50]"] { --tw-gradient-to: color-mix(in srgb, var(--color-accent, #c8a470) 88%, #000) !important; }
+
+.dark html, .dark body, .dark #root,
+html.dark, body.dark {
+  background: var(--color-cream, #141210);
+  color: var(--color-brown, #e4ddd4);
+}
+
+.dark .page-card {
+  background: var(--card-bg-final, rgb(43 43 48 / var(--card-opacity, 0.92)));
+  border-color: var(--card-border-color, rgba(190, 190, 200, 0.2));
+  box-shadow:
+    0 2px 10px color-mix(in srgb, var(--color-surface-shadow, #000000) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, transparent) 12%, transparent);
+}
+
+.dark .stat-card {
+  background: var(--card-bg-final, rgb(43 43 48 / var(--card-opacity, 0.9)));
+  border-color: var(--card-border-color, rgba(190, 190, 200, 0.16));
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--color-surface-shadow, #000000) 15%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, transparent) 10%, transparent);
+}
+
+.dark .space-card {
+  background: var(--card-bg-final, rgb(43 43 48 / var(--card-opacity, 0.9)));
+  border-color: var(--card-border-color, rgba(190, 190, 200, 0.16));
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--color-surface-shadow, #000000) 15%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, transparent) 10%, transparent);
+}
+
+/* 夜间滚动条/白底卡/表单原来是固定暖棕黑——全部改从主题变量调出来，
+   默认值观感不变（card-bg 默认 #1e1c18 ≈ 原 rgba(28,26,23)），方案换灰调时一起跟着变。 */
+.dark ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-brown-light, #a09888) 42%, var(--color-cream, #141210)); }
+
+/* Dark mode: bg-white overrides */
+.dark .bg-white {
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 65%, transparent);
+}
+
+.dark .bg-white\/60 {
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 50%, transparent);
+}
+
+.dark .bg-white\/80 {
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 60%, transparent);
+}
+
+.dark .bg-white\/95 {
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 75%, transparent);
+}
+
+/* Dark mode: form elements */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 70%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent, #c8a470) 10%, transparent);
+  color: var(--color-brown, #e4ddd4);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: color-mix(in srgb, var(--color-brown-light, #a09888) 40%, transparent);
+}
+
+/* Dark mode: shadow adjustments */
+.dark .shadow-sm {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Toggle thumb: keep white in dark mode */
+.toggle-thumb {
+  background-color: white !important;
+}
+
+/* 五三九批·全站统一开关：圆点只沿 X 轴移动“轨道宽 - 轨道高”，
+   不再由各页面写 left:[18/22px]，避免 iPhone 不同 DPR 下取整后偏斜或露出双圆。 */
+.ui-toggle {
+  --ui-toggle-width: 44px;
+  --ui-toggle-height: 24px;
+  position: relative;
+  display: inline-block;
+  width: var(--ui-toggle-width);
+  height: var(--ui-toggle-height);
+  flex: 0 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 9999px;
+  box-sizing: border-box;
+  background-color: color-mix(in srgb, var(--color-brown-light, #7a6a5c) 22%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--color-brown-light, #7a6a5c) 18%, transparent);
+  transition: background-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+.ui-toggle--compact {
+  --ui-toggle-width: 36px;
+  --ui-toggle-height: 20px;
+}
+.ui-toggle--checked {
+  /* accent is a readable foreground and can be intentionally deep by day.
+     Checked tracks are solid controls, so they must use the day-light/night-dark
+     container role just like exact bg-accent buttons. */
+  background-color: var(--color-accent-fill, var(--color-accent, #c8a470));
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--color-accent-fill, var(--color-accent-dim, #7a6545)) 28%, transparent);
+}
+.ui-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.ui-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--ui-toggle-height) - 4px);
+  height: calc(var(--ui-toggle-height) - 4px);
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  box-shadow: 0 1px 3px rgba(29, 32, 39, 0.28);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.ui-toggle--checked .ui-toggle__thumb {
+  transform: translate3d(calc(var(--ui-toggle-width) - var(--ui-toggle-height)), 0, 0);
+}
+
+/* ── UI Bar: slightly darker than content ──
+   底色从「深背景/页面背景」变量里调出来（默认观感与原固定色几乎一致），换方案时跟着变 */
+.bar-surface {
+  background: color-mix(in srgb, var(--color-cream-dark, #efe8dc) 98%, transparent);
+}
+.dark .bar-surface {
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-cream, #141210) 68%, #000000) 98%, transparent);
+}
+
+/* ── Grain Texture Overlay — lightweight static pattern ── */
+.grain-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 9999;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23000' opacity='0.3'/%3E%3Crect x='16' y='8' width='1' height='1' fill='%23000' opacity='0.2'/%3E%3Crect x='32' y='4' width='1' height='1' fill='%23000' opacity='0.25'/%3E%3Crect x='48' y='12' width='1' height='1' fill='%23000' opacity='0.15'/%3E%3Crect x='8' y='24' width='1' height='1' fill='%23000' opacity='0.2'/%3E%3Crect x='24' y='20' width='1' height='1' fill='%23000' opacity='0.3'/%3E%3Crect x='40' y='28' width='1' height='1' fill='%23000' opacity='0.2'/%3E%3Crect x='56' y='16' width='1' height='1' fill='%23000' opacity='0.25'/%3E%3Crect x='4' y='40' width='1' height='1' fill='%23000' opacity='0.15'/%3E%3Crect x='20' y='36' width='1' height='1' fill='%23000' opacity='0.25'/%3E%3Crect x='36' y='44' width='1' height='1' fill='%23000' opacity='0.2'/%3E%3Crect x='52' y='32' width='1' height='1' fill='%23000' opacity='0.3'/%3E%3Crect x='12' y='52' width='1' height='1' fill='%23000' opacity='0.2'/%3E%3Crect x='28' y='48' width='1' height='1' fill='%23000' opacity='0.15'/%3E%3Crect x='44' y='56' width='1' height='1' fill='%23000' opacity='0.25'/%3E%3Crect x='60' y='60' width='1' height='1' fill='%23000' opacity='0.2'/%3E%3C/svg%3E");
+  background-size: 64px;
+}
+
+/* ── Paper Texture Background ── */
+.paper-texture {
+  position: relative;
+}
+.paper-texture::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, color-mix(in srgb, var(--color-ambient-a, #c4a882) 4%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, color-mix(in srgb, var(--color-ambient-b, #a08868) 3%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, color-mix(in srgb, var(--color-ambient-c, #c4a882) 2%, transparent) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Animations ── */
+/* 二五〇〇批：fade-in/page-enter 全线去 transform/will-change——它们大量套在磨砂卡外层，
+   iOS 上入场那 0.3s 里卡片背景采样失效"闪成实底/透明"，动画结束 will-change 还常驻合成层，
+   点一下重渲染又闪一次（用户0813"磨砂卡老是闪"的病根之一）。改纯 opacity，口径同下方聊天气泡。 */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in { animation: fade-in 0.4s ease-out; }
+
+/* fresh 标记在消息组件的一生中不变，display:none → 显示会重播其 CSS 动画。
+   气泡直接以最终透明度呈现；文字逐字/逐泡输出照旧，玻璃祖先不再从 opacity:0 重画。 */
+.chat-message-fade-in { animation: none; }
+
+/* 四〇四批·收纳导航：五个入口从悬浮钮轻轻散成自适应半环，不再出现方形面板。 */
+@keyframes compact-nav-petal-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--compact-nav-from-x), var(--compact-nav-from-y)) scale(0.46);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+.compact-nav-petal {
+  animation: compact-nav-petal-in 280ms cubic-bezier(0.2, 0.82, 0.24, 1.08) var(--compact-nav-delay, 0ms) backwards;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.compact-nav-layer {
+  /* body 顶层只保留这一套堆叠顺序：页面 < 整屏磨砂 < 悬浮控件。
+     不依赖 App 内部任何 z-index，也不让 iOS 的独立顶部合成面插到中间。
+     三七四〇批：absolute → fixed——本层是 body 门户 + body 无定位，包含块＝初始
+     包含块，三六九〇批的 body/#root/壳层 overflow:clip 全部管不到它；bottom 的
+     -(安全区+2px) 越界因此仍给 html（视口滚动器，overflow:hidden＝仍是滚动容器）
+     贡献 36px 常驻可卷量程＝真机 848 恒等式（812+34+2）与关键盘 ds/bp≡36 残留的
+     物理本体。fixed 盒子不参与文档可滚溢出＝量程当场消失；越界绘制（磨砂/压暗罩
+     铺满安全区）与内部 absolute 覆盖层的包含块（本层两种定位都是 positioned）
+     逐像素不变，内部悬浮球 nav 本就 fixed。禁回退 absolute，禁用 clip/hidden
+     裁本层（会裁掉安全区覆盖）。契约：batchThirtySevenFortyKbExtentLastMile。 */
+  position: fixed;
+  top: calc(0px - env(safe-area-inset-top, 0px) - 2px);
+  right: calc(0px - env(safe-area-inset-right, 0px) - 2px);
+  bottom: calc(0px - env(safe-area-inset-bottom, 0px) - 2px);
+  left: calc(0px - env(safe-area-inset-left, 0px) - 2px);
+  z-index: 2147483000;
+  isolation: isolate;
+  pointer-events: none;
+}
+/* Expanded navigation keeps the full app at its normal scale and clarity. The transparent full-screen layer below only captures outside taps to close the dock. */
+html.compact-nav-open #root {
+  pointer-events: none;
+}
+/* Keep the body-ported composer clear while the expanded dock is open; taps remain owned by the full-screen close layer. */
+html.compact-nav-open .chat-composer-overlay {
+  pointer-events: none !important;
+}
+/* 顶部系统区域（灵动岛/状态栏）会遮住 fixed 抽屉的第一行内容；抽屉仍贴底，
+   只把工作面整体下移到可读区域。inset-y-0 由这里的同级规则覆盖。 */
+.chat-drawer-panel {
+  /* 抽屉本体仍然占满左右整块区域；只给内部内容让出顶部安全区，避免
+     灵动岛遮住标题，也不会因为下移 panel 而裁掉一截侧栏。 */
+  top: 0;
+  bottom: 0;
+  padding-top: max(2.5rem, env(safe-area-inset-top, 0px));
+  box-sizing: border-box;
+}
+
+/* 八二三收口：输入栏的开/关底坐标由 ChatWindow 同一枚 React 快照直接给出。
+   此处不再借 body.kb-open 二次改 CSS 变量；class 与 state 分属两次绘制正是关闭时
+   “掉过头再上升一点”的最后一帧机械。输入栏自身 padding 仍恒定。 */
+
+/* ── Scroll-to-bottom button ── */
+.chat-messages-shell {
+  /* The input is a body portal, outside App's global font zoom. Convert its
+     physical rem padding/cap into the zoomed message shell's coordinates.
+     Keep the message scroller full width: avatars and bubbles need their own
+     wider gutter, while auxiliary controls may align with the input card. */
+  --chat-content-rail: min(calc((100% - 1.5rem / var(--chat-app-zoom, 1)) * 0.92), calc(36rem / var(--chat-app-zoom, 1)));
+}
+.scroll-bottom-btn {
+  position: absolute;
+  right: max(calc(4% + .69rem / var(--chat-app-zoom, 1)), calc(50% - 18rem / var(--chat-app-zoom, 1)));
+  bottom: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 磨砂玻璃：与气泡/卡片同一套语言（显式双前缀 + saturate），不再依赖 Tailwind backdrop-blur-md
+     的穿透——它是全站唯一靠工具类出磨砂的元素，主题里泡泡/卡片都是显式双前缀，这里对齐。 */
+  background-color: color-mix(in srgb, var(--color-floating-action, #ffffff) 16%, rgba(255, 255, 255, 0.5));
+  -webkit-backdrop-filter: blur(var(--bubble-blur-px, 12px)) saturate(1.15);
+  backdrop-filter: blur(var(--bubble-blur-px, 12px)) saturate(1.15);
+  border: 0.5px solid color-mix(in srgb, var(--color-floating-action, #c4a882) 35%, transparent);
+  color: color-mix(in srgb, var(--color-floating-action, var(--color-brown-light)) 70%, var(--color-brown-light));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  /* bottom is controlled by the composer overlay; animating every geometry
+     sample turns a one-pixel keyboard update into a visible oscillation. */
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+  z-index: 5;
+}
+.scroll-bottom-btn:hover {
+  background-color: color-mix(in srgb, var(--color-floating-action, #ffffff) 24%, rgba(255, 255, 255, 0.62));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+/* 二一五〇批：翻旧消息期间下面来了新回复——圆钮拉长成胶囊装下「N 条新消息」。
+   刻意不给宽度/几何加过渡（本钮"每帧几何采样动画化会振荡"的老教训，见下方注释）。 */
+.scroll-bottom-btn--news {
+  width: auto;
+  padding: 0 11px 0 12px;
+  gap: 5px;
+  border-radius: 999px;
+}
+.scroll-bottom-btn-count {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.dark .scroll-bottom-btn {
+  background-color: color-mix(in srgb, var(--color-floating-action, #2a2a30) 22%, rgba(35, 35, 41, 0.52));
+  border-color: color-mix(in srgb, var(--color-floating-action, #c4a882) 28%, transparent);
+}
+
+.floating-action-btn {
+  border-color: color-mix(in srgb, var(--color-floating-action, var(--color-accent)) 34%, transparent);
+  color: var(--color-floating-action, var(--color-accent));
+}
+
+/* ══════════════════════════════════════════════════════════
+   UI 风格试衣间（阶段1）—— <html data-ui="a|b|c">，设置里切换
+   a=温柔陪伴系(小窝·奶油圆润暖光)  b=干净现代(克制留白·系统感)  c=编辑感(当前默认,不覆盖)
+   规则：不用 !important —— 靠"追加在文件末尾 + 更高特异性"赢过工具类，
+   但输给行内 style（用户自定义气泡色/卡片边框等个性化继续生效，不被主题抹掉）。
+   ══════════════════════════════════════════════════════════ */
+
+/* ── A · 温柔陪伴系（光：奶油粉白+蜜桃珊瑚；夜：暖可可） ── */
+[data-ui="a"] {
+  --color-cream: #fdf5ed;
+  --color-cream-dark: #f5e8db;
+  --color-brown: #4c382d;
+  --color-brown-light: #97806e;
+  --color-accent: #e09678;
+  --color-accent-dim: #b06f4e;
+  --color-rose-warm: #e09678;
+  --font-display: 'LXGW WenKai', 'Noto Serif SC', serif;
+  --font-serif: 'LXGW WenKai', 'Noto Serif SC', serif;
+  --font-sans: 'LXGW WenKai', 'Inter', 'PingFang SC', system-ui, sans-serif;
+}
+[data-ui="a"].dark {
+  --color-cream: #1e1511;
+  --color-cream-dark: #291d16;
+  --color-brown: #f2e5da;
+  --color-brown-light: #b59b8a;
+  --color-accent: #e8a583;
+  --color-accent-dim: #c98a64;
+  --color-rose-warm: #e8a583;
+}
+html.dark[data-ui="a"], html.dark[data-ui="a"] body, html.dark[data-ui="a"] #root { background: #1e1511; color: #f2e5da; }
+
+[data-ui="a"] .page-card, [data-ui="a"] .space-card, [data-ui="a"] .stat-card {
+  border-radius: 1.4rem;
+  background: rgb(255 252 248 / var(--card-opacity, 0.97));
+  border-color: var(--card-border-color, rgba(224, 150, 120, 0.3));
+  box-shadow: 0 6px 18px rgba(190, 130, 95, 0.1);
+}
+[data-ui="a"].dark .page-card, [data-ui="a"].dark .space-card, [data-ui="a"].dark .stat-card {
+  background: rgb(43 32 26 / var(--card-opacity, 0.92));
+  border-color: var(--card-border-color, rgba(232, 165, 131, 0.2));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+[data-ui="a"] .bar-surface { background: rgba(250, 239, 229, 0.98); }
+[data-ui="a"].dark .bar-surface { background: rgba(23, 15, 11, 0.98); }
+
+[data-ui="a"] .chat-topbar { background: rgba(250, 238, 227, 0.97); border-bottom-color: rgba(224, 150, 120, 0.16); }
+[data-ui="a"].dark .chat-topbar { background: rgba(26, 18, 14, 0.97); border-bottom-color: rgba(232, 165, 131, 0.12); }
+[data-ui="a"] .bubble-user {
+  background: linear-gradient(135deg, #ffe1cd, #fbd0b9);
+  border: 1px solid rgba(235, 164, 126, 0.45);
+  color: #5d4030;
+  border-radius: 1.35rem;
+  border-top-right-radius: 0.45rem;
+  box-shadow: 0 3px 10px rgba(214, 144, 105, 0.14);
+}
+[data-ui="a"] .bubble-ai {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(238, 213, 194, 0.7);
+  color: #4c382d;
+  border-radius: 1.35rem;
+  border-top-left-radius: 0.45rem;
+  box-shadow: 0 3px 12px rgba(190, 130, 95, 0.1);
+}
+[data-ui="a"].dark .bubble-user { background: linear-gradient(135deg, #5a3826, #4a2e20); border-color: rgba(232, 165, 131, 0.3); color: #f6e7dc; }
+[data-ui="a"].dark .bubble-ai { background: rgba(41, 30, 24, 0.92); border-color: rgba(232, 165, 131, 0.14); color: #f0e2d7; }
+[data-ui="a"] .chat-inputbar { background: rgba(253, 245, 237, 0.97); border-top-color: transparent; box-shadow: 0 -6px 18px rgba(190, 130, 95, 0.06); }
+[data-ui="a"].dark .chat-inputbar { background: rgba(30, 21, 17, 0.97); border-top-color: transparent; }
+/* 体检M9：底色让位给调色项 --color-chat-input-bg（没自定义时=原字面色）；用 background-color 而不是
+   background 简写，避免把变量口径盖掉。border 等其余保持原样。 */
+[data-ui="a"] .chat-textarea { background-color: var(--color-chat-input-bg, #fff); border: 1.5px solid rgba(235, 180, 150, 0.5); border-radius: 1.4rem; }
+[data-ui="a"] .chat-textarea:focus { border-color: rgba(224, 150, 120, 0.8); }
+[data-ui="a"].dark .chat-textarea { background-color: var(--color-chat-input-bg, rgba(48, 35, 28, 0.9)); border-color: rgba(232, 165, 131, 0.25); color: #f2e5da; }
+[data-ui="a"] .chat-sendbtn { background: #e09678; box-shadow: 0 4px 12px rgba(224, 150, 120, 0.4); }
+[data-ui="a"].dark .chat-sendbtn { background: #c97e5c; }
+
+/* ── B · 干净现代（光：中性近白+石板蓝；夜：石墨） ── */
+[data-ui="b"] {
+  --color-cream: #f7f7f5;
+  --color-cream-dark: #ebebe8;
+  --color-brown: #21201d;
+  --color-brown-light: #7b776f;
+  --color-accent: #52789b;
+  --color-accent-dim: #3e5b77;
+  --color-rose-warm: #52789b;
+  --font-display: 'Inter', 'PingFang SC', system-ui, sans-serif;
+  --font-serif: 'Inter', 'PingFang SC', system-ui, sans-serif;
+  --font-warm: 'Inter', 'PingFang SC', system-ui, sans-serif;
+}
+[data-ui="b"].dark {
+  --color-cream: #131517;
+  --color-cream-dark: #1c1f22;
+  --color-brown: #e9e8e6;
+  --color-brown-light: #9b9891;
+  --color-accent: #7fa8c9;
+  --color-accent-dim: #5d83a3;
+  --color-rose-warm: #6e9abc;
+}
+html.dark[data-ui="b"], html.dark[data-ui="b"] body, html.dark[data-ui="b"] #root { background: #131517; color: #e9e8e6; }
+
+[data-ui="b"] .page-card, [data-ui="b"] .space-card, [data-ui="b"] .stat-card {
+  border-radius: 0.85rem;
+  background: rgb(255 255 255 / var(--card-opacity, 1));
+  border-width: 1px;
+  border-color: var(--card-border-color, rgba(0, 0, 0, 0.06));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+[data-ui="b"].dark .page-card, [data-ui="b"].dark .space-card, [data-ui="b"].dark .stat-card {
+  background: rgb(30 33 36 / var(--card-opacity, 0.95));
+  border-color: var(--card-border-color, rgba(255, 255, 255, 0.07));
+  box-shadow: none;
+}
+/* B 隐掉装饰性水印（四芒星底纹/卡角星），干净为先 */
+[data-ui="b"] .geo-pattern::after, [data-ui="b"] .space-card::before { opacity: 0; }
+[data-ui="b"] .bar-surface { background: rgba(250, 250, 249, 0.98); }
+[data-ui="b"].dark .bar-surface { background: rgba(18, 20, 22, 0.98); }
+
+[data-ui="b"] .chat-topbar { background: rgba(252, 252, 251, 0.97); border-bottom-color: rgba(0, 0, 0, 0.06); }
+[data-ui="b"].dark .chat-topbar { background: rgba(22, 24, 27, 0.97); border-bottom-color: rgba(255, 255, 255, 0.06); }
+[data-ui="b"] .bubble-user, [data-ui="b"] .bubble-ai { line-height: 1.7; font-weight: 400; }
+[data-ui="b"] .bubble-user {
+  background: #52789b;
+  border: 1px solid transparent;
+  color: #fff;
+  border-radius: 0.9rem;
+  border-top-right-radius: 0.3rem;
+  box-shadow: none;
+}
+[data-ui="b"] .bubble-ai {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  color: #26241f;
+  border-radius: 0.9rem;
+  border-top-left-radius: 0.3rem;
+  box-shadow: none;
+}
+[data-ui="b"].dark .bubble-user { background: #39607e; border-color: transparent; color: #f2f6f9; }
+[data-ui="b"].dark .bubble-ai { background: #1e2225; border-color: rgba(255, 255, 255, 0.06); color: #e6e5e2; }
+[data-ui="b"] .chat-inputbar { background: #fbfbfa; border-top-color: rgba(0, 0, 0, 0.06); }
+[data-ui="b"].dark .chat-inputbar { background: #17191c; border-top-color: rgba(255, 255, 255, 0.05); }
+/* 体检M9：同上——底色让位给 --color-chat-input-bg，别用 background 简写盖掉变量口径 */
+[data-ui="b"] .chat-textarea { background-color: var(--color-chat-input-bg, #f0f0ee); border: 1px solid transparent; border-radius: 0.9rem; }
+[data-ui="b"] .chat-textarea:focus { border-color: rgba(82, 120, 155, 0.5); }
+[data-ui="b"].dark .chat-textarea { background-color: var(--color-chat-input-bg, #22262a); border-color: transparent; color: #e9e8e6; }
+[data-ui="b"] .chat-sendbtn { background: #52789b; box-shadow: none; }
+[data-ui="b"].dark .chat-sendbtn { background: #3f6e8f; }
+
+/* ── C · 编辑感（默认=现状，只做极轻的聊天页顺色，方向被选中后再"做深做透"） ── */
+/* 只在白天生效：不加 :not(.dark) 会把夜间气泡也盖成白色（bug 已修） */
+html:not(.dark)[data-ui="c"] .bubble-ai { background: rgba(255, 253, 248, 0.97); }
+/* 夜间：比页面底色亮一档的暖深色，气泡与底分得开（一六七批随默认夜间还原金棕黑） */
+[data-ui="c"].dark .bubble-ai { background: rgba(38, 34, 29, 0.92); }
+
+
+/* ══════════════════════════════════════════════════════════
+   首页 v2 灵动版（只追加，不改上方任何既有规则/颜色令牌）
+   磨砂玻璃卡片 · DAY hero · 柔和流光背景 · 底栏圆凸起
+   色调沿用原三色：象牙 cream / 墨褐 brown / 茶金 accent
+   ══════════════════════════════════════════════════════════ */
+
+/* 磨砂玻璃卡片：与主题方案的“页面卡片”透明度/模糊度共用一份材质账；
+   夜间仍保留自己的颜色。行内 style（自定义卡背景图）依旧能盖过它。 */
+.glass-card {
+  position: relative;
+  border-radius: 1.4rem;
+  background: var(--card-bg-final, rgb(255 255 255 / var(--card-opacity, 0.66)));
+  border: 1px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 60%, transparent),
+    0 10px 30px -14px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 28%, transparent);
+  -webkit-backdrop-filter: blur(var(--card-blur-px, calc(18px * var(--card-opacity, 0.66)))) saturate(1.12);
+  backdrop-filter: blur(var(--card-blur-px, calc(18px * var(--card-opacity, 0.66)))) saturate(1.12);
+}
+.dark .glass-card {
+  background: var(--card-bg-final, rgb(30 27 23 / var(--card-opacity, 0.66)));
+  border-color: color-mix(in srgb, var(--color-glass-border, #c4a882) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #c4a882) 10%, transparent),
+    0 10px 30px -14px color-mix(in srgb, var(--color-surface-shadow, #000000) 55%, transparent);
+}
+
+/* 柔和流光页面底：象牙底上叠 2-3 层大尺寸低饱和光晕（茶金为主 + 一点淡紫），
+   自定义页面背景图（行内 backgroundImage）设置后自动盖过此层。 */
+.glow-bg {
+  background-image:
+    radial-gradient(60% 38% at 12% 4%, color-mix(in srgb, var(--color-ambient-a, #c8a470) 11%, transparent), transparent 62%),
+    radial-gradient(48% 30% at 92% 16%, color-mix(in srgb, var(--color-ambient-b, #a599b8) 9%, transparent), transparent 65%),
+    radial-gradient(70% 40% at 50% 96%, color-mix(in srgb, var(--color-ambient-c, #cfa07a) 7%, transparent), transparent 60%);
+}
+.dark .glow-bg {
+  background-image:
+    radial-gradient(60% 38% at 12% 4%, color-mix(in srgb, var(--color-ambient-a, #c8a470) 8%, transparent), transparent 62%),
+    radial-gradient(48% 30% at 92% 16%, color-mix(in srgb, var(--color-ambient-b, #a599b8) 6%, transparent), transparent 65%),
+    radial-gradient(70% 40% at 50% 96%, color-mix(in srgb, var(--color-ambient-c, #cfa07a) 5%, transparent), transparent 60%);
+}
+
+/* 飘光光斑：大而虚的圆形光点，极慢漂移，透明度≤0.3（性能：只 transform/opacity） */
+@keyframes glow-drift {
+  0%, 100% { transform: translate(0, 0); opacity: 0.16; }
+  50% { transform: translate(8px, -16px); opacity: 0.28; }
+}
+.glow-orb {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-ambient-a, #c8a470) 30%, transparent), transparent 70%);
+  filter: blur(10px);
+  animation: glow-drift 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.glow-orb-lav { background: radial-gradient(circle, color-mix(in srgb, var(--color-ambient-b, #a599b8) 26%, transparent), transparent 70%); }
+.dark .glow-orb { animation-name: glow-drift-dark; }
+@keyframes glow-drift-dark {
+  0%, 100% { transform: translate(0, 0); opacity: 0.1; }
+  50% { transform: translate(8px, -16px); opacity: 0.2; }
+}
+
+/* 星点明灭：极轻星尘，透明度≤0.3 */
+@keyframes spark-twinkle {
+  0%, 100% { opacity: 0.06; transform: scale(0.8); }
+  50% { opacity: 0.28; transform: scale(1.15); }
+}
+.spark {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: spark-twinkle 5.5s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* 圆形粉彩图标 chip：低饱和圆底，色取现有调色板（橙/绿/金/蓝/紫/茶金） */
+.icon-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+.chip-peach { background: rgba(207, 160, 122, 0.18); }
+.chip-sage { background: rgba(148, 166, 131, 0.18); }
+.chip-gold { background: rgba(197, 162, 78, 0.16); }
+.chip-sky { background: rgba(137, 165, 184, 0.16); }
+.chip-lavender { background: rgba(165, 153, 184, 0.16); }
+.chip-accent { background: rgba(200, 164, 112, 0.16); }
+.dark .chip-peach { background: rgba(207, 160, 122, 0.12); }
+.dark .chip-sage { background: rgba(148, 166, 131, 0.12); }
+.dark .chip-gold { background: rgba(197, 162, 78, 0.11); }
+.dark .chip-sky { background: rgba(137, 165, 184, 0.11); }
+.dark .chip-lavender { background: rgba(165, 153, 184, 0.11); }
+.dark .chip-accent { background: rgba(200, 164, 112, 0.11); }
+
+/* 底栏磨砂化：半透明 + blur + 顶部亮边（写在 bar-surface 之后故默认盖过它；
+   data-ui a/b 的 .bar-surface 特异性更高，试衣间风格不受影响） */
+.nav-float {
+  background: color-mix(in srgb, var(--color-glass-bg, #f2ece3) 72%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 55%, transparent);
+  box-shadow:
+    0 -8px 24px -14px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 55%, transparent);
+  -webkit-backdrop-filter: blur(var(--bar-blur-px, calc(16px * var(--bar-alpha, 1))));
+  backdrop-filter: blur(var(--bar-blur-px, calc(16px * var(--bar-alpha, 1))));
+}
+.dark .nav-float {
+  background: color-mix(in srgb, var(--color-glass-bg, #100e0c) 74%, transparent);
+  border-top-color: color-mix(in srgb, var(--color-glass-border, #c4a882) 14%, transparent);
+  box-shadow:
+    0 -8px 24px -14px color-mix(in srgb, var(--color-surface-shadow, #000000) 60%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #c4a882) 8%, transparent);
+}
+
+/* 底栏中央凸起圆按钮的外圈：圆圈描边 + 浮起投影；active 态微光更亮
+   --color-orb-ring：主题定制「聊天按钮外圈」（日/夜各一套）；没自定义走原 rgba 默认，观感零变化 */
+.nav-orb {
+  background: color-mix(in srgb, var(--color-glass-bg, #ffffff) 62%, transparent);
+  border: 1px solid var(--color-orb-ring, rgba(200, 164, 112, 0.35));
+  box-shadow:
+    0 8px 20px -8px color-mix(in srgb, var(--color-surface-shadow, #96703c) 35%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 80%, transparent);
+}
+.dark .nav-orb {
+  background: rgba(30, 27, 23, 0.66);
+  border-color: var(--color-orb-ring, rgba(196, 168, 130, 0.3));
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(196, 168, 130, 0.15);
+}
+.nav-orb-active {
+  border-color: var(--color-orb-ring, rgba(200, 164, 112, 0.7));
+  box-shadow: 0 10px 24px -8px rgba(150, 112, 60, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 4px color-mix(in srgb, var(--color-orb-ring, #c8a470) 10%, transparent);
+}
+.dark .nav-orb-active {
+  border-color: var(--color-orb-ring, rgba(196, 168, 130, 0.55));
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(196, 168, 130, 0.22), 0 0 0 4px color-mix(in srgb, var(--color-orb-ring, #c4a882) 8%, transparent);
+}
+
+/* 聊天钮内芯 v3「瓷面印章」(v2用户反馈日夜反了+区分度不够，已对调重调)：
+   白天=暖瓷米白面(顶部高光+底缘微暖影)+内圈细金线+茶金星芒——干净透亮的 ins 感；
+   夜晚=墨漆面+细金线+亮金星芒。自定义「聊天按钮(底栏)」是行内 background，照旧盖过。 */
+.nav-orb-core {
+  background: linear-gradient(150deg, #fffdf7 0%, #f4ead7 55%, #e8d9bd 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -6px 12px rgba(170, 140, 95, 0.16), 0 6px 16px -6px rgba(120, 90, 50, 0.35);
+}
+/* 内圈细线接调色项 --color-orb-inner-ring（「聊天按钮内圈」，日/夜各一套）；没自定义走原金线默认 */
+.nav-orb-core::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-orb-inner-ring, rgba(178, 140, 80, 0.45));
+  pointer-events: none;
+}
+.dark .nav-orb-core {
+  background: linear-gradient(150deg, #45372a 0%, #2e2318 60%, #1f1710 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 235, 200, 0.16), inset 0 -8px 14px rgba(0, 0, 0, 0.35), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+.dark .nav-orb-core::after { border-color: var(--color-orb-inner-ring, rgba(216, 182, 122, 0.42)); }
+/* 星芒色：跟随主题定制「四芒星点缀色」；没自定义时默认米白（一七八批·用户点名默认那套四星换米白），
+   配一层极轻投影——压在浅瓷面上也能看清轮廓 */
+.nav-orb-star { color: var(--color-star-decor, #f4eede); filter: drop-shadow(0 1px 2px rgba(120, 90, 50, 0.4)); }
+.dark .nav-orb-star { color: var(--color-star-decor, #f4eede); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+
+/* 漫游「开始漫游」大按钮：颜色走调色项 --color-roam-cta。
+   日夜都用轻透玻璃+细描边，不再做厚重渐变实底。 */
+.roam-cta-btn {
+  background: color-mix(in srgb, var(--color-roam-cta, #c9a86b) 13%, rgba(255, 255, 255, .72));
+  border-color: color-mix(in srgb, var(--color-roam-cta, #c9a86b) 38%, transparent) !important;
+  color: color-mix(in srgb, var(--color-roam-cta, #c9a86b) 78%, #4d3b27) !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--color-roam-cta, #c9a86b) 11%, transparent), inset 0 1px 0 rgba(255, 255, 255, .74);
+  backdrop-filter: blur(12px) saturate(1.08);
+  -webkit-backdrop-filter: blur(12px) saturate(1.08);
+}
+.roam-cta-btn > * { color: inherit !important; }
+.roam-prose-pill {
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--color-brown-light, #967b65) 10%, transparent);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+}
+.roam-prose-pill:hover {
+  background: color-mix(in srgb, var(--color-brown-light, #967b65) 15%, transparent);
+}
+.dark .roam-cta-btn {
+  background: color-mix(in srgb, var(--color-roam-cta, #9a8358) 10%, rgba(255, 255, 255, .025));
+  border-color: color-mix(in srgb, var(--color-roam-cta, #9a8358) 24%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+}
+
+/* ══════════════════════════════════════════════════════════
+   首页 v4 · ins韩风白玻璃（此段替换 v3 票据追加段；只动文件末尾追加区，
+   上方既有规则和颜色令牌一律不碰）
+
+   统一玻璃配方（修"夜间+浅色自定义底图=深灰糊块"）：
+   白天 = 白亮系 rgba(255,255,255,0.62) + blur(22px) + saturate(1.4) + 1px 白亮边；
+   夜间 = 绝不用深灰半透明，改 rgba(255,255,255,0.17) + blur 加强到 30px，
+   文字近白色并带一层极轻暗影兜底——不管底下是深图还是浅蓝图都读得清。
+   ══════════════════════════════════════════════════════════ */
+/* v5.2 线条若有若无：border alpha 减半（0.78→0.38），顶部 inset 高光同步压淡（夜间一起微调） */
+/* --tile-bg-final：主题定制里自定义"App框颜色"时由 JS 合成（含 App框透明度），没自定义走默认白玻璃 */
+/* --color-tile-border：主题定制里自定义"App框边框色"（与 dock 边框相邻成对） */
+.glass-v4 {
+  /* 一五七批：玻璃从 0.62 提到 0.82——底色压深后格子接近实底白卡，边界一眼可辨；茶金线加实 */
+  background: var(--tile-bg-final, rgba(255, 255, 255, calc(0.82 * var(--tile-opacity, 1))));
+  border: 1px solid var(--color-tile-border, rgba(200, 164, 112, 0.42));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 26px -14px rgba(120, 90, 60, 0.3);
+  -webkit-backdrop-filter: blur(var(--tile-blur-px, calc(22px * var(--tile-opacity, 1)))) saturate(1.4);
+  backdrop-filter: blur(var(--tile-blur-px, calc(22px * var(--tile-opacity, 1)))) saturate(1.4);
+}
+.dark .glass-v4 {
+  /* 一七八批·用户点名：默认那套夜间 App框透明度=23%（磨砂玻璃感保持，blur 在下面） */
+  background: var(--tile-bg-final, rgba(255, 255, 255, calc(0.23 * var(--tile-opacity, 1))));
+  border-color: var(--color-tile-border, rgba(205, 205, 215, 0.26));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 10px 26px -14px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(var(--tile-blur-px, calc(30px * var(--tile-opacity, 1)))) saturate(1.4);
+  backdrop-filter: blur(var(--tile-blur-px, calc(30px * var(--tile-opacity, 1)))) saturate(1.4);
+}
+
+/* v4 文字三档 + 茶金点缀：夜间一律近白 + 极轻暗影，浅色底图上也保持可读 */
+.v4-ink { color: rgba(62, 52, 44, 0.94); }
+.v4-sub { color: rgba(92, 80, 68, 0.75); }
+.v4-faint { color: rgba(110, 96, 82, 0.58); }
+.v4-gold { color: var(--color-accent); }
+.dark .v4-ink { color: rgba(255, 253, 248, 0.96); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+.dark .v4-sub { color: rgba(255, 250, 242, 0.8); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+.dark .v4-faint { color: rgba(255, 248, 238, 0.58); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.dark .v4-gold { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+
+/* v4 页面底：干净的灰白渐变（夜间深灰黑渐变）；用户自定义页面背景(行内)自动盖过 */
+/* --v4-bg：主题定制里自定义"页面背景色"时由 JS 设成纯色渐变，首页/空间的底色跟着走 */
+/* 一五七批：首页/空间画布跟着整体压深，白格子/白卡片才有落差 */
+.v4-page-bg { background-image: var(--v4-bg, linear-gradient(180deg, #f2e9d8 0%, #eadcc2 52%, #dfcfae 100%)); }
+.dark .v4-page-bg { background-image: var(--v4-bg, linear-gradient(180deg, #191712 0%, #14120e 55%, #0f0d0a 100%)); }
+
+/* 封面 banner 底缘柔和渐隐：mask 渐隐到页面本身，底下无论是什么底图都自然
+   （v4.5：banner 彻底融进背景——无边框无圆角无底色，渐隐从 35% 开始、七级过渡，
+   底部归零彻底消失，左右下都不会露出任何卡片边界线） */
+.v4-fade-b {
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, rgba(0, 0, 0, 0.9) 48%, rgba(0, 0, 0, 0.74) 60%, rgba(0, 0, 0, 0.52) 71%, rgba(0, 0, 0, 0.3) 81%, rgba(0, 0, 0, 0.12) 90%, rgba(0, 0, 0, 0.03) 96%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 35%, rgba(0, 0, 0, 0.9) 48%, rgba(0, 0, 0, 0.74) 60%, rgba(0, 0, 0, 0.52) 71%, rgba(0, 0, 0, 0.3) 81%, rgba(0, 0, 0, 0.12) 90%, rgba(0, 0, 0, 0.03) 96%, transparent 100%);
+}
+
+/* 头像白亮描边 + 浮起投影（夜间描边稍降但仍是白系，不发灰） */
+.v4-avatar-ring {
+  border-radius: 9999px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), 0 10px 24px -10px rgba(80, 60, 40, 0.4);
+}
+.dark .v4-avatar-ring { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 10px 24px -10px rgba(0, 0, 0, 0.6); }
+
+/* 眉标两侧细分隔线 */
+.v4-hairline { background: rgba(110, 96, 82, 0.3); }
+.dark .v4-hairline { background: rgba(255, 255, 255, 0.28); }
+
+/* 一一〇一批（用户 07:59"排版有点死板"）：四文件夹格轻微波浪错落——对称中柱的骨架不动，
+   格子（连同下方标签）各带 ±2~3px 垂直错位和 ±1° 微倾，像手工摆放的贴纸而不是机打网格。
+   —— 一一〇二批撤除：用户 08:15 指正"我说的是各个框的大小排版设计"，微倾没到点；
+   改成便当盒构图（大方格 2×2 + 横格 2×1 + 两小方格），框尺寸本身有大中小对比，
+   波浪错位反而会让不等大的格子显乱。胶囊微倾（HomePage 里的 rotate-1）保留。 */
+.home-folders-grid {
+  /* 行高统一撑开：两行等高。一一〇四批：150→134 压扁一档（大格从正方形变微横长），
+     省出的高度还给大块之间的弹性缝——"挤"的根源是版心填满一屏，不是格子不够大 */
+  grid-auto-rows: minmax(0, 1fr);
+  aspect-ratio: 320 / 134;
+}
+
+/* 一〇五〇批（用户"能不能再美观一点"）：主页 Meadow 节题两侧细线改「近标签实、向外渐隐」——
+   对称中柱两端不再是生硬的满宽直线截断，编辑排版质感；其他页面的 v4-hairline 不受影响 */
+.home-widgets-heading .v4-hairline:first-child {
+  background: linear-gradient(to left, rgba(110, 96, 82, 0.42), transparent 94%);
+}
+.home-widgets-heading .v4-hairline:last-child {
+  background: linear-gradient(to right, rgba(110, 96, 82, 0.42), transparent 94%);
+}
+.dark .home-widgets-heading .v4-hairline:first-child {
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.4), transparent 94%);
+}
+.dark .home-widgets-heading .v4-hairline:last-child {
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.4), transparent 94%);
+}
+
+/* ══ v4.1 追加 ══ */
+/* 长按控件（banner/头像/文件夹格/大格）：禁 iOS 长按弹出系统菜单与文字选中，长按只走我们自己的逻辑 */
+.v4-lp {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.v4-lp img { -webkit-touch-callout: none; pointer-events: none; }
+
+/* ══════════════════════════════════════════════════════════
+   底栏 v5 · ins韩风悬浮胶囊 dock（只追加；.bar-surface 写在前面，
+   默认 c 主题由本段盖过它；试衣间 a/b 的 [data-ui] .bar-surface
+   特异性更高仍能盖回自己的底色）
+   白天＝白亮磨砂玻璃＋柔投影；夜间＝深玻璃但字/图标清晰不发灰。
+   ══════════════════════════════════════════════════════════ */
+/* --dock-bg-final：主题定制里自定义"UI栏 dock 颜色"时由 JS 合成，没自定义走默认磨砂 */
+/* --color-dock-border：主题定制里自定义"UI栏 dock 边框色"（白天/夜晚各一套，JS 只应用当前模式那套） */
+.nav-dock {
+  /* 透明度调低(更通透) + 模糊加强，保证图标在页面内容之上仍读得清。
+     一九一批：底色乘 --dock-alpha(主题定制的dock透明度)——滑杆从此管整条胶囊,不只背景图 */
+  background: color-mix(in srgb, var(--dock-bg-final, rgba(255, 255, 255, 0.48)) calc(var(--dock-alpha, 1) * 100%), transparent);
+  border: 1px solid var(--color-dock-border, rgba(200, 164, 112, 0.3));
+  box-shadow:
+    0 14px 34px -14px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 34%, transparent),
+    0 4px 12px -6px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 14%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 80%, transparent);
+  -webkit-backdrop-filter: blur(var(--bar-blur-px, calc(30px * var(--dock-alpha, 1)))) saturate(1.5);
+  backdrop-filter: blur(var(--bar-blur-px, calc(30px * var(--dock-alpha, 1)))) saturate(1.5);
+}
+.dark .nav-dock {
+  background: color-mix(in srgb, var(--dock-bg-final, rgba(21, 18, 15, 0.6)) calc(var(--dock-alpha, 1) * 100%), transparent);
+  border-color: var(--color-dock-border, rgba(205, 205, 215, 0.28));
+  box-shadow:
+    0 14px 34px -14px color-mix(in srgb, var(--color-surface-shadow, #000000) 66%, transparent),
+    0 4px 12px -6px color-mix(in srgb, var(--color-surface-shadow, #000000) 36%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #dcdce6) 12%, transparent);
+  -webkit-backdrop-filter: blur(var(--bar-blur-px, calc(32px * var(--dock-alpha, 1)))) saturate(1.35);
+  backdrop-filter: blur(var(--bar-blur-px, calc(32px * var(--dock-alpha, 1)))) saturate(1.35);
+}
+
+/* ══ v4.3 追加 ══ */
+/* 夜间 AI 气泡兜底：不管主题/工具类怎么叠，夜里角色气泡一律暖深色（比页面底 #141210 亮一档），
+   连同边线和文字一起定死——修"夜间角色气泡还是白色"的最后一道保险。（一六七批还原金棕黑） */
+html.dark .bubble-ai {
+  background: rgba(38, 34, 29, 0.94);
+  border-color: rgba(200, 164, 112, 0.14);
+  color: #e8e0d4;
+}
+
+/* 所有主题共用的语义文字层级：动作透明度由 STAGE_DIRECTION_OPACITY 统一控制；
+   完整双引号台词跟随主题重点色或聊天/游戏助手的独立选色。 */
+.stage-direction-text,
+.quoted-speech-text {
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+/* 游戏卡正文里卡用反引号包裹的弹幕行（`【name：text】`）经 renderFormulaString 走 KaTeX
+   渲染，保留 1.21em 衬线字体（弹幕感/字号），但 KaTeX .base 默认 white-space:nowrap +
+   width:min-content 导致长弹幕溢出视口被截。仅在游戏卡叙事容器内覆盖为可换行，
+   普通聊天页和非卡页面逐字节不受影响。 */
+[data-game-card-narrative] .katex {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+[data-game-card-narrative] .katex .base {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: auto;
+  max-width: 100%;
+}
+
+/* 含 CJK 字符的反引号内容（如碎影江湖弹幕行 `【name：text】`）按酒馆语义是行内代码，
+   不是数学公式——KaTeX 会把英文字母变斜体变量、+ - / 当运算符排版，弹幕走样。
+   renderFormulaString 把这类内容渲染为 <code data-inline-code>，继承颜色、可换行、
+   字号略大于正文（保留弹幕感）。普通聊天和游戏卡共用此样式。 */
+code[data-inline-code] {
+  display: inline-block;
+  font-family: 'KingHwaOldSong', 'Songti SC', 'STSong', serif;
+  font-size: 1.1em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* 空间页黑胶唱片：缓慢自转（点进音乐页/长按换底图都不受影响） */
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.vinyl-disc { animation: vinyl-spin 16s linear infinite; }
+
+/* 空间页碎碎念便签纸：米黄纸底（受 App框透明度控制）+ 轻投影，歪斜由组件 rotate 控制 */
+.note-paper {
+  background: rgba(250, 243, 224, calc(0.92 * var(--tile-opacity, 1)));
+  border: 1px solid rgba(200, 164, 112, 0.11);
+  box-shadow: 0 8px 20px -10px rgba(120, 90, 60, 0.28);
+  -webkit-backdrop-filter: blur(var(--tile-blur-px, calc(10px * var(--tile-opacity, 1))));
+  backdrop-filter: blur(var(--tile-blur-px, calc(10px * var(--tile-opacity, 1))));
+}
+.dark .note-paper {
+  background: rgba(58, 52, 40, calc(0.88 * var(--tile-opacity, 1)));
+  border-color: rgba(200, 164, 112, 0.09);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* ══════════════════════════════════════════════════════════
+   弹窗统一卡皮（RolePickerModal 那套：半透明+模糊+细线边框）——
+   底色/边框色接入主题定制：--color-modal-bg / --color-modal-border
+   （白天/夜晚各存各的，JS 只应用当前模式那套；没自定义走下面默认值）
+   ══════════════════════════════════════════════════════════ */
+/* 一五三批：弹窗底从"和页面同色"提到更亮的暖白并加不透明度，浮层和页面分得开 */
+.modal-sheet {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #fdfaf4) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.18);
+  backdrop-filter: blur(20px) saturate(1.18);
+}
+.dark .modal-sheet {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #15120f) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.18);
+  backdrop-filter: blur(20px) saturate(1.18);
+}
+.modal-line { border-color: var(--color-modal-border, rgba(200, 164, 112, 0.25)); }
+.dark .modal-line { border-color: var(--color-modal-border, rgba(200, 164, 112, 0.2)); }
+
+/* 一〇一七批·弹窗规格统一（用户 10-16 直令：只许两种）：
+   ① 全局弹窗 = 居中 + 整屏磨砂模糊、不变暗（底层统一用 .pgy-overlay）+ 弹窗本体半透明磨砂（.modal-sheet）；
+   ② 聊天页顶部悬挂提示 = 半透明磨砂卡（.pgy-top-toast / .pgy-top-float），不模糊背景。
+   "背景变暗"（bg-black/NN）这种第三种样式不再允许出现在全局弹窗底层上。 */
+.pgy-overlay {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #fdfaf4) 12%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  backdrop-filter: blur(16px) saturate(1.08);
+}
+.dark .pgy-overlay { background-color: color-mix(in srgb, var(--color-modal-bg, #15120f) 16%, transparent); }
+/* 关了磨砂（no-frost）时没有模糊可用：退成同色系半透明底，仍然不是变暗。 */
+.no-frost .pgy-overlay { background-color: color-mix(in srgb, var(--color-modal-bg, #fdfaf4) 55%, transparent); }
+.no-frost.dark .pgy-overlay, .dark.no-frost .pgy-overlay { background-color: color-mix(in srgb, var(--color-modal-bg, #15120f) 60%, transparent); }
+
+/* 聊天搜索和长按菜单与底部输入框使用同一层半透明壁纸，避免弹层内的输入区域显得清晰发实。 */
+.chat-context-sheet {
+  background-color: color-mix(in srgb, var(--color-chat-input-bg, var(--color-cream-dark)) 58%, transparent);
+  border-color: color-mix(in srgb, var(--color-glass-border, #ffffff) 58%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 62%, transparent),
+    0 10px 22px -16px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 46%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.22);
+  backdrop-filter: blur(24px) saturate(1.22);
+}
+.dark .chat-context-sheet {
+  background-color: color-mix(in srgb, var(--color-chat-input-bg, rgba(28, 26, 23, 0.7)) 58%, transparent);
+  border-color: color-mix(in srgb, var(--color-glass-border, #c8a470) 22%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 16%, transparent),
+    0 10px 24px -15px rgba(0, 0, 0, 0.58);
+}
+
+/* 同一条消息的菜单、改写、确认与短反馈共用宽度；长内容自然增高，交互面板可滚动。
+   不套到 composer 引用预览或独立的时刻卡片页面。 */
+.message-action-panel,
+.pgy-top-toast.pgy-top-toast--message-action {
+  box-sizing: border-box;
+  width: min(calc(100vw - 2rem), 384px);
+  max-width: calc(100vw - 2rem);
+  min-width: 0;
+  padding: 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.message-action-panel {
+  flex: none;
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.message-action-panel > .flex > button {
+  min-height: 40px;
+}
+
+/* 长按消息操作菜单沿用开新窗口弹窗的圆角矩形尺寸，表面比普通 modal 更透，
+   让每套主题的聊天壁纸都能经过模糊后透出来。 */
+.chat-context-sheet.message-action-sheet {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #fdfaf4) 58%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+}
+.dark .chat-context-sheet.message-action-sheet {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #15120f) 58%, transparent);
+}
+/* 连续闪退保护可关闭大面积页面玻璃；小型消息操作菜单仍需保持用户要求的磨砂。 */
+.no-frost .chat-context-sheet.message-action-sheet {
+  -webkit-backdrop-filter: blur(24px) saturate(1.2) !important;
+  backdrop-filter: blur(24px) saturate(1.2) !important;
+}
+
+/* 一〇一七批：聊天搜索弹窗开着（搜索结果长按→收藏等→回到搜索）时，顶部反馈 toast 落到搜索框下沿，
+   不压住输入框。搜索卡顶边固定在 8vh，输入区高约 3.5rem；toast 仍居中、仍是同一套主题磨砂。 */
+html.chat-search-open .pgy-top-toast {
+  top: calc(8vh + 4rem) !important;
+  z-index: 9050 !important; /* 搜索弹窗经层级总闸在 z9000，反馈要浮在其上、落在输入框下沿 */
+}
+/* 消息喜欢/踩与收藏反馈同样使用主题磨砂面，避免菜单收起后弹出的 toast 又变回黑实底。 */
+.pgy-top-toast {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #fdfaf4) 64%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--color-accent, #c8a470) 28%, transparent);
+  box-shadow: 0 10px 28px -16px color-mix(in srgb, var(--color-brown, #3a2e26) 42%, transparent);
+  color: var(--color-brown, #3a2e26) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.18);
+  backdrop-filter: blur(20px) saturate(1.18);
+}
+.dark .pgy-top-toast {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #15120f) 64%, transparent) !important;
+  color: #e4ddd4 !important;
+}
+/* 收藏、喜欢等长按动作的反馈与操作菜单同宽、同一套主题玻璃，不再是小药丸。 */
+.pgy-top-toast.pgy-top-toast--message-action {
+  /* 内容自适应：三字反馈不再被固定 72px 撑成大空盒；长反馈仍由
+     max-height + content overflow 负责。保留统一 16px 内边距和居中。 */
+  min-height: 0;
+  max-height: min(50dvh, calc(100dvh - 5.5rem - env(safe-area-inset-top, 0px)));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--color-modal-bg, #fdfaf4) 58%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+}
+.message-action-toast-content {
+  display: flex;
+  /* 达到高度上限后从首行开始滚动；普通 center 会把前半段挤到不可达的负向区域。 */
+  align-items: flex-start;
+  align-items: safe center;
+  justify-content: center;
+  text-align: center;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.dark .pgy-top-toast.pgy-top-toast--message-action {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #15120f) 58%, transparent) !important;
+}
+.no-frost .pgy-top-toast {
+  -webkit-backdrop-filter: blur(20px) saturate(1.18) !important;
+  backdrop-filter: blur(20px) saturate(1.18) !important;
+}
+
+/* 加号卡片通过 body portal 直接取样聊天背景，不嵌套在输入框的 backdrop root 中。
+   不做淡入/位移，也不让长标签压缩图标，首帧与静止帧使用同一尺寸。 */
+.chat-plus-menu {
+  animation: none !important;
+  transition: none;
+}
+.chat-plus-menu > button {
+  white-space: nowrap;
+}
+.chat-plus-menu > button > svg {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+}
+
+/* 头像点开的「此刻的TA」要读状态和点入口，单独比聊天菜单更实，避免壁纸穿透抢字。 */
+.role-status-card.chat-context-sheet {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #fdfaf4) 84%, transparent);
+}
+.dark .role-status-card.chat-context-sheet {
+  background-color: color-mix(in srgb, var(--color-modal-bg, #15120f) 82%, transparent);
+}
+
+/* 第三二二批·全站弹窗层级总闸：底部导航/顶部通知最高曾到 z99，而一些老弹窗仍是 z50，
+   UI栏就会浮到遮罩上。真正带全屏模糊遮罩的弹窗统一抬到应用UI之上；锁屏z9990仍最高。 */
+.fixed.inset-0[class*="backdrop-blur"]:not(.pointer-events-none),
+.fixed.inset-0:has(> .absolute.inset-0[class*="backdrop-blur"]),
+.fixed.inset-0:has(> .absolute.inset-0[class*="bg-black/"]),
+/* 一〇一七批·B3 补漏：弹窗底层统一换成 .pgy-overlay 后不再带 backdrop-blur/bg-black 字样，
+   上面三条选择器认不出来，弹窗从 z9000 掉回各自的 z50~z200，会被贴顶横幅/底栏压住（GPT 审查）。
+   与旧口径等价补上 pgy-overlay 两种写法。 */
+.fixed.inset-0.pgy-overlay:not(.pointer-events-none),
+.fixed.inset-0:has(> .absolute.inset-0.pgy-overlay) {
+  z-index: 9000 !important;
+}
+
+/* 聊天全屏弹层与 composer 都 portal 到 body；根层遮罩统一使用足够明显的背景模糊。
+   输入框仍留在原位，但实际位于遮罩下方，不再清晰浮在搜索/角色主页/长按菜单之上。 */
+body > .fixed.inset-0[class*="backdrop-blur"],
+body > .fixed.inset-0 > .absolute.inset-0[class*="backdrop-blur"],
+.chat-drawer-layer.is-open > .absolute.inset-0 {
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  backdrop-filter: blur(14px) saturate(1.08);
+}
+
+/* ══════════════════════════════════════════════════════════
+   主题定制 v9 · 细节调色项（用户点名一批）——全部「没自定义 = 观感零变化」：
+   聊天左右抽屉底色 / 聊天输入框底色 / 主题定制页签胶囊底色。
+   变量由主题定制写入（白天/夜晚各存各的，JS 只应用当前模式那套）。
+   ══════════════════════════════════════════════════════════ */
+/* 聊天页左右两个抽屉（同源：原来都是 bg-cream / 夜 #15120f）→ 一个调色项 --color-chat-drawer-bg 一起管 */
+.chat-drawer-surface {
+  background-color: color-mix(in srgb, var(--color-chat-drawer-bg, var(--color-cream)) 66%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.18);
+  backdrop-filter: blur(24px) saturate(1.18);
+}
+.dark .chat-drawer-surface {
+  background-color: color-mix(in srgb, var(--color-chat-drawer-bg, #15120f) 66%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.18);
+  backdrop-filter: blur(24px) saturate(1.18);
+}
+
+/* 弹窗/抽屉里的输入控件不能再用 bg-white 等实色工具类盖住玻璃材质。 */
+.modal-sheet :is(input, textarea, select),
+.chat-drawer-surface :is(input, textarea, select) {
+  background-color: color-mix(in srgb, var(--color-chat-input-bg, var(--color-cream-dark)) 50%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  backdrop-filter: blur(18px) saturate(1.12);
+}
+.dark .modal-sheet :is(input, textarea, select),
+.dark .chat-drawer-surface :is(input, textarea, select) {
+  background-color: color-mix(in srgb, var(--color-chat-input-bg, rgba(28, 26, 23, 0.7)) 50%, transparent) !important;
+}
+
+/* 聊天输入框（textarea 本身）：默认 = 原来的 cream 50% / 夜 #352e28 80%，自定义走 --color-chat-input-bg */
+/* 一五三批：输入框底改用更深的分块带色，在白/浅底的输入栏里看得见轮廓 */
+/* iOS Safari 会在聚焦字号小于 16px 的表单控件时放大整个视觉视口，连带让所有主题壁纸看起来缩放。
+   根字号会随站内字号设置低于 16px，因此这里必须使用绝对像素下限，不能写 1rem/text-sm。 */
+.chat-textarea {
+  background-color: var(--color-chat-input-bg, color-mix(in oklab, var(--color-cream-dark) 60%, transparent));
+  font-size: 16px;
+  /* 用户仍要原来的小字号观感：WebKit 读取的真实字号保持 16px 以阻止页面缩放，只缩放 textarea
+     自己的绘制层。125% 宽度抵消 0.8 缩放，输入框外壳、点击区和主题背景尺寸都不改变。 */
+  width: 125% !important;
+  transform: scale(0.8);
+  transform-origin: left top;
+}
+.dark .chat-textarea { background-color: var(--color-chat-input-bg, rgba(28, 26, 23, 0.7)); }
+/* 注：夜间真实生效的默认一直是上面 .dark textarea 的 rgba(28,26,23,0.7)（层叠层原因，旧 dark:bg 工具类从没赢过），这里保持一致=零变化 */
+
+/* 主题定制自己的页签胶囊（「配色/底图/方案/其他」+「白天/夜晚」两条，同源一起管）：
+   默认 = 原来的 cream-dark 20% / 夜 #252220 */
+.theme-tabbar { background-color: var(--color-theme-tab-bg, color-mix(in oklab, var(--color-cream-dark) 20%, transparent)); }
+.dark .theme-tabbar { background-color: var(--color-theme-tab-bg, #252220); }
+
+/* ══════════════════════════════════════════════════════════
+   聊天页 v6 · ins韩风白玻璃（只追加，不动上方任何令牌/规则）
+   规矩：不用 !important —— 行内 style 永远赢，所以主题定制里的
+   自定义气泡色/顶栏底栏色/输入框色/发送键色全部继续生效。
+   气泡/顶栏/底栏限定 [data-ui="c"]（默认编辑感），试衣间 a/b 不受影响。
+   ══════════════════════════════════════════════════════════ */
+
+/* 顶栏：磨砂玻璃，底色从「页面背景」(--color-cream)里调出来（掺白提亮再上透明度）——
+   换全色时聊天页顶栏跟着一起变；默认 cream 下观感与原白玻璃几乎一致。
+   自定义「聊天顶栏」颜色=行内 backgroundColor，依旧盖过；底图是独立图层不受影响。 */
+/* 七八〇批：顶栏底缘那条 1px 玻璃边线删除——五八八批删掉了 JSX 上的发丝线类，
+   但这里的 border-bottom 是全部主题里唯一存活的宽度声明（珍珠水/薄荷只改
+   border-bottom-color，宽度全从这借）；它就是用户点名的"额度横条下那条横缝"。
+   分隔感按五八八批口径交给顶栏磨砂与壁纸自身的明暗对比。 */
+[data-ui="c"] .chat-topbar {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-cream) 55%, #ffffff) 60%, transparent);
+  border-bottom: 0;
+  box-shadow: 0 8px 24px -18px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 25%, transparent);
+}
+html.dark[data-ui="c"] .chat-topbar {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-cream) 88%, #000000) 70%, transparent);
+  box-shadow: 0 8px 24px -18px color-mix(in srgb, var(--color-surface-shadow, #000000) 50%, transparent);
+}
+
+/* 气泡：磨砂玻璃（半透明 + blur + 细亮边 + 软影）。左右形状区分在 JSX 保留；
+   夜间只走暗色玻璃（浅底图上也不会泛白）；自定义气泡色/文字色是行内 style，永远优先。 */
+html:not(.dark)[data-ui="c"] .bubble-user {
+  background-color: rgba(244, 229, 181, 0.55);
+  border-color: rgba(219, 200, 136, 0.6);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 55%, transparent),
+    0 6px 18px -10px color-mix(in srgb, var(--color-surface-shadow, #96763c) 28%, transparent);
+  /* 二〇三批·A5：blur钉死14px把199批"磨砂随拉杆"在气泡上整个压死（用户0717"调低还是糊"病灶）——
+     乘上拉杆变量；100%时=14px与旧观感逐像素一致。--bubble-blur-base 供文件尾"近24条恢复"规则取同一基础值。 */
+  --bubble-blur-base: 14px; --bubble-sat: 1.3;
+  -webkit-backdrop-filter: blur(var(--bubble-blur-px, calc(14px * var(--bubble-alpha, 1)))) saturate(1.3);
+  backdrop-filter: blur(var(--bubble-blur-px, calc(14px * var(--bubble-alpha, 1)))) saturate(1.3);
+}
+html:not(.dark)[data-ui="c"] .bubble-ai {
+  background-color: rgba(255, 255, 255, 0.58);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 60%, transparent),
+    0 8px 22px -12px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 22%, transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--color-glass-border, #c8bcaa) 28%, transparent);
+  --bubble-blur-base: 16px; --bubble-sat: 1.35;
+  -webkit-backdrop-filter: blur(var(--bubble-blur-px, calc(16px * var(--bubble-alpha, 1)))) saturate(1.35);
+  backdrop-filter: blur(var(--bubble-blur-px, calc(16px * var(--bubble-alpha, 1)))) saturate(1.35);
+}
+html.dark[data-ui="c"] .bubble-user {
+  background-color: rgba(52, 45, 32, 0.62);
+  border-color: rgba(200, 164, 112, 0.22);
+  color: #ece3d4;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff0d2) 6%, transparent),
+    0 8px 22px -12px color-mix(in srgb, var(--color-surface-shadow, #000000) 50%, transparent);
+  --bubble-blur-base: 18px; --bubble-sat: 1.15;
+  -webkit-backdrop-filter: blur(var(--bubble-blur-px, calc(18px * var(--bubble-alpha, 1)))) saturate(1.15);
+  backdrop-filter: blur(var(--bubble-blur-px, calc(18px * var(--bubble-alpha, 1)))) saturate(1.15);
+}
+html.dark[data-ui="c"] .bubble-ai {
+  background-color: rgba(36, 32, 27, 0.66);
+  border-color: rgba(200, 164, 112, 0.16);
+  color: #e8e0d4;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff0d2) 5%, transparent),
+    0 8px 22px -12px color-mix(in srgb, var(--color-surface-shadow, #000000) 50%, transparent);
+  --bubble-blur-base: 18px; --bubble-sat: 1.15;
+  -webkit-backdrop-filter: blur(var(--bubble-blur-px, calc(18px * var(--bubble-alpha, 1)))) saturate(1.15);
+  backdrop-filter: blur(var(--bubble-blur-px, calc(18px * var(--bubble-alpha, 1)))) saturate(1.15);
+}
+
+/* THINKING 磨砂玻璃折叠卡（细边框 + 斜体衬线在组件里） */
+.thinking-glass {
+  background-color: color-mix(in srgb, var(--color-glass-bg, #ffffff) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 62%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 55%, transparent),
+    0 8px 20px -12px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 20%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+.dark .thinking-glass {
+  background-color: color-mix(in srgb, var(--color-glass-bg, #201c18) 60%, transparent);
+  border-color: color-mix(in srgb, var(--color-glass-border, #c8a470) 18%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff0d2) 5%, transparent),
+    0 8px 20px -12px color-mix(in srgb, var(--color-surface-shadow, #000000) 50%, transparent);
+}
+
+/* 心声收起态与展开卡共用下方磨砂玻璃；第六〇五批已撤掉无底框的 inner-voice-trigger 试验样式。 */
+
+/* 展开后的心声正文沿用 thinking 的轻磨砂语言，以一丝暖玫瑰区分。 */
+.inner-voice-glass {
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-rose-warm, #c98276) 5%, transparent),
+      transparent 62%),
+    color-mix(in srgb, var(--color-glass-bg, #ffffff) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-rose-warm, #c98276) 14%, var(--color-glass-border, #ffffff) 86%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 38%, transparent),
+    0 6px 16px -13px color-mix(in srgb, var(--color-rose-warm, #c98276) 20%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+.dark .inner-voice-glass {
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-rose-warm, #c98276) 7%, transparent),
+      transparent 64%),
+    color-mix(in srgb, var(--color-glass-bg, #201c18) 44%, transparent);
+  border-color: color-mix(in srgb, var(--color-rose-warm, #c98276) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff0d2) 5%, transparent),
+    0 6px 16px -13px color-mix(in srgb, var(--color-surface-shadow, #000000) 42%, transparent);
+}
+
+/* 角色语音与其原文：沿用主题玻璃底色，播放、转写与翻译都保持可操作。 */
+.role-voice-glass {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--color-frost-highlight, #fff) 16%, transparent), transparent 72%),
+    color-mix(in srgb, var(--color-glass-bg, #fff) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-glass-border, #c8a470) 22%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff) 30%, transparent), 0 6px 18px -14px #785a3c40;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+.dark .role-voice-glass {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--color-frost-highlight, #fff0d2) 4%, transparent), transparent 72%),
+    color-mix(in srgb, var(--color-glass-bg, #201c18) 44%, transparent);
+  border-color: color-mix(in srgb, var(--color-glass-border, #c8a470) 18%, transparent);
+  box-shadow: inset 0 1px 0 #fff0d20d, 0 6px 18px -14px #0006;
+}
+
+/* 小胶囊（顶栏 token 用量 / THINKING 折叠钮等）：细线 + 微磨砂 */
+.chat-pill {
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-glass-border, #c8a470) 25%, transparent);
+  background-color: color-mix(in srgb, var(--color-glass-bg, #ffffff) 45%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.dark .chat-pill {
+  border-color: color-mix(in srgb, var(--color-glass-border, #c8a470) 22%, transparent);
+  background-color: color-mix(in srgb, var(--color-glass-bg, #ffffff) 6%, transparent);
+}
+
+/* 六二七〇批·八二五真机二次根修：额度胶囊的高度会在查数/发消息后切换。第一次撤掉
+   overflow:hidden + translateZ(0) 后，通用 .chat-pill 仍然给它保留 backdrop-filter；iOS
+   Safari 因此仍会单独合成这枚动态高度按钮，并在圆角上沿留下像“少一块”的旧裁片。
+   额度按钮自此不再复用通用磨砂胶囊：本层直接画完整圆角、实边与底色，明确关闭按钮原生
+   外观和 backdrop-filter。文字、两行布局、额度算法及其它 chat-pill 均不变。 */
+.chat-quota-pill {
+  position: relative;
+  overflow: visible;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--color-glass-border, #c8a470) 18%, transparent);
+  border-radius: 0.875rem;
+  background-color: color-mix(in srgb, var(--color-glass-bg, #ffffff) 45%, transparent);
+  background-clip: border-box;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: none;
+}
+.dark .chat-quota-pill {
+  border-color: color-mix(in srgb, var(--color-glass-border, #c8a470) 17%, transparent);
+  background-color: color-mix(in srgb, var(--color-glass-bg, #ffffff) 7%, transparent);
+}
+
+/* 输入栏：磨砂浮起，底色同样从「页面背景」调出（自定义「聊天底栏」颜色=行内 backgroundColor 依旧盖过） */
+[data-ui="c"] .chat-inputbar {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-cream) 55%, #ffffff) 65%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 55%, transparent);
+  box-shadow:
+    0 -10px 28px -18px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 28%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 50%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+html.dark[data-ui="c"] .chat-inputbar {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-cream) 90%, #000000) 76%, transparent);
+  border-top-color: color-mix(in srgb, var(--color-glass-border, #c8a470) 12%, transparent);
+  box-shadow:
+    0 -10px 28px -18px color-mix(in srgb, var(--color-surface-shadow, #000000) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #c8a470) 6%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  backdrop-filter: blur(26px) saturate(1.3);
+}
+
+/* 四〇八批：输入区本体脱离满宽底栏；第四一〇批再把里面各控件拆成独立悬浮面。 */
+/* 输入、引用与回复状态共用同一条卡片边线。三者的父级均保留 px-3；
+   胶囊放在边线容器内，仍按内容自然取宽。输入的历史工具类保持兼容。 */
+.chat-input-card,
+.chat-quote-draft,
+.chat-reply-rail {
+  width: 92%;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+/* Auxiliary reply/status capsules keep the composer rail; message rows do not. */
+.chat-messages-shell .chat-reply-rail {
+  width: min(calc((100% + 1.5rem - 1.5rem / var(--chat-app-zoom, 1)) * 0.92), calc(36rem / var(--chat-app-zoom, 1)));
+  max-width: none;
+  margin-inline: auto;
+}
+
+.chat-input-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.chat-input-card .chat-textarea {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.chat-input-card .chat-textarea:focus {
+  background-color: color-mix(in srgb, var(--color-chat-input-bg, #ffffff) 32%, transparent);
+  border-color: color-mix(in srgb, var(--color-focus-ring, #bf8568) 38%, transparent);
+  box-shadow: none;
+}
+
+/* 四〇九批：真机指出“里面圆了、外面仍是一整条”。外层现在只负责留白，
+   颜色、底图、模糊和阴影全部收进圆卡；完整底栏也只保留独立dock，不再铺满宽度。 */
+.chat-inputbar.chat-inputbar-floating,
+[data-ui="a"] .chat-inputbar.chat-inputbar-floating,
+[data-ui="b"] .chat-inputbar.chat-inputbar-floating,
+[data-ui="c"] .chat-inputbar.chat-inputbar-floating,
+html.dark .chat-inputbar.chat-inputbar-floating,
+html.dark[data-ui="a"] .chat-inputbar.chat-inputbar-floating,
+html.dark[data-ui="b"] .chat-inputbar.chat-inputbar-floating,
+html.dark[data-ui="c"] .chat-inputbar.chat-inputbar-floating,
+.theme-pearl-water .chat-inputbar.chat-inputbar-floating {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.bottom-nav-chat-floating {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  /* dock 要直接取样聊天气泡；这里不能另建一块只看得到自身底色的隔离面。 */
+  isolation: auto;
+  max-width: 100%;
+  overflow-x: clip;
+}
+/* 五八八批：.bottom-nav-chat-continuity 已随二次取样层一起拆除（聊天壁纸只许
+   PersistentMainBackgrounds 一个入口取样，见 BottomNav.tsx 同批注释）。 */
+.chat-inputbar-floating .chat-input-card .chat-textarea,
+[data-ui="a"] .chat-inputbar-floating .chat-input-card .chat-textarea,
+[data-ui="b"] .chat-inputbar-floating .chat-input-card .chat-textarea,
+[data-ui="c"] .chat-inputbar-floating .chat-input-card .chat-textarea {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.chat-inputbar-floating .chat-input-card .chat-textarea:focus {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 四一三批：唯一圆角输入面本身是可调磨砂玻璃；按钮收在里面，外围仍完全透明。 */
+.chat-inputbar-floating .chat-input-card,
+.chat-inputbar-floating .chat-input-card.bar-frost {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.chat-composer-editor,
+.chat-composer-action {
+  border: 1px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 58%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 62%, transparent),
+    0 10px 22px -16px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 46%, transparent);
+}
+.chat-composer-editor {
+  border-radius: 1.7rem;
+  background-color: var(--chat-composer-surface, color-mix(in srgb, var(--color-chat-input-bg, var(--color-cream-dark)) 64%, transparent));
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.chat-composer-editor.chat-input-frost {
+  -webkit-backdrop-filter: blur(var(--chat-input-blur-px, calc(24px * var(--chat-input-alpha, 0.64)))) saturate(1.22);
+  backdrop-filter: blur(var(--chat-input-blur-px, calc(24px * var(--chat-input-alpha, 0.64)))) saturate(1.22);
+}
+.chat-composer-editor:focus-within {
+  border-color: color-mix(in srgb, var(--color-focus-ring, #bf8568) 48%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 68%, transparent),
+    0 12px 26px -17px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 54%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--color-focus-ring, #bf8568) 9%, transparent);
+}
+.chat-composer-overlay,
+.chat-composer-overlay .chat-inputbar.chat-inputbar-floating {
+  background: transparent !important;
+}
+/* 五五五〇批：开态输入框钉在视觉视口上（position:fixed），文档平移/箍壳不再带动它。
+   开态禁 220ms bottom 过渡——那是「上下跳」的视觉半。关闭态仍走下方 710 过渡回落。 */
+body.kb-open .chat-composer-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+  transition: none !important;
+}
+/* Focus precedes the first visualViewport resize on iOS. Disable the closed-state
+   bottom transition during that handoff so opening the keyboard cannot produce a
+   one-frame dip before the measured keyboard inset is committed. */
+body.kb-focus-intent .chat-composer-overlay {
+  transition: none !important;
+}
+/* 六二二〇批：关闭键盘时 iOS 自己已经在还原 visualViewport/ICB/文档平移；禁止再让
+   composer 和贴底按钮各自跑一套 200ms 几何动画。关门翻转帧由
+   ChatWindow 先挂 kb-closing、再摘 kb-open，所以不会漏出一帧旧 transition；只取消
+   过程动画，bottom/padding 的最终值与原来完全相同。 */
+html.kb-closing .chat-composer-overlay,
+html.kb-closing .scroll-bottom-btn {
+  transition: none !important;
+}
+/* 第七一〇批：键盘三段抽搐修复的视觉半——kbPad 的提交点收敛到「起步帧＋稳定帧」
+   两个之后（见 shouldCommitKeyboardInset），bottom 过渡把两点连成一次连续上升/下降。
+   scroll-bottom-btn 处"每帧几何采样动画化会振荡"的老教训仍成立：这里能加过渡的
+   前提正是 JS 侧不再每帧提交。六二三〇后输入栏 padding 恒定，不再有第二套几何动画。
+   〔五五五〇〕开态已被上方 body.kb-open 规则关掉过渡；本段只服务关闭回落。 */
+@media (prefers-reduced-motion: no-preference) {
+  .chat-composer-overlay {
+    transition: bottom 220ms cubic-bezier(0.32, 0.72, 0.28, 1);
+  }
+  .scroll-bottom-btn {
+    transition: background-color 160ms ease, box-shadow 160ms ease, bottom 220ms cubic-bezier(0.32, 0.72, 0.28, 1);
+  }
+}
+.chat-composer-action:not(.chat-sendbtn) {
+  background-color: var(--chat-composer-surface, color-mix(in srgb, var(--color-chat-input-bg, var(--color-cream-dark)) 88%, transparent));
+}
+.chat-composer-action:not(.chat-sendbtn):hover {
+  background-color: color-mix(in srgb, var(--chat-composer-surface, var(--color-chat-input-bg, var(--color-cream-dark))) 88%, var(--color-accent, #c8a470) 12%);
+}
+html.dark .chat-composer-editor,
+html.dark .chat-composer-action {
+  border-color: color-mix(in srgb, var(--color-glass-border, #c8a470) 22%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 16%, transparent),
+    0 10px 24px -15px rgba(0, 0, 0, 0.58);
+}
+/* The night palette can be cool blue, but the composer should remain a quiet
+   neutral glass surface. Keep a little theme color while removing the heavy
+   blue cast visible on dark wallpapers. */
+html.dark .chat-composer-editor,
+html.dark .chat-composer-action:not(.chat-sendbtn) {
+  background-color: color-mix(in srgb, var(--chat-composer-surface, rgba(31, 30, 36, 0.72)) 72%, rgba(22, 21, 28, 0.9) 28%);
+}
+/* 无极调色盘打开“玻璃跟随配色”时，普通玻璃已经由同一枚主色色基生成。
+   夜间输入框不得再走上面的 28% 灰黑二次染色，否则主页/漫游/空间/设置虽同源，
+   聊天页却会变成另一枚脏色。透明度和模糊度仍各自读取原滑杆。 */
+html.dark.palette-glass-follow .chat-composer-editor,
+html.dark.palette-glass-follow .chat-composer-action:not(.chat-sendbtn) {
+  background-color: color-mix(in srgb, var(--color-glass-bg, var(--color-chat-input-bg)) var(--chat-input-alpha-pct, 50%), transparent);
+}
+html.dark .chat-composer-editor:focus-within {
+  border-color: color-mix(in srgb, var(--color-focus-ring, #c8a470) 40%, transparent);
+}
+.chat-composer-toolbar {
+  min-height: 2.75rem;
+}
+.compact-nav-trigger {
+  background: transparent;
+  box-shadow: none;
+}
+.compact-nav-orb {
+  border: 0.5px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 46%, transparent);
+  box-shadow:
+    0 4px 12px -7px color-mix(in srgb, var(--color-surface-shadow, #10202a) 42%, transparent),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
+}
+.compact-nav-orb-ring {
+  border: 1px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 42%, transparent);
+  background: color-mix(in srgb, var(--color-floating-action, #dce6eb) 10%, transparent);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+}
+.compact-nav-orb-core {
+  border: 0.5px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 30%, transparent);
+  background: transparent;
+}
+html.dark .compact-nav-orb {
+  box-shadow:
+    0 4px 12px -7px rgba(0, 0, 0, 0.42),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* textarea 药丸化（底色仍走 --color-chat-input-bg 调色项，上面既有规则管，这里只动形/边） */
+[data-ui="c"] .chat-textarea {
+  border-radius: 1.35rem;
+  border-color: color-mix(in srgb, var(--color-focus-ring, #c8a470) 28%, transparent);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 6%, transparent);
+}
+[data-ui="c"] .chat-textarea:focus { border-color: color-mix(in srgb, var(--color-focus-ring, #bf8568) 55%, transparent); }
+html.dark[data-ui="c"] .chat-textarea { border-color: color-mix(in srgb, var(--color-focus-ring, #c8a470) 20%, transparent); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25); }
+html.dark[data-ui="c"] .chat-textarea:focus { border-color: color-mix(in srgb, var(--color-focus-ring, #c8a470) 45%, transparent); }
+
+/* 发送键：圆形精致化——只加白亮描环+光泽+浮影；底色仍走「聊天发送按钮」调色项/默认 rose-warm */
+[data-ui="c"] .chat-sendbtn {
+  box-shadow:
+    0 6px 16px -6px color-mix(in srgb, var(--color-surface-shadow, #9e6b52) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 40%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-frost-highlight, #ffffff) 28%, transparent);
+}
+html.dark[data-ui="c"] .chat-sendbtn {
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* 聊天区默认氛围底：极轻两三层流光（星点已有全局的，不重复）；
+   自定义聊天背景是行内 backgroundImage，自动盖过此层。
+   底色走「聊天页底色」调色项：没自定义=透明直通全局「页面背景」（换全色时聊天页跟着一起变），
+   自定义了就单独用自己的。 */
+.chat-ambient {
+  background-color: var(--color-chat-page-bg, transparent);
+  background-image:
+    radial-gradient(55% 32% at 14% 6%, color-mix(in srgb, var(--color-ambient-a, #c8a470) 7%, transparent), transparent 62%),
+    radial-gradient(44% 26% at 90% 30%, color-mix(in srgb, var(--color-ambient-b, #a599b8) 6%, transparent), transparent 65%),
+    radial-gradient(60% 34% at 46% 100%, color-mix(in srgb, var(--color-ambient-c, #cfa07a) 5%, transparent), transparent 60%);
+}
+.dark .chat-ambient {
+  background-image:
+    radial-gradient(55% 32% at 14% 6%, color-mix(in srgb, var(--color-ambient-a, #c8a470) 5%, transparent), transparent 62%),
+    radial-gradient(44% 26% at 90% 30%, color-mix(in srgb, var(--color-ambient-b, #a599b8) 4.5%, transparent), transparent 65%),
+    radial-gradient(60% 34% at 46% 100%, color-mix(in srgb, var(--color-ambient-c, #cfa07a) 4%, transparent), transparent 60%);
+}
+/* 四一五批：有真实聊天底图时，底图已经铺在整个 chat-page-stage。
+   消息区只叠极轻氛围光，不再用不透明 chat-page-bg 把底图遮住；输入区透明外层也因此看到同一张图。 */
+.chat-page-stage {
+  background-color: var(--color-chat-page-bg, transparent);
+  background-repeat: no-repeat;
+}
+.chat-ambient.chat-ambient-over-wallpaper {
+  background-color: transparent;
+}
+
+/* ── 聊天列表性能（2026-07-10 治"切后台回来聊天框卡"）──
+   离屏的历史气泡跳过排版和绘制：磨砂玻璃气泡(backdrop blur)最贵的就是重合成，
+   切回前台时浏览器要把整列重画一遍，加上这条后只画视口附近几条。
+   contain-intrinsic-size 让离屏行保留估算高度，滚动条不跳。纯显示层，零逻辑影响。 */
+.msg-row { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+
+/* 出发类手账小注的"进行中"呼吸点（一二八批）：有限次数(≈10分钟)后自己停在淡态，零JS轮询。 */
+@keyframes actdot {
+  0%, 100% { opacity: 0.2; transform: translateY(0); }
+  50% { opacity: 0.9; transform: translateY(-1.5px); }
+}
+
+/* ── 明信片手写字（一三三批·用户0714"TA想说的话生成手写字体在图上更真实"）──
+   显示层叠加：楷体系字体栈(iOS 有 Kaiti SC、Windows 有 KaiTi，零字体文件下载)+轻微手写倾斜+墨影，
+   叠在明信片图片下沿，像真的在卡片上写了一句。老明信片也立即生效（不改图片本体，随时可关）。 */
+.postcard-hand {
+  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'DFKai-SB', 'TW-Kai', 'BiauKai', serif;
+  transform: rotate(-1.1deg);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  letter-spacing: 0.04em;
+}
+
+/* ══ 一六三批 ══ */
+/* ── UI栏纯色/磨砂（用户点名"UI栏也要：100%=纯颜色，<100%=磨砂玻璃"）──
+   frost-bars / solid-bars 由 App.tsx 按「主题定制→透明度→UI栏」滑杆挂在 html 上：
+   没动过滑杆=两个类都不挂，下面的规则全部休眠，各栏观感与从前一字不差。
+   顶部时间条/聊天顶栏/聊天底栏的底色在各自组件里按 --bar-alpha 行内合成(自定义色也吃)，
+   这里只管 blur 类和 dock（dock 底色走 --dock-bg-final / 默认值）。 */
+.bar-frost {
+  -webkit-backdrop-filter: blur(var(--bar-blur-px, calc(14px * var(--bar-alpha, 1)))) saturate(1.12);
+  backdrop-filter: blur(var(--bar-blur-px, calc(14px * var(--bar-alpha, 1)))) saturate(1.12);
+}
+.solid-bars .nav-dock {
+  background: color-mix(in srgb, var(--dock-bg-final, #ffffff) calc(var(--dock-alpha, 1) * 100%), transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* 体检M9：夜间实底 dock 以前不吃透明度滑杆——改成和白天版同款 color-mix 吃 var(--dock-alpha) */
+.solid-bars.dark .nav-dock { background: color-mix(in srgb, var(--dock-bg-final, #15120f) calc(var(--dock-alpha, 1) * 100%), transparent); }
+.frost-bars .nav-dock { background: var(--dock-bg-final, rgb(255 255 255 / var(--bar-alpha, 0.48))); }
+.frost-bars.dark .nav-dock { background: var(--dock-bg-final, rgb(21 18 15 / var(--bar-alpha, 0.6))); }
+
+/* 四〇七批·薄荷冰川返工：真实水光底图之上的中性“厚冰玻璃”。
+   只由方案里的 pearl-material 标记启用，不污染经典方案和用户自定义主题。 */
+.theme-pearl-water .page-card,
+.theme-pearl-water .stat-card,
+.theme-pearl-water .space-card,
+.theme-pearl-water .glass-card,
+.theme-pearl-water .glass-v4 {
+  background-image: none;
+  border-color: color-mix(in srgb, var(--color-glass-border, #fff) 78%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff) 92%, transparent),
+    inset 0 -1px 0 rgba(91, 108, 132, 0.12),
+    0 14px 34px -22px color-mix(in srgb, var(--color-surface-shadow, #69768a) 58%, transparent),
+    0 4px 10px -7px color-mix(in srgb, var(--color-surface-shadow, #69768a) 42%, transparent);
+}
+.theme-pearl-water .glass-v4 {
+  -webkit-backdrop-filter: blur(var(--tile-blur-px, 16px)) saturate(1.08);
+  backdrop-filter: blur(var(--tile-blur-px, 16px)) saturate(1.08);
+}
+.theme-pearl-water .nav-dock,
+.theme-pearl-water .chat-topbar,
+.theme-pearl-water .chat-inputbar,
+.theme-pearl-water .bar-surface {
+  border-color: color-mix(in srgb, var(--color-glass-border, #fff) 66%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff) 78%, transparent),
+    0 14px 34px -24px color-mix(in srgb, var(--color-surface-shadow, #69768a) 52%, transparent);
+}
+.theme-pearl-water .bubble-user,
+.theme-pearl-water .bubble-ai {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff) 68%, transparent),
+    0 10px 24px -17px color-mix(in srgb, var(--color-surface-shadow, #69768a) 52%, transparent);
+}
+.theme-pearl-water .page-card,
+.theme-pearl-water .space-card {
+  border-radius: 1.35rem;
+}
+.theme-pearl-water .stat-card {
+  border-radius: 1.15rem;
+}
+.theme-pearl-water .nav-orb {
+  background: color-mix(in srgb, var(--color-glass-bg, #edf1f4) 82%, transparent);
+  border-color: color-mix(in srgb, var(--color-orb-ring, #fff) 78%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 12px 28px -14px rgba(76, 91, 114, 0.42),
+    0 0 0 4px rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  backdrop-filter: blur(18px) saturate(1.08);
+}
+.theme-pearl-water .nav-orb-core {
+  background: linear-gradient(155deg, #fbfdff 0%, #e8eef3 58%, #dce6ec 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -5px 12px rgba(107, 129, 153, 0.12),
+    0 7px 18px -9px rgba(60, 78, 102, 0.4);
+}
+.theme-pearl-water.dark .page-card,
+.theme-pearl-water.dark .stat-card,
+.theme-pearl-water.dark .space-card,
+.theme-pearl-water.dark .glass-card,
+.theme-pearl-water.dark .glass-v4 {
+  background-image: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(17, 27, 50, 0.22),
+    0 15px 36px -22px rgba(15, 25, 48, 0.62);
+}
+.theme-pearl-water.dark .nav-orb {
+  background: rgba(155, 168, 192, 0.72);
+  border-color: rgba(237, 244, 251, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 13px 30px -14px rgba(12, 21, 44, 0.58),
+    0 0 0 4px rgba(224, 234, 247, 0.15);
+}
+.theme-pearl-water.dark .nav-orb-core {
+  background: linear-gradient(155deg, #c6d1df 0%, #91a0b8 58%, #74839d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -6px 13px rgba(25, 37, 67, 0.18),
+    0 7px 18px -8px rgba(13, 22, 45, 0.56);
+}
+
+/* ── 磨砂气泡省命阀（四二二批修正）──
+   backdrop-filter 每个元素都是一层实时取样合成层，不能让全部历史同时开启。
+   ChatWindow 用 IntersectionObserver 给当前视口附近的行挂 bubble-frost-visible：
+   无论翻到多早，正在看的气泡都真实响应“透明度 + 模糊度”；离屏气泡关闭取样以保护手机。
+   最近24条规则只负责首帧/旧浏览器兜底，避免观察器回调前出现一帧清玻璃。 */
+.msg-row .bubble-frost {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.msg-row.bubble-frost-visible .bubble-frost,
+.msg-row.bubble-frost-pinned .bubble-frost,
+.msg-row:nth-last-child(-n+24) .bubble-frost {
+  -webkit-backdrop-filter: blur(var(--bubble-blur-px, calc(12px * var(--bubble-alpha, 1)))) saturate(1.15);
+  backdrop-filter: blur(var(--bubble-blur-px, calc(12px * var(--bubble-alpha, 1)))) saturate(1.15);
+}
+/* content-visibility 会启用 paint containment，长气泡的外投影会被本行底缘切成硬横线。
+   只对当前可见/最新的有限行解除它，阴影和磨砂都能自然溢出，离屏历史仍保持省内存。 */
+.msg-row.bubble-frost-visible,
+.msg-row.bubble-frost-pinned,
+.msg-row:nth-last-child(-n+24) {
+  content-visibility: visible;
+  contain: none;
+}
+/* ui=c 的主题气泡规则权重更高，所以在它后面以同权重重申视口开关。 */
+html[data-ui="c"] .msg-row .bubble-frost {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-ui="c"] .msg-row.bubble-frost-visible .bubble-frost,
+html[data-ui="c"] .msg-row.bubble-frost-pinned .bubble-frost,
+html[data-ui="c"] .msg-row:nth-last-child(-n+24) .bubble-frost {
+  -webkit-backdrop-filter: blur(var(--bubble-blur-px, calc(var(--bubble-blur-base, 12px) * var(--bubble-alpha, 1)))) saturate(var(--bubble-sat, 1.15));
+  backdrop-filter: blur(var(--bubble-blur-px, calc(var(--bubble-blur-base, 12px) * var(--bubble-alpha, 1)))) saturate(var(--bubble-sat, 1.15));
+}
+
+/* ── 连续闪退保护（一六五批·省命阀上线后用户仍报白屏）：10分钟内第3次冷启动=多半在崩溃循环里，
+   本次会话把全站 backdrop-filter 一刀关掉（磨砂是GPU/内存最大头），先保能用。挂类逻辑在 main.tsx。
+   半透明底色都还在，只是不实时取样模糊；下次正常启动自动恢复。 */
+.no-frost *, .no-frost *::before, .no-frost *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 崩溃恢复态仍禁止页面卡片等大面积实时取样，但聊天的当前可见窗口是核心体验：
+   保持最新/视口附近的有限气泡磨砂，既不让聊天退成透明片，也不把整页 GPU 负担放回来。 */
+.no-frost .msg-row.bubble-frost-visible .bubble-frost,
+.no-frost .msg-row.bubble-frost-pinned .bubble-frost,
+.no-frost .msg-row:nth-last-child(-n+24) .bubble-frost {
+  -webkit-backdrop-filter: blur(var(--bubble-blur-px, calc(12px * var(--bubble-alpha, 1)))) saturate(1.15) !important;
+  backdrop-filter: blur(var(--bubble-blur-px, calc(12px * var(--bubble-alpha, 1)))) saturate(1.15) !important;
+}
+
+/* 页面级系统提示不是任何一方的气泡。这里使用真实的透明底色承接 backdrop-filter；
+   旧版深色底 alpha=.74，模糊即使生效也会被实色遮住，看起来仍是一整块蓝灰色。 */
+.chat-system-notice {
+  border-radius: 12px;
+  color: color-mix(in srgb, var(--color-brown, #49382f) 82%, transparent);
+  background-color: rgba(255, 255, 255, 0.30);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.055));
+  background-clip: padding-box;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    0 10px 28px -21px rgba(34, 42, 55, 0.52);
+  -webkit-backdrop-filter: blur(24px) saturate(1.32);
+  backdrop-filter: blur(24px) saturate(1.32);
+}
+html.dark .chat-system-notice {
+  color: rgba(250, 251, 255, 0.94);
+  background-color: rgba(14, 15, 20, 0.28);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.115), rgba(255, 255, 255, 0.018));
+  border-color: rgba(235, 241, 252, 0.25);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 12px 32px -23px rgba(0, 0, 0, 0.72);
+}
+
+/* 角色长任务卡会叠在用户自定义聊天背景上。材质必须跟随主题最终卡片色，不能再写死蓝灰底；
+   在最终卡片色上再乘 58% 玻璃浓度，既保留方案色相，也让壁纸能透出并由主题模糊滑杆统一控制。 */
+.role-activity-card {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(255 255 255 / var(--card-opacity, 0.66))) 58%, transparent);
+  border-color: color-mix(in srgb, var(--card-border-color, var(--color-glass-border, #ffffff)) 46%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 26%, transparent),
+    0 10px 26px -15px color-mix(in srgb, var(--color-surface-shadow, #785a3c) 42%, transparent);
+  -webkit-backdrop-filter: blur(var(--card-blur-px, calc(18px * var(--card-opacity, 0.66)))) saturate(1.16);
+  backdrop-filter: blur(var(--card-blur-px, calc(18px * var(--card-opacity, 0.66)))) saturate(1.16);
+}
+html.dark .role-activity-card {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(30 27 23 / var(--card-opacity, 0.66))) 58%, transparent);
+  border-color: color-mix(in srgb, var(--card-border-color, var(--color-glass-border, #c4a882)) 34%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 26%, transparent),
+    0 10px 26px -15px color-mix(in srgb, var(--color-surface-shadow, #000000) 72%, transparent);
+}
+/* 夜间语义类覆盖标题、终态标签、正文、说明和历史记录；文字与控件也接回主题色，
+   避免卡底修成玻璃后仍残留一套偏蓝的冷白配色。 */
+html.dark .role-activity-title,
+html.dark .role-activity-stage {
+  color: var(--color-text-bright, var(--color-brown, #f2ead9)) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
+}
+html.dark .role-activity-count,
+html.dark .role-activity-detail,
+html.dark .role-activity-recent,
+html.dark .role-activity-history {
+  color: color-mix(in srgb, var(--color-brown-light, #a09888) 84%, var(--color-text-bright, #f2ead9)) !important;
+}
+html.dark .role-activity-state,
+html.dark .role-activity-stop {
+  color: color-mix(in srgb, var(--color-brown, #e4ddd4) 92%, transparent) !important;
+  border-color: color-mix(in srgb, var(--card-border-color, var(--color-glass-border, #c4a882)) 28%, transparent);
+  background-color: color-mix(in srgb, var(--color-brown, #e4ddd4) 11%, transparent);
+}
+html.dark .chat-system-notice svg {
+  color: rgba(253, 224, 129, 0.96) !important;
+}
+/* 1121：聊天流里的提示卡片（到期卡、渲染失败、卡片脚本出错、气泡下的小注）与系统提示共用上面这一块玻璃，
+   不再各带底色。卡片里的按钮图标跟随按钮自己的文字色；轻重只留在小图标上。 */
+html.dark .chat-system-notice button svg {
+  color: currentColor !important;
+}
+html.dark .chat-system-notice svg[data-notice-icon="unknown"] {
+  color: rgba(253, 164, 175, 0.92) !important;
+}
+html.dark .chat-system-notice svg[data-notice-icon="voice"] {
+  color: color-mix(in srgb, var(--color-lavender, #a599b8) 78%, #ffffff) !important;
+}
+.no-frost .chat-system-notice {
+  -webkit-backdrop-filter: blur(24px) saturate(1.32) !important;
+  backdrop-filter: blur(24px) saturate(1.32) !important;
+}
+
+/* 引用卡与聊天气泡使用同一套主题玻璃材质，不能在深色模式落回近黑硬底。 */
+.chat-quote-card {
+  background-color: color-mix(in srgb, var(--color-card-bg, #ffffff) min(var(--card-opacity-pct, 66%), 66%), transparent);
+  border-color: color-mix(in srgb, var(--color-accent, #c8a470) 34%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  backdrop-filter: blur(14px) saturate(1.08);
+}
+.dark .chat-quote-card {
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) min(var(--card-opacity-pct, 66%), 66%), transparent);
+  border-color: color-mix(in srgb, var(--color-accent, #c8a470) 28%, transparent);
+}
+.chat-quote-draft {
+  background-color: color-mix(in srgb, var(--color-card-bg, #ffffff) 48%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.22);
+  backdrop-filter: blur(20px) saturate(1.22);
+}
+.dark .chat-quote-draft {
+  background-color: color-mix(in srgb, var(--color-card-bg, #1e1c18) 48%, transparent);
+}
+.no-frost .chat-quote-card {
+  -webkit-backdrop-filter: blur(14px) saturate(1.08) !important;
+  backdrop-filter: blur(14px) saturate(1.08) !important;
+}
+
+/* 四一一批·真机最终收口：所有主题材质规则之后再钉一次，防主题把composer外层
+   重新涂成长方形。只有内部圆角输入面半透明；外部只保留不可见的布局留白。 */
+.chat-inputbar.chat-inputbar-floating,
+[data-ui="a"] .chat-inputbar.chat-inputbar-floating,
+[data-ui="b"] .chat-inputbar.chat-inputbar-floating,
+[data-ui="c"] .chat-inputbar.chat-inputbar-floating,
+html.dark .chat-inputbar.chat-inputbar-floating,
+.theme-pearl-water .chat-inputbar.chat-inputbar-floating,
+.theme-pearl-water.dark .chat-inputbar.chat-inputbar-floating {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.chat-inputbar-floating .chat-input-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 四二四批·阴影深浅分闸。
+   外投影先按各组件原本的颜色/浓度算好，再乘用户滑杆；内高光和发丝边不乘，
+   所以拉到0只会去掉景深，不会让磨砂玻璃轮廓一起消失。 */
+.page-card {
+  box-shadow:
+    0 3px 14px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #2a1f1a) 10%, transparent) var(--card-shadow-strength-pct, 100%), transparent),
+    0 0 0 0.5px rgba(190, 172, 142, 0.4),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, transparent) 62%, transparent);
+}
+.stat-card {
+  box-shadow:
+    0 2px 10px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #2a1f1a) 8%, transparent) var(--card-shadow-strength-pct, 100%), transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, transparent) 58%, transparent);
+}
+.space-card {
+  box-shadow:
+    0 2px 8px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #2a1f1a) 7%, transparent) var(--card-shadow-strength-pct, 100%), transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, transparent) 56%, transparent);
+}
+.glass-card {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 60%, transparent),
+    0 10px 30px -14px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #785a3c) 28%, transparent) var(--card-shadow-strength-pct, 100%), transparent);
+}
+.dark .glass-card {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #c4a882) 10%, transparent),
+    0 10px 30px -14px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #000000) 55%, transparent) var(--card-shadow-strength-pct, 100%), transparent);
+}
+.glass-v4 {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 26px -14px color-mix(in srgb, rgba(120, 90, 60, 0.3) var(--card-shadow-strength-pct, 100%), transparent);
+}
+.dark .glass-v4 {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 10px 26px -14px color-mix(in srgb, rgba(0, 0, 0, 0.45) var(--card-shadow-strength-pct, 100%), transparent);
+}
+
+html:not(.dark)[data-ui="c"] .bubble-user {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 55%, transparent),
+    0 11px 30px -20px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #96763c) 46%, transparent) var(--bubble-shadow-strength-pct, 100%), transparent);
+}
+html:not(.dark)[data-ui="c"] .bubble-ai {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 60%, transparent),
+    0 11px 30px -20px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #785a3c) 42%, transparent) var(--bubble-shadow-strength-pct, 100%), transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--color-glass-border, #c8bcaa) 28%, transparent);
+}
+html.dark[data-ui="c"] .bubble-user,
+html.dark[data-ui="c"] .bubble-ai {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-frost-highlight, #fff0d2) 6%, transparent),
+    0 12px 32px -20px color-mix(in srgb, color-mix(in srgb, var(--color-surface-shadow, #000000) 62%, transparent) var(--bubble-shadow-strength-pct, 100%), transparent);
+}
+
+/* 五三五批·全方案共用“材质”，绝不共用薄荷冰川的“配色”。
+   这里仅补玻璃的折光高光与背景取样模糊；卡片、App框、UI栏和气泡的底色/边框仍由
+   当前方案自己的 --color-* / --*-bg-final 决定，所以默认米金、夜间深色和自定义配色都不会变蓝。
+   只在原有透明度类启用时工作；100%实底与 no-frost 闪退保险仍按旧逻辑关闭实时模糊。 */
+html.frost-cards .page-card,
+html.frost-cards .stat-card,
+html.frost-cards .space-card,
+html:not(.no-frost) .glass-card,
+html:not(.no-frost) .glass-v4 {
+  background-image: none;
+}
+html.frost-cards .page-card,
+html.frost-cards .stat-card,
+html.frost-cards .space-card {
+  -webkit-backdrop-filter: blur(var(--card-blur-px, calc(14px * var(--card-opacity, 1)))) saturate(1.12);
+  backdrop-filter: blur(var(--card-blur-px, calc(14px * var(--card-opacity, 1)))) saturate(1.12);
+}
+
+/* 六〇五〇批复评·五个主页面与全部详情页共用的真实玻璃边界。
+   旧规则把 page/stat/space 卡的模糊绑在「透明度 < 99%」上，并且手写卡只有空间壁纸
+   在场才会被 .space-frost 收编；结果是部分主题、旧存档或无自定义壁纸时只剩透明色，
+   没有背景取样模糊。PageRouter 给五个主签和全部详情统一挂 app-frost-scope：公共卡无条件
+   拥有 backdrop blur，空间 App 框仍由 glass-v4 自己的可调参数控制；用户的颜色、浓度、
+   模糊滑杆继续生效。no-frost 仍是最高级的闪退保险，只有用户在提示里确认恢复后才撤闸。 */
+html:not(.no-frost) .app-frost-scope :is(.page-card, .stat-card, .space-card) {
+  -webkit-backdrop-filter: blur(var(--card-blur-px, calc(14px * var(--card-opacity, 1)))) saturate(1.12);
+  backdrop-filter: blur(var(--card-blur-px, calc(14px * var(--card-opacity, 1)))) saturate(1.12);
+}
+html:not(.no-frost) .app-frost-scope :is(article, section, div)[class*="backdrop-blur"]:not([class*="inset-0"]) {
+  -webkit-backdrop-filter: blur(var(--space-card-blur-px, calc(var(--card-blur-px, 18px) + 4px))) saturate(1.12);
+  backdrop-filter: blur(var(--space-card-blur-px, calc(var(--card-blur-px, 18px) + 4px))) saturate(1.12);
+}
+
+/* 漫游的三块阅读面板过去只有薄荷主题定义了玻璃材质；其他方案是裸排版。
+   所有方案共用半透明、模糊与内高光，但颜色继续读取当前方案变量；标题/设置/记录从上到下
+   逐级变透，复杂壁纸上仍有承托。薄荷主题在后载文件里继续保留自己的昼夜细化。 */
+html:not(.no-frost) .app-frost-scope :is(.roam-frost-heading, .roam-frost-panel) {
+  border: 0.5px solid color-mix(in srgb, var(--color-glass-border, #ffffff) 46%, transparent);
+  background: color-mix(in srgb, var(--card-bg-final, rgba(255, 255, 255, 0.66)) var(--roam-frost-mix, 54%), transparent);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--color-frost-highlight, #ffffff) 58%, transparent),
+    0 12px 28px -23px color-mix(in srgb, var(--color-surface-shadow, #2a1f1a) 34%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  backdrop-filter: blur(14px) saturate(1.08);
+}
+html:not(.no-frost) .app-frost-scope .roam-frost-heading {
+  --roam-frost-mix: 60%;
+  margin-inline: -0.2rem;
+  padding: 0.8rem 0.9rem 0.75rem;
+  border-radius: 1.25rem;
+}
+html:not(.no-frost) .app-frost-scope .roam-frost-panel {
+  --roam-frost-mix: 48%;
+  padding: 1rem;
+  border-radius: 1.35rem;
+}
+html:not(.no-frost) .app-frost-scope .roam-frost-panel.roam-control-panel {
+  --roam-frost-mix: 54%;
+  padding: 0.72rem 0.8rem;
+  border-radius: 1.15rem;
+}
+html.frost-bars .nav-dock,
+
+html.frost-bars .chat-inputbar:not(.chat-inputbar-floating),
+html.frost-bars .bar-surface:not(.app-status-bar):not(.chat-topbar) {
+  background-image: none;
+  -webkit-backdrop-filter: blur(var(--bar-blur-px, calc(14px * var(--bar-alpha, 1)))) saturate(1.12);
+  backdrop-filter: blur(var(--bar-blur-px, calc(14px * var(--bar-alpha, 1)))) saturate(1.12);
+}
+
+/* 五七九〇批：聊天页 dock 只有一层半透明磨砂玻璃。底栏自己的图片层
+   已在 BottomNav 按页面停用；这里再压过 solid-bars/主题实底规则，避免聊天
+   壁纸上看到「一块 dock + 另一块背景图」。no-frost 保命门仍可关闭实时取样。 */
+html:not(.no-frost) .nav-dock.nav-dock-chat-frost {
+  isolation: auto;
+  background: color-mix(in srgb, var(--dock-bg-final, rgba(255, 255, 255, 0.5)) 46%, transparent) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.28) !important;
+  backdrop-filter: blur(20px) saturate(1.28) !important;
+}
+html.dark:not(.no-frost) .nav-dock.nav-dock-chat-frost {
+  background: color-mix(in srgb, var(--dock-bg-final, rgba(21, 18, 15, 0.56)) 52%, transparent) !important;
+}
+
+/* Classic header is a solid surface in standalone mode. Keep every composited
+   header layer sharp so the home-screen launch cannot carry a stale frost layer. */
+html[data-ui-shell="classic_v1"] .chat-topbar,
+html[data-ui-shell="classic_v1"] .chat-topbar::before,
+html[data-ui-shell="classic_v1"] .chat-topbar::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  background-image: none !important;
+}
+
+/* Each header owns its safe area. Keep it out of the glass surfaces and
+   paint the background in the same box as the controls. */
+.app-status-bar, .chat-topbar {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  background-color: var(--app-chrome-surface-color, var(--color-chat-top-bg, #eef1f3)) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+.app-status-bar {
+  min-height: calc(23px + env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + .25rem);
+}
+.chat-topbar {
+  min-height: calc(52px + env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + .375rem);
+  background-image: none !important;
+}
+.chat-topbar > [data-theme-bg-layer="chat-bar-top"] { display: none !important; }
+.app-status-bar > [data-theme-bg-layer="bar-top"] > [data-theme-bg-slot="bar-top"] {
+  filter: none !important;
+  transform: none !important;
+}
+/* Let closing drawers finish sliding before hiding their compositing layers. */
+.chat-drawer-layer:not(.is-open) {
+  visibility: hidden;
+  transition: visibility 0s linear .2s;
+}
+.chat-drawer-layer:not(.is-open) .chat-drawer-panel {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.bubble-frost {
+  background-image: linear-gradient(142deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.035) 46%, transparent 78%);
+}
+
+/* 五四三批·字体原子启用：外部两家字体服务全部准备好前，所有方案统一落到本机字体。
+   避免某一家/某一个字重先到时，标题、正文、按钮各自换一半；失败也不会影响页面可用。 */
+html:not(.webfonts-ready) {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: Georgia, "Songti SC", "STSong", serif;
+  --font-display: Georgia, "Songti SC", "STSong", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-warm: Georgia, "Kaiti SC", "STKaiti", "Songti SC", serif;
+}
+
+/* ══ 八〇〇批·动态效果总闸 + 环境动效层 ══
+   设置→外观与主题→「动态效果」关闭，或系统开了「减少动态效果」时，App.tsx 给 <html> 挂 motion-off。
+   语义：只停"装饰性"动画（呼吸/脉冲/星闪/流星/水波/光斑/种子/轨道星/黑胶等循环动效），
+   元素本身保留为静止形态；功能反馈动画（animate-spin 加载、typing-dot 正在输入、
+   fade-in/page-enter 一次性进场、所有 transition）刻意不进闸。
+   环境氛围层（流星/氛围星/Fall层）另由 Layout 在关闸时整层不挂载，这里的规则是双保险。 */
+
+/* Fall种子（AmbientMotionLayer）：起止透明度都在关键帧里，静止时=完全不可见 */
+.starlight-seed {
+  position: absolute;
+  pointer-events: none;
+  color: var(--color-accent);
+  opacity: 0;
+  animation: float-seed 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.dark .starlight-seed { filter: opacity(0.5); }
+
+/* 装饰性循环动画总闸：!important 同时压住组件内联 style 写的动画
+   （actdot 手账进行点 / petRain·petal-fall 花瓣雨等） */
+html.motion-off .animate-pulse-soft,
+html.motion-off .animate-breathe,
+html.motion-off .animate-pulse,
+html.motion-off .animate-pulse-dot,
+html.motion-off .animate-leaf,
+html.motion-off .animate-float,
+html.motion-off .animate-seed,
+html.motion-off .animate-drift,
+html.motion-off .animate-starlight,
+html.motion-off .animate-slow-spin,
+html.motion-off .animate-star-twinkle,
+html.motion-off .animate-star-spin,
+html.motion-off .orbit-dot-1,
+html.motion-off .orbit-dot-2,
+html.motion-off .orbit-dot-3,
+html.motion-off .shooting-star,
+html.motion-off .spark,
+html.motion-off .glow-orb,
+html.motion-off .starlight-seed,
+html.motion-off .vinyl-disc,
+html.motion-off [style*="actdot"],
+html.motion-off [style*="petal-fall"],
+html.motion-off [style*="petRain"] {
+  animation: none !important;
+}
+/* 流星/种子基础态透明度=0，光斑淡出：动画停了就彻底看不见，不留"冻在半空"的残影 */
+html.motion-off .shooting-star,
+html.motion-off .glow-orb { opacity: 0; }
+/* 薄荷冰川水波：静止在低透明帧（与系统减少动态的既有处理一致） */
+html.motion-off .theme-water-ripple {
+  animation: none !important;
+  will-change: auto;
+  opacity: var(--ripple-opacity-low);
+}
+/* 断流找回轨道星与玩手机呼吸环：复用 prefers-reduced-motion 的静态呈现口径 */
+html.motion-off .reply-recovery-orbit::after {
+  animation: none;
+  top: -2px;
+  right: 5px;
+}
+/* 漫游呼吸图标（三六六〇批）：静态=常亮漫游主色，状态语义保留 */
+html.motion-off .roam-running-breathe {
+  animation: none;
+  color: var(--color-roam-main, #e8935c);
+}
+/* 四〇四〇批·收起悬浮球漫游呼吸（四五九〇批呼吸已搬到光晕层，静态口径同步：
+   光晕退场只留淡漫游色外环，环绕星驻停）：「正在漫游」语义不因关动效丢失 */
+html.motion-off .roam-orb-quiet-breathe {
+  animation: none;
+  background: none;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-roam-main, #e8935c) 34%, transparent);
+}
+html.motion-off .roam-orb-star-orbit {
+  animation: none;
+}
+html.motion-off .phone-playing-orbit::before { animation: none; opacity: 0.72; transform: none; }
+/* 收纳导航散开：压到 1ms（保留结束态布局，不改结构） */
+html.motion-off .compact-nav-petal { animation-duration: 1ms; animation-delay: 0ms; }
+/* 环境层双保险（正常由 Layout 不挂载；系统级减少动态时 JS 不在也能兜住） */
+html.motion-off .ambient-motion-layer { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ambient-motion-layer { display: none; }
+}
+
+/* ── 一二二〇批·极地记录（themeSkin='polar'）氛围层 ──
+   雪片：纯 transform/opacity 位移动画，零 backdrop-filter；夜间由组件把 --flake-opacity 调暗。
+   极光：三团径向渐变叠成光幔，整层缓慢摇曳（26s/38s 双层错拍），只在夜间挂载。 */
+.polar-flake {
+  position: absolute;
+  top: -3%;
+  border-radius: 9999px;
+  background: #ffffff;
+  opacity: 0;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+  animation: polar-flake-fall linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes polar-flake-fall {
+  0% { transform: translate3d(0, -4vh, 0); opacity: 0; }
+  8% { opacity: var(--flake-opacity, 0.55); }
+  85% { opacity: var(--flake-opacity, 0.55); }
+  100% { transform: translate3d(var(--flake-drift, 14px), 106vh, 0); opacity: 0; }
+}
+.polar-aurora {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  top: -16%;
+  height: 46%;
+  background:
+    radial-gradient(58% 88% at 22% 36%, rgba(96, 232, 188, 0.19), transparent 68%),
+    radial-gradient(46% 78% at 58% 22%, rgba(88, 206, 226, 0.13), transparent 70%),
+    radial-gradient(40% 70% at 82% 42%, rgba(142, 138, 232, 0.12), transparent 72%);
+  transform-origin: 50% 0%;
+  animation: polar-aurora-sway 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.polar-aurora-b {
+  animation-duration: 38s;
+  animation-delay: -12s;
+  transform-origin: 30% 0%;
+  opacity: 0.75;
+}
+@keyframes polar-aurora-sway {
+  0% { transform: translate3d(-3.5%, 0, 0) skewX(-4deg) scaleY(1); }
+  50% { transform: translate3d(1.5%, 1.2%, 0) skewX(2deg) scaleY(1.06); }
+  100% { transform: translate3d(4%, -0.8%, 0) skewX(5deg) scaleY(0.97); }
+}
+/* 双保险：动态效果总闸/系统级减少动态下，雪片彻底消失（不留冻在半空的点）、极光静止成柔光 */
+html.motion-off .polar-flake { animation: none !important; opacity: 0; }
+html.motion-off .polar-aurora { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .polar-flake { animation: none !important; opacity: 0; }
+  .polar-aurora { animation: none !important; }
+}
+
+/* ── 一二二一批·极地皮肤×新主页去框裸排版（一一〇一~一一〇六便当盒布局）针对适配 ──
+   一一〇五批去框后大量文字直接坐在壁纸上，v4 墨色族的颜色写死暖棕（咖啡字落在冷蓝雪原上不协调）。
+   html.skin-polar 由 App.tsx 随 themeSkin='polar' 挂载；昼=极地板岩蓝墨、夜=冰白。
+   ⚠️ 优先级防序：本块在文件末尾，日规则(.skin-polar .v4-*, 0-2-0)按后写优先会压过前面的
+   .dark .v4-*(0-2-0)——每条日规则必须配一条 .dark.skin-polar 双类夜规则(0-3-0)压位，缺一对=夜里翻车。
+   夜规则只改 color/background，.dark .v4-* 原有 text-shadow 继续生效（不同属性不冲突）。 */
+.skin-polar .v4-ink { color: rgba(28, 50, 66, 0.94); }
+.skin-polar .v4-sub { color: rgba(54, 79, 100, 0.78); }
+.skin-polar .v4-faint { color: rgba(74, 100, 122, 0.6); }
+.skin-polar .v4-hairline { background: rgba(74, 100, 122, 0.32); }
+.skin-polar .home-widgets-heading .v4-hairline:first-child { background: linear-gradient(to left, rgba(74, 100, 122, 0.45), transparent 94%); }
+.skin-polar .home-widgets-heading .v4-hairline:last-child { background: linear-gradient(to right, rgba(74, 100, 122, 0.45), transparent 94%); }
+.skin-polar .v4-avatar-ring { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), 0 10px 24px -10px rgba(28, 55, 80, 0.42); }
+/* 兜底渐变：只在用户清掉页面壁纸时可见；--v4-bg（主题定制页面背景色）仍然最优先 */
+.skin-polar .v4-page-bg { background-image: var(--v4-bg, linear-gradient(180deg, #eef4f9 0%, #e2ecf4 52%, #d3e2ee 100%)); }
+.dark.skin-polar .v4-ink { color: rgba(240, 247, 250, 0.96); }
+.dark.skin-polar .v4-sub { color: rgba(228, 240, 248, 0.84); }
+.dark.skin-polar .v4-faint { color: rgba(218, 234, 244, 0.66); }
+.dark.skin-polar .v4-hairline { background: rgba(198, 224, 238, 0.3); }
+.dark.skin-polar .home-widgets-heading .v4-hairline:first-child { background: linear-gradient(to left, rgba(198, 224, 238, 0.42), transparent 94%); }
+.dark.skin-polar .home-widgets-heading .v4-hairline:last-child { background: linear-gradient(to right, rgba(198, 224, 238, 0.42), transparent 94%); }
+.dark.skin-polar .v4-avatar-ring { box-shadow: 0 0 0 3px rgba(214, 238, 248, 0.55), 0 10px 24px -10px rgba(0, 0, 0, 0.6); }
+.dark.skin-polar .v4-page-bg { background-image: var(--v4-bg, linear-gradient(180deg, #101a2a 0%, #0c1522 55%, #091019 100%)); }
+
+/* ── 二九六〇批·极地图标换装扩容：空间App格图标的「测绘刻度环」──
+   用户复评"应用极地记录后很多图标还是大差不差"：除了 12 枚考察装备系换图（spaceFeatureRegistry
+   POLAR_FEATURE_ICONS），App格图标再统一穿一圈虚线测绘环+顶部北向刻点，呼应经纬仪/罗盘刻度盘。
+   仅 html.skin-polar 下生效：其他主题此类是纯空操作，零字节观感变化；纯 border/伪元素，零合成负担。 */
+.skin-polar .polar-glyph-ring::before {
+  content: '';
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px dashed rgba(74, 100, 122, 0.42);
+  pointer-events: none;
+}
+.skin-polar .polar-glyph-ring::after {
+  content: '';
+  position: absolute;
+  top: -2.5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--color-accent, #e8833a);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.dark.skin-polar .polar-glyph-ring::before { border-color: rgba(198, 224, 238, 0.34); }
+
+/* ── 五〇三〇批·像素农场（themeSkin='farm'）氛围层 ──
+   絮粒：暖金小方粒（border-radius:0=像素味）缓缓飘落，纯 transform/opacity，零 backdrop-filter；
+   只在白天挂（组件侧 !dark 才渲染）。萤火：夜间自下而上漂移+呼吸明灭，box-shadow 柔光晕。
+   v4 墨色族不做 .skin-farm 重调：农场昼面是米纸暖调，v4 默认暖棕墨天生相配（极地当年要重调
+   是因为冷蓝雪原压不住咖啡字）；夜面深靛走 .dark 默认白墨同理。只补清壁纸时的兜底渐变。 */
+.farm-mote {
+  position: absolute;
+  top: -3%;
+  background: #E3B25C;
+  opacity: 0;
+  animation: farm-mote-fall linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes farm-mote-fall {
+  0% { transform: translate3d(0, -4vh, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.55; }
+  85% { opacity: 0.55; }
+  100% { transform: translate3d(var(--mote-drift, 18px), 106vh, 0) rotate(180deg); opacity: 0; }
+}
+.farm-firefly {
+  position: absolute;
+  border-radius: 9999px;
+  background: #FFE58A;
+  box-shadow: 0 0 6px 2px rgba(255, 229, 138, 0.45);
+  opacity: 0;
+  animation: farm-firefly-drift ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes farm-firefly-drift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 0.85; }
+  30% { opacity: 0.25; }
+  45% { opacity: 0.9; }
+  60% { opacity: 0.3; }
+  78% { opacity: 0.8; }
+  100% { transform: translate3d(14px, -26vh, 0); opacity: 0; }
+}
+/* 双保险：动态效果总闸/系统级减少动态下絮粒萤火彻底消失（不留冻在半空的粒） */
+html.motion-off .farm-mote { animation: none !important; opacity: 0; }
+html.motion-off .farm-firefly { animation: none !important; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .farm-mote { animation: none !important; opacity: 0; }
+  .farm-firefly { animation: none !important; opacity: 0; }
+}
+/* 兜底渐变：只在用户清掉页面壁纸时可见；--v4-bg（主题定制页面背景色）仍然最优先 */
+.skin-farm .v4-page-bg { background-image: var(--v4-bg, linear-gradient(180deg, #f9f4e3 0%, #f2ead2 52%, #e7dcbc 100%)); }
+.dark.skin-farm .v4-page-bg { background-image: var(--v4-bg, linear-gradient(180deg, #1b1929 0%, #141221 55%, #0e0d19 100%)); }
+
+/* 月相花庭：珍珠与轨道只做极慢的合成动画，画面主体仍由用户提供的昼夜壁纸承担。 */
+.celestial-orbit {
+  position: absolute;
+  border: 1px solid rgba(166, 142, 98, 0.2);
+  border-radius: 9999px;
+  animation: celestial-orbit-drift 24s ease-in-out infinite alternate;
+}
+.celestial-orbit-a { width: 48vw; height: 18vw; right: -18vw; top: 11vh; transform: rotate(-28deg); }
+.celestial-orbit-b { width: 42vw; height: 14vw; left: -19vw; bottom: 13vh; transform: rotate(22deg); animation-delay: -11s; }
+.celestial-pearl {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(244, 239, 230, 0.84);
+  border: 1px solid rgba(166, 142, 98, 0.35);
+  box-shadow: 0 1px 5px rgba(60, 55, 62, 0.16);
+  animation: celestial-pearl-float 7.5s ease-in-out infinite alternate;
+}
+.celestial-pearl-1 { left: 9%; top: 19%; animation-delay: -1s; }
+.celestial-pearl-2 { left: 23%; top: 8%; animation-delay: -4s; }
+.celestial-pearl-3 { right: 13%; top: 31%; animation-delay: -6s; }
+.celestial-pearl-4 { right: 7%; top: 57%; animation-delay: -2s; }
+.celestial-pearl-5 { left: 12%; bottom: 27%; animation-delay: -5s; }
+.celestial-pearl-6 { left: 38%; bottom: 11%; animation-delay: -3s; }
+.celestial-pearl-7 { right: 27%; bottom: 19%; animation-delay: -7s; }
+@keyframes celestial-orbit-drift {
+  from { translate: -2px -3px; opacity: .45; }
+  to { translate: 4px 5px; opacity: .78; }
+}
+@keyframes celestial-pearl-float {
+  from { transform: translate3d(0, -2px, 0) scale(.86); opacity: .42; }
+  to { transform: translate3d(3px, 4px, 0) scale(1.08); opacity: .9; }
+}
+html.motion-off .celestial-orbit,
+html.motion-off .celestial-pearl { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .celestial-orbit, .celestial-pearl { animation: none !important; }
+}
+.skin-celestial .v4-ink { color: rgba(47, 48, 58, 0.95); }
+.skin-celestial .v4-sub { color: rgba(83, 84, 96, 0.8); }
+.skin-celestial .v4-faint { color: rgba(105, 106, 117, 0.64); }
+.skin-celestial .v4-hairline { background: rgba(137, 119, 86, 0.3); }
+.skin-celestial .v4-avatar-ring { box-shadow: 0 0 0 3px rgba(247,244,237,.84), 0 10px 24px -10px rgba(63,67,91,.35); }
+.skin-celestial .v4-page-bg { background-image: var(--v4-bg, linear-gradient(180deg, #eeeae2 0%, #e7e1d8 55%, #ddd6ca 100%)); }
+.dark.skin-celestial .v4-ink { color: rgba(244, 240, 241, 0.96); }
+.dark.skin-celestial .v4-sub { color: rgba(225, 218, 223, 0.84); }
+.dark.skin-celestial .v4-faint { color: rgba(203, 195, 203, 0.66); }
+.dark.skin-celestial .v4-hairline { background: rgba(207, 183, 131, 0.28); }
+.dark.skin-celestial .v4-avatar-ring { box-shadow: 0 0 0 3px rgba(207,183,131,.38), 0 10px 24px -10px rgba(0,0,0,.62); }
+.dark.skin-celestial .v4-page-bg { background-image: var(--v4-bg, linear-gradient(180deg, #15151c 0%, #101015 56%, #09090c 100%)); }
+.skin-celestial .polar-glyph-ring::before {
+  content: '';
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(166,142,98,.32);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.12);
+  pointer-events: none;
+}
+.dark.skin-celestial .polar-glyph-ring::before { border-color: rgba(207,183,131,.3); }
+
+/* 五八四二复评：极地记录/像素农场的 App 框与卡片不要折光渐变。
+   保留当前方案的单一半透明底色、边框与 backdrop blur，只撤掉通用玻璃材质叠上的渐变高光。 */
+html.skin-polar .page-card,
+html.skin-polar .stat-card,
+html.skin-polar .space-card,
+html.skin-polar .glass-card,
+html.skin-polar .glass-v4,
+html.skin-farm .page-card,
+html.skin-farm .stat-card,
+html.skin-farm .space-card,
+html.skin-farm .glass-card,
+html.skin-farm .glass-v4,
+html.skin-celestial .page-card,
+html.skin-celestial .stat-card,
+html.skin-celestial .space-card,
+html.skin-celestial .glass-card,
+html.skin-celestial .glass-v4 {
+  background-image: none !important;
+}
+
+/* 详情/漫游概览卡统一为单色半透明磨砂，不再叠对角渐变高光。 */
+html:not(.no-frost) .roam-hero-card {
+  background-image: none !important;
+  background-color: color-mix(in srgb, var(--card-bg-final, rgba(255, 255, 255, 0.66)) 58%, transparent) !important;
+  -webkit-backdrop-filter: blur(var(--card-blur-px, 18px)) saturate(1.08);
+  backdrop-filter: blur(var(--card-blur-px, 18px)) saturate(1.08);
+}
+
+/* ══ 一四七〇批·空间线详情页「背景图+磨砂半透明卡」向漫游看齐 ══
+   挂载条件：SubPageRouter 在空间线壁纸回落链取到图时给包裹层加 .space-frost（App.tsx）；
+   无壁纸=不挂类=今日观感零字节变化。为什么集中在这：40个详情页的实底感来自四类公共卡——
+   page-card（默认0.97、内置方案经 --card-bg-final 合成后=全不透明）、stat-card/space-card 同族、
+   glass-v4 亮色默认0.82（一五七批为无壁纸底特意加厚的档），逐页改 Tailwind 会漏且打架。
+   规则只改 background-color 分量：各主题/珠光/夜间的 background-image、border、box-shadow 全数原样；
+   color-mix 对「最终色」乘玻璃系数=用户主题定制的自定义色保色相不作废，只是落地变半透明。
+   选择器带 html:not(.no-frost) 抬权压过 [data-ui] 与内置方案的卡底规则；连续闪退保命阀 .no-frost
+   期间本块整体退位（卡回实底=最大可读+零新增取样面），与保命阀「只保聊天磨砂」的旧口径一致。 */
+/* 二五〇〇批：写死的 60%/56% 改吃 --space-card-mix（App.tsx 由 spaceCardMixPct 挂入，主题可调），
+   默认 52% = 用户0813"再透一点"的新基线；夜间乘 0.93 维持原来 60→56 的明暗差比例。
+   模糊改吃 --space-card-blur-px，空着时退回"卡片模糊+4px"（= "再模糊一点"且仍跟通用拉杆联动）。 */
+html:not(.dark):not(.no-frost) .space-frost .page-card,
+html:not(.dark):not(.no-frost) .space-frost .stat-card,
+html:not(.dark):not(.no-frost) .space-frost .space-card {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(255 255 255 / var(--card-opacity, 0.97))) var(--space-card-mix, 52%), transparent);
+}
+html.dark:not(.no-frost) .space-frost .page-card,
+html.dark:not(.no-frost) .space-frost .stat-card,
+html.dark:not(.no-frost) .space-frost .space-card {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(43 43 48 / var(--card-opacity, 0.92))) calc(var(--space-card-mix, 52%) * 0.93), transparent);
+}
+/* 这三类平时只在 frost-cards（用户把卡片透明度调到<95%）才开实时模糊；壁纸态常开，
+   .no-frost 的 !important 关闭权仍最高。 */
+html:not(.no-frost) .space-frost .page-card,
+html:not(.no-frost) .space-frost .stat-card,
+html:not(.no-frost) .space-frost .space-card {
+  -webkit-backdrop-filter: blur(var(--space-card-blur-px, calc(var(--card-blur-px, calc(14px * var(--card-opacity, 1))) + 4px))) saturate(1.12);
+  backdrop-filter: blur(var(--space-card-blur-px, calc(var(--card-blur-px, calc(14px * var(--card-opacity, 1))) + 4px))) saturate(1.12);
+}
+/* glass-v4/glass-card 本就常开模糊，只把底色压到玻璃档；混合比挂在同一根拉杆上做等差跟动
+   （默认 52%+26=78 / 52%+30=82，与改造前完全同值），拉杆一动三类卡观感同步走。 */
+html:not(.dark):not(.no-frost) .space-frost .glass-v4 {
+  background-color: color-mix(in srgb, var(--tile-bg-final, rgb(255 255 255 / calc(0.82 * var(--tile-opacity, 1)))) calc(var(--space-card-mix, 52%) + 26%), transparent);
+}
+html.dark:not(.no-frost) .space-frost .glass-v4 {
+  background-color: color-mix(in srgb, var(--tile-bg-final, rgb(255 255 255 / calc(0.23 * var(--tile-opacity, 1)))) calc(var(--space-card-mix, 52%) + 26%), transparent);
+}
+html:not(.dark):not(.no-frost) .space-frost .glass-card {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(255 255 255 / var(--card-opacity, 0.66))) calc(var(--space-card-mix, 52%) + 30%), transparent);
+}
+html.dark:not(.no-frost) .space-frost .glass-card {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(30 27 23 / var(--card-opacity, 0.66))) calc(var(--space-card-mix, 52%) + 30%), transparent);
+}
+/* ══ 二五〇〇批·frost-lite：给"去盒子"编辑部排版页（碎碎念/时间线/问答/心情历正文流）的承托卡。
+   无壁纸时这个类是纯空操作（无任何样式）＝这些页平面排版观感零变化；空间线壁纸态下变成
+   一张带内边距的磨砂承托板，让正文不再直接躺在图上。材质与 page-card 同源、同拉杆。 */
+html:not(.no-frost) .space-frost .frost-lite {
+  border-radius: 1.1rem;
+  padding: 1.1rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(var(--space-card-blur-px, calc(var(--card-blur-px, calc(14px * var(--card-opacity, 1))) + 4px))) saturate(1.12);
+  backdrop-filter: blur(var(--space-card-blur-px, calc(var(--card-blur-px, calc(14px * var(--card-opacity, 1))) + 4px))) saturate(1.12);
+}
+html:not(.dark):not(.no-frost) .space-frost .frost-lite {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(255 255 255 / var(--card-opacity, 0.97))) var(--space-card-mix, 52%), transparent);
+}
+html.dark:not(.no-frost) .space-frost .frost-lite {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(43 43 48 / var(--card-opacity, 0.92))) calc(var(--space-card-mix, 52%) * 0.93), transparent);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ══ 三四七〇批·空间线39功能页「背景图全覆盖+磨砂全员入伙」补齐 ══
+   ① 壁纸让位：空间线壁纸在场（.space-frost 挂载）时，页面根的 v4 渐变平涂一律退场。
+   治的是每日规划/督促台/年度报告三页根挂 .v4-page-bg 把壁纸整张盖住（用户0813"做着做着
+   有的就漏了"的主犯）；按容器算而不按页名算＝未来新页自动享有。无壁纸不挂类=零字节变化；
+   no-frost 保命阀期间整块退位=回实底渐变，可读性优先。自带让位逻辑的空间主页（行内
+   backgroundImage:none）语义不变，本条只是把同一件事推广到全部详情页。 */
+html:not(.no-frost) .space-frost .v4-page-bg,
+html:not(.no-frost) .space-frost.v4-page-bg { background-image: none; }
+/* ② 自制玻璃卡收编：不少详情页手写了半透明卡（bg-white/45 一族 + backdrop-blur-sm≈4px），
+   模糊量与 page-card 车道（默认约22px）一对比就是"没做磨砂"。这里把车道内自带 backdrop-blur
+   的 article/section/div 的模糊统一升到「空间卡模糊」同一根拉杆；底色仍是各页自己的
+   （设计个性保留，半透明度本来就够）。div 排除 inset-0（整屏调光层不升，弹窗背后不糊成一团）；
+   button/span 小件不收（省 GPU，视觉上也无感）。portal 弹窗渲染在 body 下、不在 .space-frost
+   域内，天然不受影响。
+   ③ .space-glass=同车道的记名入伙口：半透明但没写 backdrop-blur 的大区块（记忆中心两块、
+   TA的房间内容板）手工挂它；无壁纸时零样式，挂了也不改布局（只加模糊，不动 padding/圆角）。 */
+html:not(.no-frost) .space-frost article[class*="backdrop-blur"],
+html:not(.no-frost) .space-frost section[class*="backdrop-blur"],
+html:not(.no-frost) .space-frost div[class*="backdrop-blur"]:not([class*="inset-0"]),
+html:not(.no-frost) .space-frost .space-glass {
+  -webkit-backdrop-filter: blur(var(--space-card-blur-px, calc(var(--card-blur-px, calc(14px * var(--card-opacity, 1))) + 4px))) saturate(1.12);
+  backdrop-filter: blur(var(--space-card-blur-px, calc(var(--card-blur-px, calc(14px * var(--card-opacity, 1))) + 4px))) saturate(1.12);
+}
+/* 手写详情卡此前只接了上面的“模糊”，自身 bg-white/45 等固定透明度仍不听主题滑杆，
+   因而同一页会出现 page-card 能调、旁边 section 完全不动。壁纸详情域里统一接入详情卡浓度；
+   只改卡片底面，文字/按钮 opacity 不动。portal 与全屏 inset 调光层继续排除。 */
+html:not(.dark):not(.no-frost) .space-frost :is(article, section, div)[class*="backdrop-blur"]:not([class*="inset-0"]) {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(255 255 255 / var(--card-opacity, 0.66))) var(--space-card-mix, 52%), transparent) !important;
+}
+html.dark:not(.no-frost) .space-frost :is(article, section, div)[class*="backdrop-blur"]:not([class*="inset-0"]) {
+  background-color: color-mix(in srgb, var(--card-bg-final, rgb(43 43 48 / var(--card-opacity, 0.66))) calc(var(--space-card-mix, 52%) * 0.93), transparent) !important;
+}
+
+/* ══ 三一三〇批·语音声纹条 ══
+   录音时聊天框上方的真实音量波动条（用户0813直令：要声纹反馈，不要文字旁白）。
+   32根竖条，录音期由 AnalyserNode 每~80ms推一根近期峰值向左滚动（JS直改height，
+   带90ms过渡）；转写期挂 .pgy-voicewave-busy 改跑CSS等待波。颜色走 currentColor：
+   录音=薄荷、转写=棕灰，相位变化不用一个字。
+   三六四〇批瘦身（用户0813 06:14「太丑了…只要声纹」）：胶囊容器整体拆除——
+   背景底面/描边/圆角/内衬/磨砂/阴影全摘，只留裸柱悬浮。
+   三七三〇批调音（用户0813 06:54「拉长一点、更细、饱和度别那么深；
+   白天别发浅、夜晚别太深」）：44根2px细柱；颜色撤出薄荷绿utility，
+   改这里的低饱和双色制；转写期整条降透明度示相位，柱色不再换色。
+   三九七〇批再调色（用户0813 08:27直令）：白天=浅灰半透明、
+   夜晚=浅白半透明。 */
+.pgy-voicewave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 32px;
+  color: rgba(168, 163, 155, 0.55);
+}
+html.dark .pgy-voicewave {
+  color: rgba(255, 255, 255, 0.6);
+}
+.pgy-voicewave i {
+  display: block;
+  width: 2px;
+  height: 12%;
+  border-radius: 1px;
+  background: currentColor;
+  transition: height 90ms ease;
+}
+.pgy-voicewave-busy {
+  opacity: 0.55;
+}
+.pgy-voicewave-busy i {
+  animation: pgy-voicewave-busy 1.05s ease-in-out infinite;
+}
+@keyframes pgy-voicewave-busy {
+  0%, 100% { height: 14%; }
+  50% { height: 64%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgy-voicewave-busy i { animation: none; height: 40%; }
+}
+
+/* 1111·按住说话浮层（微信/QQ 式）：中间声纹卡+计时，取消/转文字两个落点圆，手指移入高亮；
+   底部一行大字告诉用户「现在松开会怎样」。整层不接触点（麦克风键 setPointerCapture 独占手指）。 */
+.pgy-voicehold {
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  background: rgba(20, 16, 14, 0.42);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.pgy-voicehold-card {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 180px;
+  padding: 14px 18px 10px;
+  border-radius: 18px;
+  background: #95d5a8;
+  color: rgba(30, 48, 36, 0.85);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.pgy-voicehold-cancel .pgy-voicehold-card { background: #e8837a; color: rgba(255, 255, 255, 0.92); }
+.pgy-voicehold-text .pgy-voicehold-card { background: #f7f3ee; color: rgba(70, 56, 46, 0.85); }
+.pgy-voicehold-wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+}
+.pgy-voicehold-wave i {
+  display: block;
+  width: 2px;
+  height: 12%;
+  border-radius: 1px;
+  background: currentColor;
+  transition: height 90ms ease;
+}
+.pgy-voicehold-clock {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pgy-voicehold-target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.9);
+  transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+.pgy-voicehold-target b { font-size: 20px; font-weight: 600; line-height: 1; }
+.pgy-voicehold-target em {
+  position: absolute;
+  top: calc(100% + 6px);
+  font-style: normal;
+  font-size: 11px;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.85);
+}
+.pgy-voicehold-target.is-active {
+  transform: translate(-50%, -50%) scale(1.22);
+  background: #ffffff;
+  color: #3a2f28;
+}
+.pgy-voicehold-cancel .pgy-voicehold-target.is-active { color: #d9534a; }
+.pgy-voicehold-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 150px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.pgy-voicehold-hint strong { font-size: 16px; font-weight: 600; letter-spacing: 0.08em; }
+.pgy-voicehold-hint span { font-size: 11px; opacity: 0.75; }
+.chat-voice-hold-btn {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgy-voicehold-target, .pgy-voicehold-card { transition: none; }
+}
+
+/* ══ 六四六〇批·无极调色盘“玻璃跟随”最终合成车道 ══
+   生成器早已让 card/tile/input 等角色共用一枚色号，但旧页面又分别乘 23%、48%、
+   58%、78% 等隐藏系数；同一深海壁纸下就会被合成成蓝灰、橄榄、黑灰几种肉眼异色。
+   跟随开启时，五个主页面的普通玻璃只从 --color-glass-bg 取色：
+   - 页面大卡/漫游面板读“卡片透明度”；
+   - 首页与空间 App 框读“App框透明度”；
+   - 空间浓度仍以 52% 为中点独立调节；
+   - 聊天输入框读自己的透明度与模糊度。
+   只统一底面色源和去掉页面专属渐变，不选择 bubble-user / bubble-ai / bubble-frost，
+   所以玩家与角色气泡继续各用自己的两枚颜色。no-frost 保命阀仍拥有最高权限。 */
+html.palette-glass-follow:not(.no-frost) .app-frost-scope :is(
+  .page-card,
+  .stat-card,
+  .space-card,
+  .glass-card,
+  .roam-frost-heading,
+  .roam-frost-panel,
+  .roam-hero-card
+) {
+  background-color: color-mix(in srgb, var(--color-glass-bg, var(--color-card-bg)) var(--card-opacity-pct, 66%), transparent) !important;
+  background-image: none !important;
+}
+html.palette-glass-follow:not(.no-frost) .app-frost-scope .glass-v4 {
+  background-color: color-mix(in srgb, var(--color-glass-bg, var(--color-tile-bg)) var(--tile-opacity-pct, 68%), transparent) !important;
+  background-image: none !important;
+}
+/* themeMintPolish.css 在 index.css 之后加载，旧水镜曾单独给主页额度区/文件夹区再染一层
+   雾紫。跟随配色打开时必须由用户当前主色接管；这里用更精确选择器压住那两条后载 !important，
+   不影响关闭跟随时水镜主题原本的专属层次。 */
+html.palette-glass-follow.theme-pearl-water:not(.no-frost) .app-frost-scope :is(.home-quota-card, .home-widgets-grid) .glass-v4 {
+  background-color: color-mix(in srgb, var(--color-glass-bg, var(--color-tile-bg)) var(--tile-opacity-pct, 68%), transparent) !important;
+  background-image: none !important;
+}
+html.palette-glass-follow:not(.no-frost) .space-frost :is(.page-card, .stat-card, .space-card, .glass-card, .frost-lite),
+html.palette-glass-follow:not(.no-frost) .space-frost :is(article, section, div)[class*="backdrop-blur"]:not([class*="inset-0"]) {
+  background-color: color-mix(in srgb, var(--color-glass-bg, var(--color-card-bg)) var(--palette-space-card-opacity-pct, 66%), transparent) !important;
+  background-image: none !important;
+}
+html.palette-glass-follow:not(.no-frost) .space-frost .glass-v4 {
+  background-color: color-mix(in srgb, var(--color-glass-bg, var(--color-tile-bg)) var(--palette-space-tile-opacity-pct, 68%), transparent) !important;
+  background-image: none !important;
+}
+html.palette-glass-follow .chat-composer-editor,
+html.palette-glass-follow .chat-composer-action:not(.chat-sendbtn) {
+  background-color: color-mix(in srgb, var(--color-glass-bg, var(--color-chat-input-bg)) var(--chat-input-alpha-pct, 50%), transparent) !important;
+  background-image: none !important;
+}
+
+/* Top notices keep one glass material across themes; central dialogs use their own contract. */
+html body [data-top-notice-glass] {
+  height: 96px !important;
+  max-width: 24rem !important;
+  overflow-y: auto !important;
+  border-radius: 16px !important;
+}
+html body [data-top-notice-glass],
+html body [data-activity-dock-glass],
+html body .pgy-top-toast,
+html body .pgy-top-toast.pgy-top-toast--message-action,
+html body .chat-context-sheet.message-action-sheet {
+  background-color: rgba(255, 255, 255, 0.42) !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.15) !important;
+  backdrop-filter: blur(24px) saturate(1.15) !important;
+}
+html.dark body [data-top-notice-glass],
+html.dark body [data-activity-dock-glass],
+html.dark body .pgy-top-toast,
+html.dark body .pgy-top-toast.pgy-top-toast--message-action,
+html.dark body .chat-context-sheet.message-action-sheet {
+  background-color: rgba(23, 21, 18, 0.42) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+/* These small action surfaces keep the same material as the retained-message
+   notice even when large page surfaces have disabled their glass effects. */
+html.no-frost body .pgy-top-toast,
+html.no-frost body .chat-context-sheet.message-action-sheet {
+  -webkit-backdrop-filter: blur(24px) saturate(1.15) !important;
+  backdrop-filter: blur(24px) saturate(1.15) !important;
+}
+.role-activity-dock {
+  position: relative;
+  z-index: 0;
+  width: calc(100% - 32px);
+  margin: 0 auto -14px;
+  padding-bottom: 14px;
+  color: var(--color-brown, #514b46);
+}
+.dark .role-activity-dock { color: #f2ead9; }
+.role-activity-dock-surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid;
+  border-bottom: 0;
+  /* Match the composer's 1.7rem corner arc; the lower edge stays attached. */
+  border-radius: 1.7rem 1.7rem 0 0;
+}
+.role-activity-dock-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 18px;
+  font-size: 12px;
+  text-align: left;
+}
+.role-activity-dock-summary { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .7; }
+.role-activity-dock-count { flex-shrink: 0; font-size: 9px; opacity: .65; }
+.role-activity-notice-actions { display: flex; justify-content: flex-end; }
+.role-activity-notice-actions button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 4px 8px; font-size: 11px; opacity: .7; }
+html body [data-activity-dock-glass] { background-color: var(--activity-notice-surface, rgba(255,255,255,.46)) !important; }
+html.dark body [data-activity-dock-glass] { background-color: var(--activity-notice-surface, rgba(21,18,15,.46)) !important; }
+html.palette-glass-follow body [data-activity-dock-glass] { background-color: color-mix(in srgb, var(--color-glass-bg, var(--color-chat-input-bg)) clamp(36%, calc(var(--chat-input-alpha-pct, 50%) - 4%), 68%), transparent) !important; }
+.role-activity-dock-list { max-height: min(32dvh, 300px); overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
+.role-activity-dock-row + .role-activity-dock-row { border-top: 1px solid rgba(128,128,128,.15); }
+html body .role-activity-dock-row .role-activity-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 9px 5px; }
+.role-activity-dock-row .role-activity-title { min-height: 32px; }
+.role-activity-dock-row .role-activity-stop { min-width: 44px; min-height: 36px; }
+@media (max-width: 440px) {
+  .role-activity-dock-toggle { padding-inline: 16px; gap: 5px; }
+  .role-activity-dock-row .role-activity-count { display: none; }
+}
+
+/* Keep both actions and the quota visible on compact handsets. */
+html[data-ui-shell="classic_v1"] .chat-topbar > div:not([data-theme-bg-layer]):first-of-type,
+html[data-ui-shell="classic_v1"] .chat-topbar > .gap-2 {
+  min-width: 0;
+}
+.chat-topbar > .gap-2 > button:last-child { min-width: 0; }
+.chat-topbar > .gap-2 > button:last-child .font-serif {
+  display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.chat-topbar .chat-quota-pill > span { font-size: 9px; }
+@media (max-width: 374px) {
+  .chat-topbar { padding-inline: 10px; }
+  .chat-topbar > .gap-2 { gap: 4px; }
+  .chat-topbar > div:last-child { gap: 1px; }
+  .chat-topbar .chat-quota-pill { min-width: 0; max-width: 74px; }
+  .chat-topbar .chat-quota-pill > span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; }
+}

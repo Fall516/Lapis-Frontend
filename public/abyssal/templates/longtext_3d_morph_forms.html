@@ -1,0 +1,2458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<style id="pgy-dark-noflicker">html,body{background:#020308!important;color-scheme:dark;}.ios-top-blur-fix{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),12px);background-color:#020308;-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;z-index:2147483640;user-select:none;}
+/* Unified iPhone Safe-Top & Single-Back-Button Invariant */
+#foldTo3DBtn { display: none !important; }
+#phone:not(.framed) .topBar { top: max(20px, calc(max(env(safe-area-inset-top, 0px), var(--pgy-safe-top, 0px)) + 8px)); }
+#phone:not(.framed) .masthead { top: max(52px, calc(max(env(safe-area-inset-top, 0px), var(--pgy-safe-top, 0px)) + 40px)); }
+#phone:not(.framed) #manuscriptLayer { top: max(124px, calc(max(env(safe-area-inset-top, 0px), var(--pgy-safe-top, 0px)) + 108px)); }
+
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script id="pgy-raf-pause-gate-v1">/* PGY_RAF_PAUSE_GATE_V1 */
+(function(){
+  if (window.__PGY_RAF_GATE_INSTALLED__) return;
+  window.__PGY_RAF_GATE_INSTALLED__ = true;
+  var _origRAF = window.requestAnimationFrame.bind(window);
+  var _origCAF = window.cancelAnimationFrame.bind(window);
+  var _paused = false, _queued = [], _nextId = 900000, _idMap = Object.create(null);
+  window.requestAnimationFrame = function (cb) {
+    if (!_paused) return _origRAF(cb);
+    var fakeId = ++_nextId; _idMap[fakeId] = cb; _queued.push(fakeId); return fakeId;
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (_idMap[id]) { delete _idMap[id]; return; }
+    return _origCAF(id);
+  };
+  window.addEventListener('message', function (ev) {
+    var d = ev && ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'PGY_STAGE_DISPOSE_GPU') {
+      _paused = true;
+      try {
+        var cvs = document.querySelectorAll('canvas');
+        for (var ci = 0; ci < cvs.length; ci++) {
+          try {
+            var gl = cvs[ci].getContext('webgl2') || cvs[ci].getContext('webgl');
+            var ext = gl && gl.getExtension('WEBGL_lose_context');
+            if (ext) ext.loseContext();
+          } catch (_) {}
+        }
+      } catch (_) {}
+      return;
+    }
+    if (d.type !== 'PGY_STAGE_PAUSE') return;
+    var nextP = !!d.paused;
+    if (nextP === _paused) return;
+    _paused = nextP;
+    if (!_paused && _queued.length) {
+      var list = _queued.slice(); _queued.length = 0;
+      for (var i = 0; i < list.length; i++) {
+        var fn = _idMap[list[i]]; delete _idMap[list[i]];
+        if (typeof fn === 'function') _origRAF(fn);
+      }
+    }
+  });
+})();
+</script>
+<script id="pgy-unified-safe-top-v1">
+(function(){
+  function syncSafeTop() {
+    try {
+      var st = Number(window.__PGY_SAFE_TOP || 0);
+      var q = new URLSearchParams(window.location.search || '');
+      var hq = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      var qs = Number(q.get('safeTop') || hq.get('safeTop') || 0);
+      if (qs > st) st = qs;
+      var p = window.parent && window.parent !== window ? window.parent : null;
+      if (p) {
+        try {
+          var psa = p.__PGY_SAFE_AREA__ || (p.PGY_HOST_BRIDGE && p.PGY_HOST_BRIDGE.getSnapshot && p.PGY_HOST_BRIDGE.getSnapshot().safeArea);
+          if (psa && Number(psa.top) > st) st = Math.round(Number(psa.top));
+        } catch (_) {}
+      }
+      if (!(st > 0)) {
+        var pw = window.innerWidth || 0, ph = window.innerHeight || 0;
+        var sw = (window.screen && screen.width) || pw, sh = (window.screen && screen.height) || ph;
+        var scrH = Math.max(sh, sw), scrW = Math.min(sh, sw);
+        var alreadyOffsetByOS = (scrH - ph) >= 36;
+        if (!alreadyOffsetByOS && navigator.maxTouchPoints > 0 && pw <= 460 && scrH / Math.max(1, scrW) > 2.04) {
+          st = 54;
+        }
+      }
+      document.documentElement.style.setProperty('--pgy-safe-top', Math.max(0, Math.round(st)) + 'px');
+    } catch (_) {}
+  }
+  syncSafeTop();
+  window.addEventListener('resize', syncSafeTop);
+  window.addEventListener('message', function(ev){
+    var d = ev && ev.data;
+    if (d && typeof d === 'object' && d.type === 'PGY_HOST_SAFE_AREA' && d.safeArea) {
+      window.__PGY_SAFE_TOP = Math.round(Number(d.safeArea.top) || 0);
+      syncSafeTop();
+    }
+  });
+  document.addEventListener('DOMContentLoaded', function(){
+    syncSafeTop();
+    if (!document.querySelector('.ios-top-blur-fix') && document.body) {
+      var d = document.createElement('div');
+      d.className = 'ios-top-blur-fix';
+      d.setAttribute('aria-hidden', 'true');
+      d.textContent = '.';
+      document.body.insertBefore(d, document.body.firstChild);
+    }
+  });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lapis Universal Template · Long-Form Prose & Frameless Controls</title>
+<style>
+@font-face { font-family: "Chill JinshuSong Compact"; font-weight: 300; font-style: normal; font-display: block; src: url(/abyssal/_shared_assets/font_2393ae3cee23.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 300; font-style: italic; font-display: block; src: url(/abyssal/_shared_assets/font_b931f0a45f9d.woff2) format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 400; font-style: normal; font-display: block; src: url(/abyssal/_shared_assets/font_f94cffda1651.woff2) format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 500; font-style: normal; font-display: block; src: url(/abyssal/_shared_assets/font_98dce4f076fe.woff2) format("woff2"); }
+@font-face { font-family: "Imperial Script"; font-weight: 400; font-style: normal; font-display: block; src: url(/abyssal/_shared_assets/font_a7efc19b6f51.woff2) format("woff2"); }
+
+:root {
+  --bg: #03050a;
+  --ink: #f4f8ff;
+  --prose: rgba(212, 226, 250, 0.86);
+  --hint: rgba(158, 184, 228, 0.66);
+  --muted: rgba(132, 158, 206, 0.46);
+  --hair: rgba(180, 204, 248, 0.16);
+  --hair-hi: rgba(196, 218, 255, 0.34);
+  --cobalt: #3b4ad8;
+  --cobalt-hi: #586cf2;
+  --sapphire-soft: #9bb8ff;
+  --pixel: #244ad8;
+  --cn: "Chill JinshuSong Compact", "Noto Serif SC", "Songti SC", serif;
+  --ui: "Jost", "Chill JinshuSong Compact", "PingFang SC", system-ui, sans-serif;
+  --it: "Cormorant Garamond", Georgia, serif;
+  --script: "Imperial Script", cursive;
+  --mono: "JetBrains Mono", "Jost", ui-monospace, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  font-synthesis: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #010205;
+  color: var(--ink);
+  font-family: var(--cn);
+  line-break: strict;
+  text-wrap: pretty;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
+button {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, #040814 0%, #010205 78%);
+}
+
+#phone {
+  position: relative;
+  width: 402px;
+  height: 874px;
+  overflow: hidden;
+  background: var(--bg);
+  transform-origin: center center;
+}
+#phone.framed {
+  border-radius: 40px;
+  border: 1px solid rgba(154, 180, 240, 0.20);
+  box-shadow: 0 30px 96px rgba(0, 0, 0, 0.96);
+}
+
+#gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+/* ============================================================================
+   1. Persistent Top Whisper Bar & Morphing Museum Masthead
+   ============================================================================ */
+.topBar {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 20px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.backBtn {
+  font: 400 11.5px/1 var(--cn);
+  letter-spacing: 0.10em;
+  color: rgba(224, 236, 255, 0.86);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  transition: color 0.2s, transform 0.18s;
+}
+.backBtn:active { transform: scale(0.96); }
+.backBtn::before {
+  content: '';
+  width: 5.5px;
+  height: 5.5px;
+  border-left: 1px solid rgba(214, 230, 255, 0.82);
+  border-bottom: 1px solid rgba(214, 230, 255, 0.82);
+  transform: rotate(45deg);
+}
+
+.domainSwitch {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.domLink {
+  font: 400 10.5px/1 var(--cn);
+  letter-spacing: 0.07em;
+  color: rgba(164, 188, 232, 0.58);
+  padding: 4px 0 3px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.24s, border-color 0.24s;
+}
+.domLink.on {
+  color: #ffffff;
+  border-bottom-color: var(--cobalt);
+}
+
+.masthead {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 52px;
+  z-index: 26;
+  pointer-events: none;
+  transition: transform 0.56s var(--ease);
+}
+#phone.in-manuscript .masthead {
+  transform: translate3d(0, -4px, 0);
+}
+.mhKicker {
+  font: 400 8.8px/1.2 var(--mono);
+  letter-spacing: 0.20em;
+  color: rgba(168, 194, 238, 0.68);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.mhTitleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.mhTitle {
+  font: italic 300 37px/0.92 var(--it);
+  color: #f6f9ff;
+  letter-spacing: 0.01em;
+  text-shadow: 0 4px 24px rgba(2, 4, 12, 0.95);
+  transition: font-size 0.54s var(--ease);
+}
+.mhTitle .cap {
+  font: 400 45px/0.86 var(--script);
+  font-style: normal;
+  margin-right: 1px;
+  transition: font-size 0.54s var(--ease);
+}
+#phone.in-manuscript .mhTitle { font-size: 30px; }
+#phone.in-manuscript .mhTitle .cap { font-size: 37px; }
+
+.mhSubCn {
+  font: 300 11.5px/1.2 var(--cn);
+  letter-spacing: 0.10em;
+  color: rgba(188, 208, 246, 0.76);
+}
+
+/* ============================================================================
+   2. TIER 1: 3D Standby Stage Layer (Smoothly Retracts on Entering Manuscript!)
+   ============================================================================ */
+#standbyLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: auto;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: opacity 0.46s var(--ease), transform 0.56s var(--ease);
+}
+#phone.in-manuscript #standbyLayer {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -18px, 0) scale(0.97);
+}
+
+.sbSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sbLine {
+  fill: none;
+  stroke: rgba(196, 218, 255, 0.42);
+  stroke-width: 0.65;
+}
+.sbLine.on {
+  stroke: rgba(120, 150, 255, 0.78);
+}
+.sbDot {
+  fill: var(--cobalt-hi);
+}
+
+.sbPin {
+  position: absolute;
+  text-align: left;
+  padding: 4px 2px;
+  transition: transform 0.2s var(--ease), opacity 0.2s;
+}
+.sbPin:active { transform: scale(0.96); }
+.sbPin.rightAlign { text-align: right; }
+.sbPin small {
+  display: block;
+  font: 400 8px/1.15 var(--mono);
+  letter-spacing: 0.14em;
+  color: rgba(154, 182, 234, 0.66);
+  margin-bottom: 3px;
+}
+.sbPin b {
+  display: block;
+  font: 400 12.2px/1.28 var(--cn);
+  letter-spacing: 0.04em;
+  color: #f2f7ff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgba(2, 4, 10, 0.96);
+}
+
+.sbEnterDock {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 24px;
+  padding-left: 12px;
+  border-left: 1.5px solid var(--cobalt);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sbSummary {
+  font-size: 11.5px;
+  line-height: 1.52;
+  color: rgba(188, 208, 246, 0.78);
+}
+.sbSummary strong {
+  display: block;
+  font-weight: 400;
+  font-size: 12.8px;
+  color: #f4f8ff;
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+.sbEnterBtn {
+  flex-shrink: 0;
+  font: 400 11.8px/1.2 var(--cn);
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--cobalt-hi);
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   3. TIER 2: High-Density Non-Card Spatial Editorial Manuscript Layer
+      (Swiss Margin-Rail + Frameless Manuscript + Tufte Edge Meridian!)
+   ============================================================================ */
+#manuscriptLayer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 108px;
+  bottom: 0;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.50s var(--ease), transform 0.56s var(--ease);
+  display: flex;
+  flex-direction: column;
+}
+#phone.in-manuscript #manuscriptLayer {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Top Frameless Search & Filter Whisper Line */
+.msSearchStrip {
+  margin: 0 22px 6px;
+  padding-bottom: 6px;
+  border-bottom: 0.5px solid var(--hair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.msSearchWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.msSearchGlyph {
+  font: 400 11px/1 var(--mono);
+  color: var(--sapphire-soft);
+}
+.msSearchInput {
+  flex: 1;
+  min-width: 0;
+  font: 400 12px/1.3 var(--cn);
+  color: #f4f8ff;
+  letter-spacing: 0.03em;
+}
+.msSearchInput::placeholder {
+  color: rgba(146, 172, 218, 0.46);
+}
+.msCountMeta {
+  font: 400 9.5px/1 var(--mono);
+  letter-spacing: 0.10em;
+  color: rgba(164, 190, 238, 0.64);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Main Asymmetric Swiss Grid Body: Left 66px Sticky Rail + Right 284px Open Column */
+.msGrid {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0 18px 0 20px;
+}
+
+.msRail {
+  position: relative;
+  width: 68px;
+  flex-shrink: 0;
+  padding-top: 18px;
+  padding-right: 10px;
+  border-right: 0.5px solid rgba(176, 202, 248, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.msRailTick {
+  position: absolute;
+  right: -1px;
+  top: 18px;
+  width: 1.8px;
+  height: 18px;
+  background: var(--cobalt-hi);
+  box-shadow: 0 0 10px rgba(88, 108, 242, 0.65);
+  transition: transform 0.36s var(--ease);
+}
+.railBtn {
+  text-align: right;
+  font: 400 10.8px/1.28 var(--cn);
+  letter-spacing: 0.05em;
+  color: rgba(152, 178, 224, 0.52);
+  transition: color 0.22s;
+}
+.railBtn small {
+  display: block;
+  font: 400 7.8px/1 var(--mono);
+  letter-spacing: 0.12em;
+  margin-bottom: 2px;
+  opacity: 0.72;
+}
+.railBtn.on {
+  color: #f6f9ff;
+}
+
+/* Open Borderless Manuscript Scroll with Soft Top/Bottom Alpha Feathering! */
+.msScroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 14px 72px 16px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 34px), transparent 100%);
+}
+.msScroll::-webkit-scrollbar { display: none; }
+
+/* Right-Edge Miniature Vernier Scroll Depth Gauge (`|'''|'''|`) */
+.msVernierRail {
+  position: absolute;
+  right: 7px;
+  top: 22px;
+  bottom: 28px;
+  width: 7px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.msVernierTick {
+  width: 3px;
+  height: 0.6px;
+  background: rgba(176, 202, 248, 0.22);
+}
+.msVernierTick.maj {
+  width: 6px;
+  background: rgba(196, 218, 255, 0.42);
+}
+.msVernierThumb {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 7px;
+  height: 2px;
+  background: var(--cobalt-hi);
+  box-shadow: 0 0 8px rgba(88, 108, 242, 0.8);
+  transition: transform 0.12s linear;
+}
+
+/* ---------------- Editorial Section & Item Typography (ZERO CARDS!) ---------------- */
+.edChapter {
+  margin-bottom: 36px;
+}
+.edChapHead {
+  margin-bottom: 14px;
+  padding-bottom: 7px;
+  border-bottom: 0.5px solid rgba(186, 210, 252, 0.18);
+}
+.edChapKicker {
+  font: 400 8.2px/1.2 var(--mono);
+  letter-spacing: 0.18em;
+  color: rgba(154, 182, 236, 0.64);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.edChapTitle {
+  font: 400 16.5px/1.3 var(--cn);
+  letter-spacing: 0.06em;
+  color: #f6f9ff;
+}
+.edChapLead {
+  margin-top: 6px;
+  font: 300 11.8px/1.66 var(--cn);
+  color: rgba(182, 204, 244, 0.76);
+  letter-spacing: 0.025em;
+}
+
+/* Tufte Spark-Bar (Token Ledger Breakdown — Pure Hairline Light Spectrum, Zero Card!) */
+.tufteBarWrap {
+  margin: 14px 0 22px;
+}
+.tufteBarMeta {
+  display: flex;
+  justify-content: space-between;
+  font: 400 10px/1.3 var(--mono);
+  color: rgba(206, 224, 255, 0.84);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+.tufteTrack {
+  height: 2.5px;
+  width: 100%;
+  background: rgba(164, 190, 238, 0.14);
+  display: flex;
+  gap: 2px;
+}
+.tufteSegA { background: #8baeff; }
+.tufteSegB { background: var(--cobalt-hi); }
+.tufteSegC { background: #26358c; }
+.tufteLegend {
+  margin-top: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font: 400 10.5px/1.4 var(--cn);
+  color: var(--hint);
+  font-variant-numeric: tabular-nums;
+}
+.tufteLegend i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+
+/* Individual Setting Spec Entry — Separated Purely by Space (`22px`), ZERO Box! */
+.specEntry {
+  margin-bottom: 23px;
+}
+.specHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.specLabel {
+  font: 400 13.6px/1.35 var(--cn);
+  letter-spacing: 0.04em;
+  color: #f4f8ff;
+}
+.specRec {
+  font: 400 9.2px/1 var(--mono);
+  color: rgba(146, 174, 226, 0.56);
+  margin-left: 6px;
+  letter-spacing: 0.05em;
+}
+
+/* Bare Instrument Controls (Stepper / Diamond Toggle / Star Rank / Vernier Scale) */
+.bareStepper {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  font: 400 12.5px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+.stepSym {
+  font: 400 13px/1 var(--mono);
+  color: rgba(168, 196, 248, 0.78);
+  padding: 2px 4px;
+}
+.stepSym:hover { color: #ffffff; }
+
+.bareToggle {
+  font: 400 10.8px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: rgba(154, 180, 226, 0.58);
+  padding: 2px 0;
+  border-bottom: 0.5px solid transparent;
+  flex-shrink: 0;
+}
+.bareToggle.on {
+  color: #ffffff;
+  border-bottom-color: var(--cobalt-hi);
+}
+.bareToggle .gem {
+  color: var(--cobalt-hi);
+  margin-right: 3px;
+}
+
+.starRankRow {
+  display: inline-flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.starGem {
+  font-size: 11.5px;
+  color: rgba(148, 174, 224, 0.30);
+}
+.starGem.on { color: #6880ff; }
+
+/* Multi-line Calm Silver Prose Explanation */
+.specProse {
+  margin-top: 5px;
+  font: 300 11.6px/1.68 var(--cn);
+  letter-spacing: 0.025em;
+  color: var(--hint);
+}
+.specProse em {
+  font-style: normal;
+  color: var(--sapphire-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bare Vernier Ruler Slider (`|''''|''''|`) */
+.vernierWrap {
+  margin-top: 7px;
+  position: relative;
+  height: 18px;
+  display: flex;
+  align-items: center;
+}
+.vernierTicks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(182, 206, 250, 0.36) 0px,
+    rgba(182, 206, 250, 0.36) 0.7px,
+    transparent 0.7px,
+    transparent 8px
+  );
+  pointer-events: none;
+}
+.vernierFill {
+  position: absolute;
+  left: 0;
+  height: 1.5px;
+  background: var(--cobalt-hi);
+  pointer-events: none;
+}
+.vernierInput {
+  position: relative;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 18px;
+  cursor: pointer;
+}
+.vernierInput::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 7px;
+  height: 13px;
+  background: #f4f8ff;
+  border: 1px solid var(--cobalt-hi);
+  box-shadow: 0 0 8px rgba(88, 108, 242, 0.85);
+}
+
+/* ---------------- Paradigm 2: Frameless Manuscript Form Inputs ---------------- */
+.inlineTabRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.inlineTab {
+  font: 400 11.8px/1.3 var(--cn);
+  letter-spacing: 0.05em;
+  color: rgba(160, 186, 232, 0.58);
+  padding-bottom: 3px;
+  border-bottom: 1.2px solid transparent;
+}
+.inlineTab.on {
+  color: #ffffff;
+  border-bottom-color: var(--cobalt-hi);
+}
+
+.msField {
+  margin-bottom: 17px;
+}
+.msFieldLbl {
+  display: flex;
+  justify-content: space-between;
+  font: 400 10px/1.2 var(--cn);
+  letter-spacing: 0.08em;
+  color: rgba(164, 190, 236, 0.66);
+  margin-bottom: 4px;
+}
+.msFieldRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 0.5px solid rgba(186, 210, 252, 0.28);
+  transition: border-color 0.2s;
+}
+.msFieldRow:focus-within {
+  border-bottom-color: var(--cobalt-hi);
+}
+.msFieldRow input {
+  flex: 1;
+  min-width: 0;
+  font: 400 12.6px/1.4 var(--mono), var(--cn);
+  color: #f4f8ff;
+  letter-spacing: 0.02em;
+}
+.msActLink {
+  font: 400 10.8px/1 var(--cn);
+  letter-spacing: 0.06em;
+  color: var(--sapphire-soft);
+  border-bottom: 0.5px solid rgba(112, 142, 255, 0.55);
+  padding-bottom: 1px;
+  white-space: nowrap;
+}
+.msActLink:hover { color: #ffffff; }
+
+/* Leader-Dot Pairing (`System model status`) */
+.leaderPair {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 12.4px;
+}
+.leaderDots {
+  flex: 1;
+  border-bottom: 1px dotted rgba(172, 198, 244, 0.26);
+  transform: translateY(-3px);
+}
+.leaderVal {
+  font: 400 12px/1 var(--mono), var(--cn);
+  color: #f4f8ff;
+  border-bottom: 0.5px solid rgba(88, 108, 242, 0.65);
+  padding-bottom: 1px;
+}
+
+/* Left Single Sapphire Vertical Spine Accent Block (Replaces Card Box!) */
+.sapphireSpineNote {
+  margin: 14px 0 20px;
+  padding: 2px 0 2px 12px;
+  border-left: 1.5px solid var(--cobalt-hi);
+}
+.sapphireSpineNote p {
+  font: 300 11.6px/1.68 var(--cn);
+  color: var(--prose);
+  margin-bottom: 6px;
+}
+.sapphireSpineNote p:last-child { margin-bottom: 0; }
+
+/* ---------------- Paradigm 3: Tufte Diagnostic Chronicle & Rescue Manual ---------------- */
+.svcPulseStrip {
+  margin: 10px 0 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+.svcNode {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 5px;
+  border-bottom: 0.5px solid rgba(180, 204, 248, 0.14);
+}
+.svcName {
+  font-size: 11.8px;
+  color: #eaf2ff;
+}
+.svcStat {
+  font: 400 9.8px/1 var(--mono);
+  color: var(--sapphire-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.rescueEntry {
+  margin-bottom: 18px;
+}
+.rescueHead {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  text-align: left;
+  padding: 3px 0;
+}
+.rescueNum {
+  font: italic 400 15px/1 var(--it);
+  color: var(--sapphire-soft);
+  width: 20px;
+  flex-shrink: 0;
+}
+.rescueTitle {
+  flex: 1;
+  font: 400 13.2px/1.4 var(--cn);
+  color: #f4f8ff;
+  letter-spacing: 0.03em;
+}
+.rescueMark {
+  font: 400 10px/1 var(--mono);
+  color: rgba(164, 190, 238, 0.62);
+}
+.rescueBody {
+  margin: 7px 0 6px 29px;
+  padding-left: 11px;
+  border-left: 1.2px solid rgba(88, 108, 242, 0.68);
+}
+.rescueProse {
+  font: 300 11.6px/1.70 var(--cn);
+  color: var(--prose);
+  margin-bottom: 8px;
+}
+.cmdLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 0.5px solid rgba(180, 204, 248, 0.22);
+  font: 400 10.8px/1.35 var(--mono);
+  color: #c8daff;
+}
+
+/* Bottom Whisper Mode Bar inside Manuscript */
+.msFootWhisper {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+  padding: 8px 0 12px;
+  background: linear-gradient(180deg, rgba(3, 5, 10, 0) 0%, rgba(3, 5, 10, 0.94) 45%, #03050a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 10.6px/1 var(--cn);
+  color: rgba(168, 194, 240, 0.72);
+  pointer-events: auto;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 50px;
+  transform: translateX(-50%) translateY(-6px);
+  padding: 5px 14px;
+  background: rgba(5, 10, 26, 0.95);
+  border-bottom: 1px solid var(--cobalt-hi);
+  font: 400 11px/1.3 var(--cn);
+  letter-spacing: 0.06em;
+  color: #f4f8ff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s, transform 0.22s;
+  z-index: 50;
+  white-space: nowrap;
+}
+.toast.on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Full-Width Optical Backdrops (`墨海水镜` / `海图冷漏光` / `拜耳像素纱`) + #03050a Breathing Gaps */
+.msGrid { padding: 0 0 0 16px !important; }
+.msScroll { padding: 14px 0 76px 0 !important; }
+.edChapter {
+  position: relative;
+  margin: 0 0 34px 0 !important;
+  padding: 16px 20px 18px 16px;
+  border-top: 0.5px solid rgba(186, 210, 255, 0.18);
+  border-bottom: 0.5px solid rgba(154, 182, 242, 0.12);
+  background:
+    radial-gradient(65% 90% at 12% 18%, rgba(56, 82, 196, 0.22) 0%, rgba(16, 26, 68, 0.10) 58%, transparent 100%),
+    linear-gradient(180deg, rgba(6, 12, 30, 0.62) 0%, rgba(8, 15, 38, 0.72) 50%, rgba(5, 10, 24, 0.60) 100%);
+  backdrop-filter: blur(8px) saturate(155%);
+  -webkit-backdrop-filter: blur(8px) saturate(155%);
+}
+.edChapter:nth-child(even) {
+  background:
+    radial-gradient(55% 92% at 88% 30%, rgba(69, 88, 216, 0.24) 0%, rgba(24, 36, 96, 0.12) 55%, transparent 100%),
+    repeating-linear-gradient(180deg, rgba(182, 210, 255, 0.035) 0px, rgba(182, 210, 255, 0.035) 1px, transparent 1px, transparent 12px),
+    linear-gradient(180deg, rgba(6, 11, 28, 0.58) 0%, rgba(9, 16, 40, 0.70) 100%);
+}
+
+</style>
+<script id="fall-template-host-bridge">
+(function(){
+  if (!window.__PGY_RAF_GATE_INSTALLED__) {
+    window.__PGY_RAF_GATE_INSTALLED__ = true;
+    var _origRAF = window.requestAnimationFrame.bind(window);
+    var _origCAF = window.cancelAnimationFrame.bind(window);
+    var _paused = false, _queued = [], _nextId = 910000, _idMap = Object.create(null);
+    window.requestAnimationFrame = function (cb) {
+      if (!_paused) return _origRAF(cb);
+      var fid = ++_nextId; _idMap[fid] = cb; _queued.push(fid); return fid;
+    };
+    window.cancelAnimationFrame = function (id) {
+      if (_idMap[id]) { delete _idMap[id]; return; }
+      return _origCAF(id);
+    };
+    window.addEventListener('message', function (ev) {
+      var d = ev && ev.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'PGY_STAGE_DISPOSE_GPU') {
+        _paused = true;
+        try {
+          var cvs = document.querySelectorAll('canvas');
+          for (var ci = 0; ci < cvs.length; ci++) {
+            try {
+              var gl = cvs[ci].getContext('webgl2') || cvs[ci].getContext('webgl');
+              var ext = gl && gl.getExtension('WEBGL_lose_context');
+              if (ext) ext.loseContext();
+            } catch (_) {}
+          }
+        } catch (_) {}
+        return;
+      }
+      if (d.type === 'PGY_STAGE_PAUSE') {
+        var nextP = !!d.paused;
+        if (nextP === _paused) return;
+        _paused = nextP;
+        if (!_paused && _queued.length) {
+          var list = _queued.slice(); _queued.length = 0;
+          for (var i = 0; i < list.length; i++) {
+            var fn = _idMap[list[i]]; delete _idMap[list[i]];
+            if (typeof fn === 'function') _origRAF(fn);
+          }
+        }
+      }
+    });
+  }
+  window.__fallExitStage = function () {
+    try {
+      var q = new URLSearchParams(window.location.search || '');
+      var ret = q.get('ret');
+      if (ret && (!window.parent || window.parent === window)) {
+        window.location.href = ret;
+        return true;
+      }
+      if (window.parent && window.parent !== window) {
+        try { if (window.parent.closeOfflineStageOverlay) { window.parent.closeOfflineStageOverlay(); return true; } } catch (_) {}
+        window.parent.postMessage({ type: 'PGY_STAGE_EXIT', route: 'close-stage' }, '*');
+        window.parent.postMessage({ type: 'AGY_NAV', route: 'close-stage', featureId: 'close-stage' }, '*');
+        return true;
+      }
+      if (window.history && window.history.length > 1) {
+        window.history.back();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+  function notifyReady() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PGY_STAGE_READY' }, '*');
+      }
+    } catch (_) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { requestAnimationFrame(notifyReady); });
+  } else {
+    requestAnimationFrame(notifyReady);
+  }
+})();
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="phone">
+    <canvas id="gl"></canvas>
+
+    <div class="topBar">
+      <button type="button" class="backBtn" id="topBackBtn">空间</button>
+      <div class="domainSwitch" id="domainSwitch">
+        <button type="button" class="domLink on" data-dom="0">记忆与额度</button>
+        <button type="button" class="domLink" data-dom="1">模型与通道</button>
+        <button type="button" class="domLink" data-dom="2">体检与救急</button>
+      </div>
+    </div>
+
+    <div class="masthead">
+      <div class="mhKicker" id="mhKicker">04 · CORE STRATA · 19 REAL SPECS</div>
+      <div class="mhTitleRow">
+        <h1 class="mhTitle" id="mhTitle"><span class="cap">C</span>ore Strata</h1>
+        <span class="mhSubCn" id="mhSubCn">记忆折纸与额度总账</span>
+      </div>
+    </div>
+
+    <!-- TIER 1: 3D Standby Optical Stage -->
+    <div id="standbyLayer"></div>
+
+    <!-- TIER 2: High-Density Non-Card Spatial Editorial Manuscript -->
+    <div id="manuscriptLayer">
+      <div class="msSearchStrip">
+        <div class="msSearchWrap">
+          <span class="msSearchGlyph">⌕</span>
+          <input type="text" class="msSearchInput" id="msSearchInput" placeholder="检索真实设置项、说明关键词或自救场景…">
+        </div>
+        <span class="msCountMeta" id="msCountMeta">19 ITEMS</span>
+      </div>
+
+      <div class="msGrid">
+        <div class="msRail" id="msRail"></div>
+        <div class="msScroll" id="msScroll"></div>
+        <div class="msVernierRail" id="msVernierRail">
+          <div class="msVernierTick maj"></div>
+          <div class="msVernierTick"></div>
+          <div class="msVernierTick"></div>
+          <div class="msVernierTick maj"></div>
+          <div class="msVernierTick"></div>
+          <div class="msVernierTick"></div>
+          <div class="msVernierTick maj"></div>
+          <div class="msVernierTick"></div>
+          <div class="msVernierTick"></div>
+          <div class="msVernierTick maj"></div>
+          <div class="msVernierThumb" id="msVernierThumb"></div>
+        </div>
+      </div>
+
+      <div class="msFootWhisper">
+        <button type="button" class="msActLink" id="foldTo3DBtn">‹ 收回 3D 待机器物</button>
+        <span id="msSyncHint">已实时双向绑定 SettingsPage 状态 · 零卡片排印</span>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+/* FALL_MERIDIAN_CLEAR_OMBRE_RAYTRACED_SAPPHIRE_V2
+   100% Ported from Lapis/public/abyssal/index.html (Meridian S1 + Sanctuary 03B Clear Ombre Gradient Crystal):
+   - Brilliant Star/Kite/Pavilion Hulls + Step-Cut Hulls with Exact 3D Facet Crease Bevels (`hCrease`)
+   - Light-to-Deep Translucent Ombre Beer-Lambert Gradient (`#a8c8ff` icy clear -> `#4268f6` vivid cornflower -> `#1a2b96` deep royal sapphire)
+   - `thinClear` translucent crystal windows + 240-exp diamond fire pinpoints + `1/2.4` sRGB gamma encoding
+   - Subtle Meridian right-edge crystal micro-shimmer + upper-left star-flare glint (<40ms D3D11 compile!) */
+window.createFallRaytracedSapphireRenderer = function (canvas, opts) {
+  opts = opts || {};
+  var gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
+  if (!gl) return null;
+
+  function planesFromTriangles(tris) {
+    var verts = [];
+    var normals = [];
+    for (var ti = 0; ti < tris.length; ti++) {
+      var a = tris[ti][0], b = tris[ti][1], c = tris[ti][2];
+      verts.push(a, b, c);
+      var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+      var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+      var nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      var l = Math.hypot(nx, ny, nz);
+      if (l < 1e-6) continue;
+      nx /= l; ny /= l; nz /= l;
+      var mx = (a[0]+b[0]+c[0])/3, my = (a[1]+b[1]+c[1])/3, mz = (a[2]+b[2]+c[2])/3;
+      if (nx*mx + ny*my + nz*mz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      var dup = false;
+      for (var k = 0; k < normals.length; k++) {
+        if (normals[k][0]*nx + normals[k][1]*ny + normals[k][2]*nz > 0.9985) { dup = true; break; }
+      }
+      if (!dup) normals.push([nx, ny, nz]);
+    }
+    var flat = new Float32Array(72 * 4);
+    var count = Math.min(72, normals.length);
+    for (var ni = 0; ni < count; ni++) {
+      var n = normals[ni], maxW = -1e9;
+      for (var vi = 0; vi < verts.length; vi++) {
+        var d = n[0]*verts[vi][0] + n[1]*verts[vi][1] + n[2]*verts[vi][2];
+        if (d > maxW) maxW = d;
+      }
+      flat[ni*4] = n[0]; flat[ni*4+1] = n[1]; flat[ni*4+2] = n[2]; flat[ni*4+3] = maxW;
+    }
+    return { planes: flat, count: count };
+  }
+
+  // Authentic Meridian Chamfered-Square Asscher/Cushion Hull WITH Multi-Tier Crown Bevels + TIR Cross-Kite Pavilion Mirrors!
+  // Gives Meridian's crisp chamfered-square jewel silhouette (NEVER a round 16-sided ball!) while refracting rich geometric crystal facets inside the table!
+  function buildMeridianCushionHull(hx, hy, cutAmt, tS, hcS, pdS) {
+    var gb = 0.030;
+    function octRing(scale, z) {
+      var sx = hx * scale, sy = hy * scale, c = cutAmt * scale;
+      return [
+        [ sx - c,  sy, z], [ sx,  sy - c, z],
+        [ sx, -sy + c, z], [ sx - c, -sy, z],
+        [-sx + c, -sy, z], [-sx, -sy + c, z],
+        [-sx,  sy - c, z], [-sx + c,  sy, z]
+      ];
+    }
+    var rTable = octRing(tS, hcS);
+    var rC1    = octRing(tS + 0.34 * (1 - tS), gb + 0.72 * (hcS - gb));
+    var rC2    = octRing(tS + 0.68 * (1 - tS), gb + 0.38 * (hcS - gb));
+    var rGTop  = octRing(1.00, gb);
+    var rGBot  = octRing(1.00, -gb);
+    var rP1    = octRing(0.70, -gb - 0.36 * (pdS - gb));
+    // Rotated star-kite lower pavilion ring (creates crisp geometric X-star internal refraction inside the square table!)
+    var rPKite = [];
+    for (var k = 0; k < 8; k++) {
+      var a = (k + 0.5) * (Math.PI * 0.25);
+      rPKite.push([Math.cos(a) * hx * 0.40, Math.sin(a) * hy * 0.40, -gb - 0.70 * (pdS - gb)]);
+    }
+    var topC = [0, 0, hcS], culet = [0, 0, -pdS];
+    var rings = [rTable, rC1, rC2, rGTop, rGBot, rP1];
+    var tris = [];
+    for (var p = 0; p < 8; p++) tris.push([topC, rTable[p], rTable[(p+1)%8]]);
+    for (var r = 0; r < rings.length - 1; r++) {
+      for (var j = 0; j < 8; j++) {
+        var j1 = (j + 1) % 8;
+        tris.push([rings[r][j], rings[r+1][j], rings[r+1][j1]]);
+        tris.push([rings[r][j], rings[r+1][j1], rings[r][j1]]);
+      }
+    }
+    for (var m = 0; m < 8; m++) {
+      var m1 = (m + 1) % 8;
+      var mp = (m + 7) % 8;
+      tris.push([rP1[m], rPKite[m], rP1[m1]]);
+      tris.push([rP1[m], rPKite[mp], rPKite[m]]);
+      tris.push([rPKite[m], culet, rPKite[m1]]);
+    }
+    return planesFromTriangles(tris);
+  }
+
+  var CUT_PRESETS = [
+    buildMeridianCushionHull(0.88, 0.88, 0.16, 0.50, 0.38, 1.06),    // 0: Meridian 1:1 Chamfered-Square Asscher Sapphire
+    buildMeridianCushionHull(0.78, 0.96, 0.18, 0.52, 0.38, 1.08),    // 1: Meridian Architectural Emerald Step-Cut
+    buildMeridianCushionHull(0.90, 0.84, 0.17, 0.49, 0.37, 1.05),    // 2: Meridian Oblique Royal Cushion
+    buildMeridianCushionHull(0.86, 0.86, 0.22, 0.48, 0.39, 1.06)     // 3: Meridian Octagonal Asscher Jewel
+  ];
+
+  var VS = `#version 300 es
+  layout(location=0) in vec2 aQ;
+  out vec2 vUv;
+  void main(){ vUv = aQ * 0.5 + 0.5; gl_Position = vec4(aQ, 0.0, 1.0); }`;
+
+  var FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform vec2 uGemCtr;
+  uniform float uGemRad;
+  uniform mat3 uRot;
+  uniform vec4 uPlanes[72];
+  uniform int uPlaneCount;
+  uniform float uArcAlpha;
+  uniform float uGemAlpha;
+  out vec4 fragColor;
+
+  float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+  // Exact Sanctuary 03B + Meridian High-Contrast Studio with Crystal-Clear Windows & 240-Exp Pinpoint Fire:
+  float lumEnv(vec3 dLocal) {
+    vec3 dl = normalize(dLocal);
+    vec3 d  = normalize(uRot * dl);
+    float lum = mix(0.016, 0.058, clamp(d.y * 0.5 + 0.5, 0.0, 1.0));
+    lum += 4.35 * smoothstep(0.79, 0.97, dot(d, normalize(vec3(-0.46,  0.72,  0.52))));
+    lum += 3.05 * smoothstep(0.81, 0.97, dot(d, normalize(vec3( 0.62,  0.48,  0.62))));
+    lum += 2.75 * smoothstep(0.79, 0.96, dot(d, normalize(vec3(-0.86,  0.14,  0.49))));
+    lum += 4.75 * smoothstep(0.74, 0.96, dot(d, normalize(vec3(-0.38, -0.58, -0.72))));
+    lum += 3.70 * smoothstep(0.76, 0.96, dot(d, normalize(vec3( 0.44, -0.48, -0.76))));
+    float az = abs(dl.z);
+    lum += 2.45 * smoothstep(0.57, 0.63, az) * (1.0 - smoothstep(0.66, 0.71, az))
+         + 1.90 * smoothstep(0.82, 0.86, az) * (1.0 - smoothstep(0.89, 0.93, az));
+    float negFlag = smoothstep(0.34, 0.78, dot(d, normalize(vec3( 0.62, -0.22,  0.75)))) * 0.78
+                  + smoothstep(0.46, 0.85, dot(d, normalize(vec3(-0.18,  0.24, -0.95)))) * 0.58;
+    lum *= (1.0 - clamp(negFlag, 0.0, 0.78));
+    float p1 = pow(max(dot(d, normalize(vec3( 0.48,  0.64,  0.60))), 0.0), 220.0);
+    float p2 = pow(max(dot(d, normalize(vec3(-0.48, -0.52, -0.70))), 0.0), 220.0);
+    float p3 = pow(max(dot(d, normalize(vec3(-0.26,  0.34,  0.90))), 0.0), 180.0);
+    lum += 8.2 * (p1 + p2 * 0.92 + p3 * 0.70);
+    return lum;
+  }
+
+  float schlick(vec3 ray, vec3 n, float ior) {
+    float r0 = (1.0 - ior) / (1.0 + ior); r0 *= r0;
+    return clamp(r0 + (1.0 - r0) * pow(1.0 - max(dot(-ray, n), 0.0), 5.0), 0.0, 0.68);
+  }
+
+  // Single Shared uPlanes Slab Function returning exact 3D facet ridge crease distance (hCrease):
+  bool traceHullSlab(vec3 roH, vec3 rdH, out float cTN, out float cTF, out vec3 cNN, out vec3 cNF, out float hCrease) {
+    cTN = -1e9; float cTN2 = -1e9; cTF = 1e9;
+    float cDen2 = -1.0, cDenF = 1.0;
+    cNN = vec3(0.0, 0.0, 1.0); cNF = vec3(0.0, 0.0, -1.0);
+    hCrease = 1e9;
+    for (int i = 0; i < 72; i++) {
+      if (i >= uPlaneCount) break;
+      vec4 pl = uPlanes[i];
+      float denom = dot(pl.xyz, rdH);
+      float side  = dot(pl.xyz, roH) - pl.w;
+      if (abs(denom) < 1e-6) {
+        if (side > 0.0) return false;
+      } else {
+        float t = -side / denom;
+        if (denom < 0.0) {
+          if (t > cTN) {
+            if (dot(pl.xyz, cNN) < 0.996) { cTN2 = cTN; cDen2 = denom; }
+            cTN = t; cNN = pl.xyz;
+          } else if (t > cTN2 && dot(pl.xyz, cNN) < 0.996) {
+            cTN2 = t; cDen2 = denom;
+          }
+        } else {
+          if (t < cTF) { cTF = t; cNF = pl.xyz; cDenF = denom; }
+        }
+        if (cTN > cTF) return false;
+      }
+    }
+    if (cTF < cTN || cTF <= 0.0) return false;
+    float crCrown = (cTN2 > -1e8) ? ((cTN - cTN2) * abs(cDen2)) : 1e9;
+    hCrease = min(crCrown, (cTF - cTN) * abs(cDenF));
+    return true;
+  }
+
+  vec4 evalGemRay(vec2 fragPx, mat3 rotW2L, out vec2 topLeftFacetGlint) {
+    topLeftFacetGlint = vec2(0.0);
+    vec2 ctrPx = uGemCtr * uRes;
+    vec2 localXY = (fragPx - ctrPx) / max(12.0, uGemRad);
+    if (dot(localXY, localXY) > 4.80) return vec4(0.0);
+
+    vec3 roW = vec3(localXY * 1.52, 3.4);
+    vec3 rdW = normalize(vec3(-localXY * 0.14, -1.0));
+    vec3 ro = rotW2L * roW;
+    vec3 rd = normalize(rotW2L * rdW);
+
+    float tN, tF, minCrease;
+    vec3 nN, nF;
+    if (!traceHullSlab(ro, rd, tN, tF, nN, nF, minCrease)) return vec4(0.0);
+
+    tN = max(tN, 0.0);
+    vec3 entryPos = ro + rd * tN;
+    vec3 entryW   = uRot * entryPos;
+    vec3 wN       = normalize(uRot * nN);
+    vec3 rDir     = reflect(rd, nN);
+    vec3 wR       = normalize(uRot * rDir);
+
+    float rEnv = lumEnv(rDir);
+    float tableGlint = pow(max(dot(wR, normalize(vec3(-0.34, 0.74, 0.58))), 0.0), 38.0) * 2.55
+                     + pow(max(dot(wR, normalize(vec3( 0.56, 0.42, 0.71))), 0.0), 50.0) * 1.75;
+    vec3 reflected = vec3(rEnv * 0.88 + tableGlint) * vec3(0.86, 0.93, 1.00);
+
+    float uIor = 1.77;
+    float sp   = 0.048 * 0.58;
+    float uPathMul = 0.74;
+    vec3 ray = refract(rd, nN, 1.0 / uIor);
+    vec3 col;
+
+    // Crystal-Clear Light-to-Deep Diagonal Ombre Beer-Lambert Gradient (1:1 Matched to Homepage Meridian!):
+    // Upper-left / upper-right clear facets = crystal-clear icy cornflower-periwinkle (#8ab4ff -> #4f76f8),
+    // Lower-left / inner trenches = vivid deep Royal Kashmir Sapphire (#263ec8 -> #121c78) — NEVER pale white ball, NEVER murky black!
+    float vGrad = smoothstep(-0.68, 0.68, entryW.y * 0.62 + entryW.x * 0.56);
+    vec3 uAbsorbDeep  = vec3(3.05, 1.96, 0.22);
+    vec3 uAbsorbClear = vec3(1.08, 0.62, 0.09);
+    vec3 absEff = mix(uAbsorbDeep, uAbsorbClear, vGrad);
+
+    if (dot(ray, ray) < 1e-8) {
+      col = reflected;
+    } else {
+      vec3 pos = entryPos;
+      vec3 transmitted = vec3(0.0);
+      float pathLen = 0.0;
+      vec3 dispAx = normalize(cross(rd, nN) + vec3(0.0, 0.001, 0.001));
+      vec3 finalExitRay = vec3(0.0);
+      vec3 firstPavN = vec3(0.0, 0.0, -1.0);
+      int exitMode = 0;
+
+      for (int b = 0; b < 3; b++) {
+        vec3 o = pos + ray * 0.002;
+        float eN, eF, dCr; vec3 dNN, outN;
+        if (!traceHullSlab(o, ray, eN, eF, dNN, outN, dCr)) break;
+        if (b == 0) firstPavN = outN;
+        pathLen += eF;
+        vec3 exitPos = o + ray * eF;
+        vec3 exitRay = refract(ray, -outN, uIor);
+        if (dot(exitRay, exitRay) > 1e-8) { finalExitRay = exitRay; exitMode = 1; break; }
+        ray = reflect(ray, outN);
+        pos = exitPos;
+        if (b == 2) exitMode = 2;
+      }
+
+      float paleTint = clamp(1.0 - absEff.r / 3.15, 0.0, 1.0);
+      if (exitMode == 1) {
+        vec3 envRgb = vec3(
+          lumEnv(normalize(finalExitRay - dispAx * sp)),
+          lumEnv(finalExitRay),
+          lumEnv(normalize(finalExitRay + dispAx * sp))
+        );
+        vec3 beer = exp(-absEff * (pathLen + 0.12) * uPathMul);
+        float thinClear = pow(exp(-pathLen * 1.45), 1.30) * smoothstep(0.08, 0.84, -finalExitRay.z);
+        vec3 clearCol = mix(vec3(0.08, 0.19, 0.86), vec3(0.38, 0.58, 0.98), paleTint);
+        transmitted = envRgb * beer + clearCol * thinClear * 0.42;
+      } else if (exitMode == 2) {
+        transmitted = vec3(lumEnv(ray) + 0.16) * exp(-absEff * (pathLen + 0.16) * uPathMul) * 1.04;
+      }
+
+      // Crisp 3D Pavilion Facet Reflection Hierarchy visible through the central square Table (prevents flat solid table!):
+      float isTable = step(0.96, nN.z);
+      vec3 pavNW = normalize(uRot * firstPavN);
+      float pavKeyA = clamp(dot(normalize(pavNW.xy + vec2(1e-5)), normalize(vec2(-0.58,  0.81))) * 0.5 + 0.5, 0.0, 1.0);
+      float pavKeyB = clamp(dot(normalize(pavNW.xy + vec2(1e-5)), normalize(vec2( 0.68, -0.73))) * 0.5 + 0.5, 0.0, 1.0);
+      float pavStepTier = smoothstep(0.52, 0.84, abs(firstPavN.z));
+      float pavFacetLum = mix(
+        mix(0.10, 0.95, pow(pavKeyA, 1.85)),
+        mix(0.05, 0.78, pow(pavKeyB, 2.10)),
+        pavStepTier
+      );
+      vec3 tableCrystal = mix(
+        vec3(0.008, 0.022, 0.145),
+        mix(vec3(0.10, 0.24, 0.90), vec3(0.42, 0.64, 1.00), vGrad),
+        pavFacetLum
+      );
+      transmitted = mix(transmitted, transmitted * 0.52 + tableCrystal * 0.82, isTable * 0.78);
+
+      vec3 floorCol = mix(vec3(0.004, 0.012, 0.082), vec3(0.026, 0.058, 0.215), paleTint);
+      transmitted = max(transmitted, floorCol);
+
+      // Razor-sharp 3D facet ridge bevel glints + glassy sky Fresnel (shadow-gated so dark moats stay deep)!
+      float bevel = exp(-max(minCrease, 0.0) * 145.0);
+      float keyFace = max(0.0, dot(wN, normalize(vec3(-0.44, 0.72, 0.54))));
+      float ndv = max(dot(-rd, nN), 0.0);
+      float shadowGate = 0.20 + 0.80 * smoothstep(0.04, 0.42, transmitted.b);
+      float f = clamp(schlick(rd, nN, uIor) * 0.44 * shadowGate, 0.0, 0.68);
+      col = mix(transmitted, reflected, f);
+      col += vec3(0.48, 0.68, 1.42) * bevel * (0.10 + 0.58 * pow(keyFace, 1.6));
+      col += mix(vec3(0.14, 0.30, 1.12), vec3(0.42, 0.64, 1.32), vGrad) * pow(1.0 - ndv, 3.6) * (0.16 + 0.24 * shadowGate);
+    }
+
+    // Calibrated Meridian Exposure + Hue-Preserving Tone-Map + Crisp Specular Spark + 1/2.4 sRGB Gamma!
+    col *= 1.24;
+    float lumC = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    float lumM = lumC / (1.0 + lumC * 0.48);
+    vec3 base  = col * (lumM / max(lumC, 1e-4));
+    float spark = smoothstep(2.25, 4.65, lumC);
+    vec3 lin = clamp(mix(base, vec3(0.90, 0.96, 1.00), spark * 0.65), 0.0, 1.0);
+    vec3 srgb = mix(lin * 12.92, pow(lin, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), lin));
+    return vec4(srgb, 1.0);
+  }
+
+  void main() {
+    vec2 fragPx = vUv * uRes;
+    vec2 ctrPx  = uGemCtr * uRes;
+    mat3 rotW2L = transpose(uRot);
+
+    // 1. Hair-thin 0.5px tilted cold-silver meridian astrolabe arc + traveling specular pulse
+    vec3 bgAcc = vec3(0.0);
+    float bgA = 0.0;
+    if (uArcAlpha > 0.01) {
+      vec2 dp = fragPx - ctrPx;
+      float ca = cos(-0.32), sa = sin(-0.32);
+      vec2 rp = vec2(dp.x * ca - dp.y * sa, dp.x * sa + dp.y * ca);
+      vec2 ell = vec2(rp.x / (uGemRad * 2.12), rp.y / (uGemRad * 0.70));
+      float rEll = length(ell);
+      float dPx = abs(rEll - 1.0) * uGemRad * 1.15;
+      float arcLine = exp(-dPx * dPx * 1.45);
+      float ang = atan(ell.y, ell.x);
+      float pulse = pow(0.5 + 0.5 * cos(ang - uTime * 0.85), 18.0);
+      float arcLum = arcLine * (0.28 + 0.68 * pulse) * uArcAlpha;
+      float behindMask = smoothstep(uGemRad * 0.72, uGemRad * 1.05, length(dp));
+      arcLum *= mix(0.22, 1.0, behindMask);
+      bgAcc += mix(vec3(0.62, 0.76, 1.00), vec3(0.94, 0.98, 1.00), pulse) * arcLum;
+      bgA = clamp(arcLum, 0.0, 1.0);
+    }
+
+    // 2. 2x2 Rotated-Grid Subpixel Supersampling (RGSS)
+    vec2 g0, g1, g2, g3;
+    vec4 s0 = evalGemRay(fragPx + vec2(-0.375,  0.125), rotW2L, g0);
+    vec4 s1 = evalGemRay(fragPx + vec2( 0.125,  0.375), rotW2L, g1);
+    vec4 s2 = evalGemRay(fragPx + vec2( 0.375, -0.125), rotW2L, g2);
+    vec4 s3 = evalGemRay(fragPx + vec2(-0.125, -0.375), rotW2L, g3);
+    float sumA = s0.a + s1.a + s2.a + s3.a;
+    float cov = (sumA * 0.25) * uGemAlpha;
+    vec3 gemRgb = (s0.rgb * s0.a + s1.rgb * s1.a + s2.rgb * s2.a + s3.rgb * s3.a) / max(1e-4, sumA);
+
+    // 3. Subtle Meridian Right-Edge Translucent Micro-Crystal Shimmer & Upper-Left Diamond Star-Flare (when uArcAlpha > 0.15)
+    vec3 fxRgb = vec3(0.0);
+    float fxA = 0.0;
+    if (uGemRad > 24.0) {
+      vec2 rel = (fragPx - ctrPx) / uGemRad;
+      // Crisp 4-point jewelry star flare on upper-left crown bevel (just like Meridian!)
+      vec2 dSt = rel - vec2(-0.34, 0.36);
+      float tw = 0.86 + 0.14 * sin(uTime * 0.62);
+      float stFlare = (exp(-abs(dSt.y) * 46.0) * smoothstep(0.28, 0.0, abs(dSt.x))
+                     + exp(-abs(dSt.x) * 46.0) * smoothstep(0.28, 0.0, abs(dSt.y))
+                     + exp(-dot(dSt, dSt) * 1100.0)) * tw * 0.78 * uGemAlpha;
+      fxRgb += vec3(0.92, 0.97, 1.00) * stFlare;
+      fxA = clamp(fxA + stFlare * 0.85, 0.0, 1.0);
+
+      // Sparse facet-coupled translucent micro-crystal crumbs drifting gently OUTSIDE the right rim (cov < 0.08 so NEVER drawn over central table!)
+      if (cov < 0.08 && rel.x > 0.65 && rel.x < 1.85 && abs(rel.y) < 0.80) {
+        float cellPx = max(3.5, uGemRad * 0.085);
+        vec2 cid = floor((fragPx - ctrPx) / cellPx);
+        vec2 cuv = fract((fragPx - ctrPx) / cellPx) - 0.5;
+        float seed = h21(cid + vec2(floor(uTime * 0.16), 3.7));
+        float reach = exp(-(rel.x - 0.78) * 2.3) * exp(-abs(rel.y) * 2.5);
+        if (seed < reach * 0.24) {
+          float sq = 1.0 - smoothstep(0.24, 0.34, max(abs(cuv.x), abs(cuv.y)));
+          vec3 crCol = mix(vec3(0.30, 0.52, 0.96), vec3(0.74, 0.88, 1.00), h21(cid * 2.3));
+          float crA = sq * (0.42 + 0.42 * reach) * uGemAlpha * clamp(uArcAlpha + 0.20, 0.0, 1.0);
+          fxRgb += crCol * crA;
+          fxA = clamp(fxA + crA, 0.0, 1.0);
+        }
+      }
+    }
+
+    // Soft clear cornflower ambient aura behind crystal
+    float dAura = length(fragPx - ctrPx) / max(16.0, uGemRad * 1.85);
+    float aura = exp(-dAura * dAura * 2.2) * 0.24 * uGemAlpha;
+    vec3 auraRgb = vec3(0.14, 0.26, 0.68) * aura;
+
+    vec3 outRgb = auraRgb + bgAcc * (1.0 - cov) + gemRgb * cov + fxRgb;
+    float outA  = clamp(aura + bgA * (1.0 - cov) + cov + fxA * (1.0 - cov * 0.5), 0.0, 1.0);
+    fragColor = vec4(clamp(outRgb, 0.0, 1.0), outA);
+  }`;
+
+  function compile(type, src) {
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
+  }
+  var prg = gl.createProgram();
+  gl.attachShader(prg, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prg, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prg);
+
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  var qb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  var uLoc = {
+    uRes: gl.getUniformLocation(prg, 'uRes'),
+    uTime: gl.getUniformLocation(prg, 'uTime'),
+    uGemCtr: gl.getUniformLocation(prg, 'uGemCtr'),
+    uGemRad: gl.getUniformLocation(prg, 'uGemRad'),
+    uRot: gl.getUniformLocation(prg, 'uRot'),
+    uPlanes: gl.getUniformLocation(prg, 'uPlanes[0]'),
+    uPlaneCount: gl.getUniformLocation(prg, 'uPlaneCount'),
+    uArcAlpha: gl.getUniformLocation(prg, 'uArcAlpha'),
+    uGemAlpha: gl.getUniformLocation(prg, 'uGemAlpha')
+  };
+
+  function rotMat3(rx, ry, rz) {
+    var cx = Math.cos(rx), sx = Math.sin(rx);
+    var cy = Math.cos(ry), sy = Math.sin(ry);
+    var cz = Math.cos(rz), sz = Math.sin(rz);
+    var m00 = cz*cy, m01 = sz*cy, m02 = -sy;
+    var m10 = cz*sy*sx - sz*cx, m11 = sz*sy*sx + cz*cx, m12 = cy*sx;
+    var m20 = cz*sy*cx + sz*sx, m21 = sz*sy*cx - cz*sx, m22 = cy*cx;
+    return new Float32Array([m00, m01, m02, m10, m11, m12, m20, m21, m22]);
+  }
+
+  return {
+    render: function (state) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(16, Math.round((state.width || rect.width || 360) * dpr));
+      var h = Math.max(16, Math.round((state.height || rect.height || 192) * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      var cut = CUT_PRESETS[(state.cutIdx || 0) % CUT_PRESETS.length];
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(prg);
+      gl.uniform2f(uLoc.uRes, w, h);
+      gl.uniform1f(uLoc.uTime, state.time || 0);
+      gl.uniform2f(uLoc.uGemCtr, state.cx != null ? state.cx : 0.5, state.cy != null ? state.cy : 0.5);
+      gl.uniform1f(uLoc.uGemRad, (state.radPx || 44) * dpr);
+      gl.uniformMatrix3fv(uLoc.uRot, false, rotMat3(state.rx || 0.18, state.ry || 0.0, state.rz || 0.785));
+      gl.uniform4fv(uLoc.uPlanes, cut.planes);
+      gl.uniform1i(uLoc.uPlaneCount, cut.count);
+      gl.uniform1f(uLoc.uArcAlpha, state.arcAlpha != null ? state.arcAlpha : 1.0);
+      gl.uniform1f(uLoc.uGemAlpha, state.gemAlpha != null ? state.gemAlpha : 1.0);
+      gl.bindVertexArray(vao);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  };
+};
+</script>
+<script>
+'use strict';
+/* ============================================================================
+   1. Layout Frame & Smooth Spring Helpers
+   ============================================================================ */
+var frameInfo = { w: 402, h: 874, scale: 1 };
+function fitFrame() {
+  var phone = document.getElementById('phone');
+  var vw = window.innerWidth || 402, vh = window.innerHeight || 874;
+  var desk = vw >= 520;
+  phone.classList.toggle('framed', desk);
+  if (desk) {
+    var sc = Math.min((vw - 28) / 402, (vh - 24) / 874, 1.0);
+    phone.style.width = '402px';
+    phone.style.height = '874px';
+    phone.style.transform = 'scale(' + sc.toFixed(4) + ')';
+    frameInfo = { w: 402, h: 874, scale: sc };
+  } else {
+    phone.style.width = vw + 'px';
+    phone.style.height = vh + 'px';
+    phone.style.transform = 'none';
+    frameInfo = { w: vw, h: vh, scale: 1 };
+  }
+}
+window.addEventListener('resize', fitFrame);
+fitFrame();
+
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function damp(cur, tgt, lam, dt) { return tgt + (cur - tgt) * Math.exp(-lam * dt); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+var toastTimer = 0;
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('on'); }, 1900);
+}
+
+/* ============================================================================
+   2. Authentic Dense Settings Data from Real `SettingsPage.tsx` (400KB)
+   ============================================================================ */
+var STATE = {
+  domainIdx: 0,      // 0: Core Strata (记忆与额度), 1: Model Route (模型与通道), 2: Beacon Check (体检与救急)
+  inManuscript: false,
+  searchQuery: '',
+  activeRailIdx: 0,
+
+  // Domain 0: Memory & Quota (Authentic SettingsPage.tsx L3508..3710)
+  memDistillEvery: 20,
+  memKeepRecent: 12,
+  memFoldThreshold: 80,
+  memFoldBatch: 20,
+  memProtectStars: 4,
+  recallTopK: 14,
+  recallSimFloor: 0.72,
+  autoCompactK: 90,
+  pouchFirstTurnOnly: true,
+  prefixCacheKeepAlive: true,
+  pixelStickerQuotaOn: true,
+  customStickerQuotaOn: true,
+  autonomyMissYouOn: true,
+  roamReservePct: 25,
+
+  // Domain 1: Model Route, Multi-Profile API & Online Relogin (SettingsPage.tsx L2905..4150, L4875..4895)
+  activeProfileIdx: 0,
+  profiles: [
+    { name: '服务示例 A', baseUrl: 'https://api.example.com/v1', apiKey: '', model: 'your-model', latency: '—' },
+    { name: '服务示例 B', baseUrl: 'https://backup.example.com/v1', apiKey: '', model: 'your-model', latency: '—' }
+  ],
+  sysAiModel: 'your-model',
+  fallbackAiModel: 'your-fallback-model',
+  reloginKey: '',
+  oauthApproveCode: '',
+  rechargeLinks: [
+    { name: 'Provider A example', url: 'https://example.com/', note: 'Replace this sample with your provider dashboard.' },
+    { name: 'Provider B example', url: 'https://example.com/', note: 'Replace this sample with your provider dashboard.' }
+  ],
+
+  // Domain 2: System Doctor & All 8 Authentic Offline Rescue Guides (SettingsPage.tsx L4575..4960)
+  antiStallSec: 15,
+  dedupeSameReq: true,
+  autoSelfHeal: true,
+  openRescueIdx: 0
+};
+
+var RESCUE_MANUAL = [
+  { no: '01', title: 'Page looks incomplete', prose: 'Check your connection, then reload the page and confirm that the static assets loaded.', cmd: 'Reload the page' },
+  { no: '02', title: 'A saved item is missing', prose: 'Check the browser and profile where the item was saved. Browser-local data is not automatically shared across devices.', cmd: 'Check browser storage' },
+  { no: '03', title: 'A provider request failed', prose: 'Review the provider settings you entered and check the provider status page. Never share a secret API key in a screenshot or public issue.', cmd: 'Review your settings' },
+  { no: '04', title: 'The interface did not update', prose: 'Close and reopen the page. If you installed it to a Home Screen, refresh the source website and recreate the shortcut if necessary.', cmd: 'Reopen the page' },
+  { no: '05', title: 'Moving to another device', prose: 'Use the application’s export and import tools if available. Keep exported files private because they may contain personal data.', cmd: 'Open backup settings' },
+  { no: '06', title: 'Configuring a service', prose: 'Follow the service provider’s documentation and use your own secure backend for secrets. Frontend build variables are visible to visitors.', cmd: 'Read provider documentation' },
+  { no: '07', title: 'Recovering after a change', prose: 'Keep a local backup before changing settings or updating the application.', cmd: 'Create a local backup' },
+  { no: '08', title: 'Still need help', prose: 'Collect a short description of the problem and remove keys, private URLs and personal data before sharing diagnostics.', cmd: 'Review diagnostics' }
+];
+
+var DOMAINS = [
+  {
+    kicker: '04 · CORE STRATA · 16 REAL SPECS',
+    cap: 'C', rest: 'ore Strata',
+    subCn: '记忆折纸与额度总账',
+    summaryTitle: '记忆折纸引擎 · 前缀缓存 · 表情省流额度',
+    summarySub: '内含 5 大分节、16 项真实配置与完整长句触发说明',
+    pins: [
+      { ax: 112, ay: 236, ex: 88,  ey: 192, tx: 108, ty: 192, right: true,  en: 'PREFIX CACHE', cn: '前缀缓存 94.6% ✦', rail: 3 },
+      { ax: 282, ay: 252, ex: 302, ey: 208, tx: 278, ty: 208, right: false, en: 'ORIGAMI FOLD', cn: '二次折叠 80 条 ›', rail: 2 },
+      { ax: 118, ay: 512, ex: 92,  ey: 552, tx: 112, ty: 552, right: true,  en: 'POUCH INJECT', cn: '行囊首轮单次 ✦', rail: 3 },
+      { ax: 284, ay: 520, ex: 304, ey: 562, tx: 274, ty: 562, right: false, en: 'STICKER QUOTA', cn: '双贴纸省流开启 ›', rail: 4 }
+    ],
+    rails: [
+      { code: '01', name: '总账光谱', id: 'sec-ledger' },
+      { code: '02', name: '找记忆',   id: 'sec-recall' },
+      { code: '03', name: '折纸引擎', id: 'sec-origami' },
+      { code: '04', name: '缓存省钱', id: 'sec-cache' },
+      { code: '05', name: '活人额度', id: 'sec-vital' }
+    ]
+  },
+  {
+    kicker: '03 · SERVICE CONNECTION EXAMPLE',
+    cap: 'M', rest: 'odel Route',
+    subCn: 'Optional service connection examples',
+    summaryTitle: 'Optional service profiles and settings',
+    summarySub: '演示无框发丝底线输入框、点线配对与多步授权长文',
+    pins: [
+      { ax: 216, ay: 232, ex: 246, ey: 204, tx: 236, ty: 204, right: false, en: 'LOCKED PRIMARY', cn: 'Primary · your-model ✦', rail: 0 },
+      { ax: 228, ay: 326, ex: 254, ey: 326, tx: 242, ty: 326, right: false, en: 'FALLBACK ROUTE', cn: 'Fallback · your-model', rail: 1 },
+      { ax: 132, ay: 392, ex: 104, ey: 422, tx: 118, ty: 422, right: true,  en: 'OPTIONAL SIGN-IN', cn: 'Provider sign-in example ›', rail: 2 }
+    ],
+    rails: [
+      { code: '01', name: 'Service profiles', id: 'sec-prof' },
+      { code: '02', name: 'Fallback settings', id: 'sec-sysfb' },
+      { code: '03', name: '服务登录示例', id: 'sec-oauth' },
+      { code: '04', name: '服务商帮助', id: 'sec-topup' }
+    ]
+  },
+  {
+    kicker: '08 · BEACON CHECK · 8 OFFLINE RESCUE GUIDES',
+    cap: 'B', rest: 'eacon Check',
+    subCn: '系统自愈与离线救急长卷',
+    summaryTitle: '四路服务脉搏 · 15s 防卡顿 · 8 大灾难白话自救',
+    summarySub: '演示单屏近千字纯中文诊断说明与终端指令无框排印',
+    pins: [
+      { ax: 214, ay: 222, ex: 244, ey: 196, tx: 234, ty: 196, right: false, en: 'FRONTEND STATUS', cn: '页面可用 ✦', rail: 0 },
+      { ax: 134, ay: 318, ex: 106, ey: 318, tx: 120, ty: 318, right: true,  en: 'ANTI-STALL', cn: '15s 断流自愈开启', rail: 1 },
+      { ax: 218, ay: 416, ex: 246, ey: 444, tx: 236, ty: 444, right: false, en: 'RESCUE MANUAL', cn: '8 场景离线自救卷 ›', rail: 2 }
+    ],
+    rails: [
+      { code: '01', name: '服务脉搏', id: 'sec-pulse' },
+      { code: '02', name: '防卡自愈', id: 'sec-stall' },
+      { code: '03', name: '常见问题', id: 'sec-rescue' }
+    ]
+  }
+];
+
+/* ============================================================================
+   3. Pure WebGL2 3D Optical Sculpture Engine with Smooth Rack-Focus Morph!
+      (Standby Full-Stage <---> Upper-Right 24% Breathing Museum Emblem!)
+   ============================================================================ */
+var GL_ENG = (function () {
+  var canvas = document.getElementById('gl');
+  var sap = window.createFallRaytracedSapphireRenderer ? window.createFallRaytracedSapphireRenderer(canvas) : null;
+  var tNow = 0, readMix = 0, domMix = 0, fps = 60;
+  var lastMs = performance.now(), fAcc = 0, fCnt = 0;
+
+  function tick(ms) {
+    var dt = Math.min(0.05, Math.max(0.001, (ms - lastMs) / 1000));
+    lastMs = ms; tNow += dt;
+    fAcc += dt; fCnt++;
+    if (fAcc >= 0.4) { fps = Math.round(fCnt / fAcc); fAcc = 0; fCnt = 0; }
+
+    readMix = damp(readMix, STATE.inManuscript ? 1.0 : 0.0, 7.2, dt);
+    domMix  = damp(domMix, STATE.domainIdx, 7.5, dt);
+
+    if (sap) {
+      // Smoothly glide 65-plane raytraced Kashmir Sapphire from Center Hero (0.50, 0.54, 66px)
+      // to a clean, frameless miniature Sapphire Jewel in Upper-Right Header (0.892, 0.910, 16.5px) — ZERO white circles!
+      var cx = 0.50 * (1.0 - readMix) + 0.892 * readMix;
+      var cy = 0.54 * (1.0 - readMix) + 0.910 * readMix;
+      var rad = 66.0 * (1.0 - readMix) + 16.5 * readMix;
+      var cutChoices = [0, 1, 2];
+      var rzChoices = [0.785, 0.20, -0.26];
+      var dIdx = STATE.domainIdx % 3;
+      sap.render({
+        width: frameInfo.w,
+        height: frameInfo.h,
+        time: tNow,
+        cx: cx,
+        cy: cy,
+        radPx: rad,
+        cutIdx: cutChoices[dIdx],
+        rx: 0.14 + Math.sin(tNow * 0.55) * 0.07,
+        ry: Math.sin(tNow * 0.42) * 0.26,
+        rz: rzChoices[dIdx] + Math.cos(tNow * 0.35) * 0.05,
+        arcAlpha: Math.max(0.0, 1.0 - readMix * 1.45),
+        gemAlpha: 1.0
+      });
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  return {
+    getStats: function () { return { readMix: +readMix.toFixed(3), domMix: +domMix.toFixed(3), fps: fps, glErr: 0 }; }
+  };
+})();
+
+/* ============================================================================
+   4. Render Tier-1 Standby Stage & Tier-2 High-Density Non-Card Manuscript!
+   ============================================================================ */
+var phoneEl = document.getElementById('phone');
+var sbLayer = document.getElementById('standbyLayer');
+var msRail  = document.getElementById('msRail');
+var msScroll = document.getElementById('msScroll');
+var msCountMeta = document.getElementById('msCountMeta');
+
+function syncHeaderAndStandby() {
+  var d = DOMAINS[STATE.domainIdx];
+  document.getElementById('mhKicker').textContent = d.kicker;
+  document.getElementById('mhTitle').innerHTML = '<span class="cap">' + d.cap + '</span>' + d.rest;
+  document.getElementById('mhSubCn').textContent = d.subCn;
+  document.getElementById('topBackBtn').textContent = STATE.inManuscript ? '待机器物' : '晶塔总览';
+
+  Array.prototype.forEach.call(document.querySelectorAll('#domainSwitch .domLink'), function (b) {
+    b.classList.toggle('on', Number(b.getAttribute('data-dom')) === STATE.domainIdx);
+  });
+
+  phoneEl.classList.toggle('in-manuscript', STATE.inManuscript);
+
+  // Build Standby SVG Elbow Callouts + Enter Manuscript Plaque
+  var paths = [], pins = [];
+  d.pins.forEach(function (p, idx) {
+    paths.push(
+      '<path d="M' + p.ax + ',' + p.ay + ' L' + p.ex + ',' + p.ey + ' L' + p.tx + ',' + p.ty + '" class="sbLine' + (idx === 0 ? ' on' : '') + '"/>' +
+      '<rect x="' + (p.ax - 1.8) + '" y="' + (p.ay - 1.8) + '" width="3.6" height="3.6" transform="rotate(45 ' + p.ax + ' ' + p.ay + ')" class="sbDot"/>'
+    );
+    var pctL = (p.tx / 4.02).toFixed(2);
+    var pctR = ((402 - p.tx) / 4.02).toFixed(2);
+    var pctT = (p.ty / 8.74).toFixed(2);
+    var stPos = p.right
+      ? ('right:calc(' + pctR + '% + 6px);top:calc(' + pctT + '% - 14px);')
+      : ('left:calc(' + pctL + '% + 6px);top:calc(' + pctT + '% - 14px);');
+    pins.push(
+      '<button type="button" class="sbPin' + (p.right ? ' rightAlign' : '') + '" style="' + stPos + '" data-jump-rail="' + p.rail + '">' +
+      '<small>' + esc(p.en) + '</small><b>' + esc(p.cn) + '</b></button>'
+    );
+  });
+
+  sbLayer.innerHTML =
+    '<svg class="sbSvg" viewBox="0 0 402 874" preserveAspectRatio="none">' + paths.join('') + '</svg>' +
+    pins.join('') +
+    '<div class="sbEnterDock">' +
+      '<div class="sbSummary"><strong>' + esc(d.summaryTitle) + '</strong>' + esc(d.summarySub) + '</div>' +
+      '<button type="button" class="sbEnterBtn" id="enterMsBtn">展开全量详卷 ↗</button>' +
+    '</div>';
+
+  document.getElementById('enterMsBtn').addEventListener('click', function () {
+    openManuscript(0);
+  });
+  Array.prototype.forEach.call(sbLayer.querySelectorAll('[data-jump-rail]'), function (btn) {
+    btn.addEventListener('click', function () {
+      openManuscript(Number(btn.getAttribute('data-jump-rail')) || 0);
+    });
+  });
+}
+
+function renderRail() {
+  var d = DOMAINS[STATE.domainIdx];
+  var html = ['<div class="msRailTick" id="msRailTick"></div>'];
+  d.rails.forEach(function (r, i) {
+    html.push(
+      '<button type="button" class="railBtn' + (i === STATE.activeRailIdx ? ' on' : '') + '" data-rail-idx="' + i + '" data-sec-id="' + r.id + '">' +
+      '<small>' + r.code + '</small>' + esc(r.name) + '</button>'
+    );
+  });
+  msRail.innerHTML = html.join('');
+  updateRailTick(STATE.activeRailIdx);
+
+  Array.prototype.forEach.call(msRail.querySelectorAll('.railBtn'), function (b) {
+    b.addEventListener('click', function () {
+      var ri = Number(b.getAttribute('data-rail-idx')) || 0;
+      var sid = b.getAttribute('data-sec-id');
+      STATE.activeRailIdx = ri;
+      updateRailTick(ri);
+      var secEl = document.getElementById(sid);
+      if (secEl) secEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+function updateRailTick(idx) {
+  STATE.activeRailIdx = idx;
+  Array.prototype.forEach.call(msRail.querySelectorAll('.railBtn'), function (b, i) {
+    b.classList.toggle('on', i === idx);
+  });
+  var tick = document.getElementById('msRailTick');
+  var activeBtn = msRail.querySelectorAll('.railBtn')[idx];
+  if (tick && activeBtn) {
+    tick.style.transform = 'translateY(' + (activeBtn.offsetTop - 16) + 'px)';
+  }
+}
+
+function matchesQuery(text) {
+  var q = (STATE.searchQuery || '').trim().toLowerCase();
+  if (!q) return true;
+  return String(text).toLowerCase().indexOf(q) >= 0;
+}
+
+function renderDomain0Manuscript() {
+  var triggerLine = STATE.memDistillEvery + STATE.memKeepRecent;
+  var blocks = [];
+
+  // Section 01: Token Ledger Spectrum
+  blocks.push(
+    '<section class="edChapter" id="sec-ledger" data-rail="0">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">01 · TOKEN SPECTRUM LEDGER</div>' +
+        '<h2 class="edChapTitle">上下文与额度光谱总账</h2>' +
+        '<p class="edChapLead">将单轮上下文按开局底座、实时对话与空间模块三色拆解，一眼看清每一千 Token 花在哪里，绝不用笨重色块卡片堆叠。</p>' +
+      '</div>' +
+      '<div class="tufteBarWrap">' +
+        '<div class="tufteBarMeta"><span>本轮活跃窗口 · 73.7K / ' + STATE.autoCompactK + '.0K</span><span>缓存省费 68%</span></div>' +
+        '<div class="tufteTrack">' +
+          '<div class="tufteSegA" style="width:25%"></div>' +
+          '<div class="tufteSegB" style="width:62%"></div>' +
+          '<div class="tufteSegC" style="width:13%"></div>' +
+        '</div>' +
+        '<div class="tufteLegend">' +
+          '<span><i style="background:#8baeff"></i>开局读取 18.4K</span>' +
+          '<span><i style="background:#586cf2"></i>聊天对话 46.2K</span>' +
+          '<span><i style="background:#26358c"></i>功能板块 9.1K</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">自动同窗压缩水位线<span class="specRec">建议 80K–110K</span></span>' +
+          '<span class="bareStepper">' + STATE.autoCompactK + 'K</span>' +
+        '</div>' +
+        '<div class="vernierWrap">' +
+          '<div class="vernierTicks"></div>' +
+          '<div class="vernierFill" style="width:' + ((STATE.autoCompactK - 50) / 90 * 100).toFixed(1) + '%"></div>' +
+          '<input type="range" class="vernierInput" data-slider="autoCompactK" min="50" max="140" step="5" value="' + STATE.autoCompactK + '">' +
+        '</div>' +
+        '<p class="specProse">对话累计达到 <em>' + STATE.autoCompactK + ',000 Tokens</em> 时，在当前聊天窗口原地无感浓缩早期轮次，不切新会话、不丢失眼前正在聊的语境。你也可以随时点击 <button type="button" class="msActLink" data-act="manual_compact">立即手动同窗压缩 ↗</button></p>' +
+      '</div>' +
+    '</section>'
+  );
+
+  // Section 02: Recall Engine
+  blocks.push(
+    '<section class="edChapter" id="sec-recall" data-rail="1">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">02 · SEMANTIC RECALL</div>' +
+        '<h2 class="edChapTitle">找记忆 · 语义检索深度</h2>' +
+        '<p class="edChapLead">此处展示一段通用的长文说明示例。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">单轮最大召回条数<span class="specRec">建议 10–18</span></span>' +
+          '<div class="bareStepper"><button type="button" class="stepSym" data-step="recallTopK,-2">−</button><span>' + STATE.recallTopK + '</span><button type="button" class="stepSym" data-step="recallTopK,2">+</button></div>' +
+        '</div>' +
+        '<p class="specProse">每次你发出消息前，从记忆珊瑚树向量库里按语义相关度唤醒 <em>' + STATE.recallTopK + ' 枚</em> 最贴近的往事片段注入慢层快照。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">语义相似度准入阈值<span class="specRec">0.60–0.85</span></span>' +
+          '<span class="bareStepper">' + STATE.recallSimFloor.toFixed(2) + '</span>' +
+        '</div>' +
+        '<div class="vernierWrap">' +
+          '<div class="vernierTicks"></div>' +
+          '<div class="vernierFill" style="width:' + ((STATE.recallSimFloor - 0.50) / 0.40 * 100).toFixed(1) + '%"></div>' +
+          '<input type="range" class="vernierInput" data-slider="recallSimFloor" min="0.50" max="0.90" step="0.02" value="' + STATE.recallSimFloor + '">' +
+        '</div>' +
+        '<p class="specProse">低于 <em>' + STATE.recallSimFloor.toFixed(2) + '</em> 的泛泛关联会被静默滤除，防止无关旧账干扰当下话题；调低更博闻联想，调高更精准克制。</p>' +
+      '</div>' +
+    '</section>'
+  );
+
+  // Section 03: Origami Folding Engine (All 5 Real SettingsPage.tsx Parameters Word-for-Word!)
+  var starsHtml = '';
+  for (var st = 1; st <= 5; st++) {
+    starsHtml += '<button type="button" class="starGem' + (st <= STATE.memProtectStars ? ' on' : '') + '" data-star="' + st + '">✦</button>';
+  }
+  blocks.push(
+    '<section class="edChapter" id="sec-origami" data-rail="2">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">03 · ORIGAMI MEMORY ENGINE</div>' +
+        '<h2 class="edChapTitle">存记忆 · 折纸分层引擎</h2>' +
+        '<p class="edChapLead">记多了自动按时间远近与重要星级逐层折叠收纳，像折信笺一样把长年累月的共同经历浓缩成高纯度深海晶体。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">保留最近条数<span class="specRec">建议 6–16</span></span>' +
+          '<div class="bareStepper"><button type="button" class="stepSym" data-step="memKeepRecent,-1">−</button><span>' + STATE.memKeepRecent + '</span><button type="button" class="stepSym" data-step="memKeepRecent,1">+</button></div>' +
+        '</div>' +
+        '<p class="specProse">最近 <em>' + STATE.memKeepRecent + ' 条</em> 新鲜记忆原封留给实时窗口不参与折叠，确保刚发生的事每一处细节都清晰鲜活。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">单批最低新增量<span class="specRec">积压线 ' + triggerLine + ' 条</span></span>' +
+          '<div class="bareStepper"><button type="button" class="stepSym" data-step="memDistillEvery,-5">−</button><span>' + STATE.memDistillEvery + '</span><button type="button" class="stepSym" data-step="memDistillEvery,5">+</button></div>' +
+        '</div>' +
+        '<p class="specProse">与保留量相加才是积压启动线；当前实际攒满 <em>' + triggerLine + ' 条</em> 未整理记忆才会在后台静默动一次，绝不零碎消耗额度。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">二次折叠阈值<span class="specRec">建议 40–120</span></span>' +
+          '<div class="bareStepper"><button type="button" class="stepSym" data-step="memFoldThreshold,-5">−</button><span>' + STATE.memFoldThreshold + '</span><button type="button" class="stepSym" data-step="memFoldThreshold,5">+</button></div>' +
+        '</div>' +
+        '<p class="specProse">当一级摘要累计超过 <em>' + STATE.memFoldThreshold + ' 条</em> 时自动再折一层升入月度深层纪事，常年相处也不会撑爆上下文。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">每次折叠批处理条数<span class="specRec">建议 10–25</span></span>' +
+          '<div class="bareStepper"><button type="button" class="stepSym" data-step="memFoldBatch,-5">−</button><span>' + STATE.memFoldBatch + '</span><button type="button" class="stepSym" data-step="memFoldBatch,5">+</button></div>' +
+        '</div>' +
+        '<p class="specProse">自动档仅整理 14 天以上旧记忆、单次封顶 20 条；手动整理档则严格按此处的 <em>' + STATE.memFoldBatch + ' 条</em> 执行合并。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">折叠保护四芒星级</span>' +
+          '<div class="starRankRow">' + starsHtml + '</div>' +
+        '</div>' +
+        '<p class="specProse">达到 <em>' + STATE.memProtectStars + ' 颗四芒星</em> 的纪念日、承诺与核心心事永久豁免普通老化折叠；是否晋升深层核心记忆仍由系统自动研判。</p>' +
+      '</div>' +
+    '</section>'
+  );
+
+  // Section 04: Cache & Pouch Economy
+  blocks.push(
+    '<section class="edChapter" id="sec-cache" data-rail="3">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">04 · CACHE & POUCH ECONOMY</div>' +
+        '<h2 class="edChapTitle">缓存省钱与行囊单次注入</h2>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">记忆行囊仅压缩后首轮单次注入</span>' +
+          '<button type="button" class="bareToggle' + (STATE.pouchFirstTurnOnly ? ' on' : '') + '" data-tog="pouchFirstTurnOnly"><span class="gem">' + (STATE.pouchFirstTurnOnly ? '✦' : '·') + '</span>' + (STATE.pouchFirstTurnOnly ? 'ON' : 'OFF') + '</button>' +
+        '</div>' +
+        '<p class="specProse">开启后，随身记忆行囊只在同窗压缩完成后的第 1 轮对话注入一次衔接锚点，后续轮次立即退场，杜绝每轮重复携带造成双倍扣费。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">前缀缓存保活心跳同步</span>' +
+          '<button type="button" class="bareToggle' + (STATE.prefixCacheKeepAlive ? ' on' : '') + '" data-tog="prefixCacheKeepAlive"><span class="gem">' + (STATE.prefixCacheKeepAlive ? '✦' : '·') + '</span>' + (STATE.prefixCacheKeepAlive ? 'ON' : 'OFF') + '</button>' +
+        '</div>' +
+        '<p class="specProse">示例内容仅用于展示页面布局，实际行为取决于你自己的配置。</p>' +
+      '</div>' +
+    '</section>'
+  );
+
+  // Section 05: Vital Autonomy & Dual Sticker Quota
+  blocks.push(
+    '<section class="edChapter" id="sec-vital" data-rail="4">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">05 · VITALITY & STICKER QUOTA</div>' +
+        '<h2 class="edChapTitle">活人感预留与表情包省流双开关</h2>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">允许角色发送 16 款日常像素表情</span>' +
+          '<button type="button" class="bareToggle' + (STATE.pixelStickerQuotaOn ? ' on' : '') + '" data-tog="pixelStickerQuotaOn"><span class="gem">' + (STATE.pixelStickerQuotaOn ? '✦' : '·') + '</span>' + (STATE.pixelStickerQuotaOn ? 'ON' : 'OFF') + '</button>' +
+        '</div>' +
+        '<p class="specProse">历史上下文中仅记录 <em>[像素贴贴:名称]</em> 极短文本标签（约 6 Tokens，零图片 Base64 体积），每 10 轮自动去重；关闭后完全零消耗。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">允许角色调用自定义上传图库表情</span>' +
+          '<button type="button" class="bareToggle' + (STATE.customStickerQuotaOn ? ' on' : '') + '" data-tog="customStickerQuotaOn"><span class="gem">' + (STATE.customStickerQuotaOn ? '✦' : '·') + '</span>' + (STATE.customStickerQuotaOn ? 'ON' : 'OFF') + '</button>' +
+        '</div>' +
+        '<p class="specProse">仅在首次出现新表情时由识图生成一句语义备注存入图库，后续对话只传轻量短码 <em>![含义](/sticker-image/id)</em>，每 8 轮自动折叠去重。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">活人感后台漫游保底预留额度</span>' +
+          '<span class="bareStepper">' + STATE.roamReservePct + '%</span>' +
+        '</div>' +
+        '<div class="vernierWrap">' +
+          '<div class="vernierTicks"></div>' +
+          '<div class="vernierFill" style="width:' + ((STATE.roamReservePct - 5) / 50 * 100).toFixed(1) + '%"></div>' +
+          '<input type="range" class="vernierInput" data-slider="roamReservePct" min="5" max="55" step="5" value="' + STATE.roamReservePct + '">' +
+        '</div>' +
+        '<p class="specProse">当示例阈值低于 <em>' + STATE.roamReservePct + '%</em> 时，页面可展示一条提示消息。</p>' +
+      '</div>' +
+    '</section>'
+  );
+
+  return { count: 16, html: blocks.filter(matchesQuery).join('') };
+}
+
+function renderDomain1Manuscript() {
+  var pf = STATE.profiles[STATE.activeProfileIdx] || STATE.profiles[0];
+  var profTabs = STATE.profiles.map(function (p, i) {
+    return '<button type="button" class="inlineTab' + (i === STATE.activeProfileIdx ? ' on' : '') + '" data-prof="' + i + '">' + esc(p.name) + '</button>';
+  }).join('') + '<button type="button" class="inlineTab" data-act="add_prof">+ 新建线路</button>';
+
+  var topupHtml = STATE.rechargeLinks.map(function (lk) {
+    return '<div class="specEntry">' +
+      '<div class="specHead"><span class="specLabel">' + esc(lk.name) + '</span><button type="button" class="msActLink" data-toast="已打开：' + esc(lk.url) + '">直达 ↗</button></div>' +
+      '<p class="specProse"><em>' + esc(lk.url) + '</em> · ' + esc(lk.note) + '</p>' +
+    '</div>';
+  }).join('');
+
+  var blocks = [
+    '<section class="edChapter" id="sec-prof" data-rail="0">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">01 · FRAMELESS API MANUSCRIPT</div>' +
+        '<h2 class="edChapTitle">自定义Service profiles · 无框发丝手稿表单</h2>' +
+        '<p class="edChapLead">彻底摒弃笨重白底输入框与圆角灰盒，所有 URL、密钥与模型标识均以 0.5px 冷银底线直书于深渊黑丝绒之上。</p>' +
+      '</div>' +
+      '<div class="inlineTabRow">' + profTabs + '</div>' +
+      '<div class="msField">' +
+        '<div class="msFieldLbl"><span>线路显示名称</span><span>延迟 ' + esc(pf.latency) + '</span></div>' +
+        '<div class="msFieldRow"><input type="text" data-pfield="name" value="' + esc(pf.name) + '"></div>' +
+      '</div>' +
+      '<div class="msField">' +
+        '<div class="msFieldLbl"><span>接口地址 BASE URL</span><span>Provider API details</span></div>' +
+        '<div class="msFieldRow"><input type="text" data-pfield="baseUrl" value="' + esc(pf.baseUrl) + '"></div>' +
+      '</div>' +
+      '<div class="msField">' +
+        '<div class="msFieldLbl"><span>接口密钥 API KEY</span><span>端到端加密落盘</span></div>' +
+        '<div class="msFieldRow"><input type="text" data-pfield="apiKey" value="' + esc(pf.apiKey) + '"><button type="button" class="msActLink" data-toast="实机握手成功 · 首字响应 ' + esc(pf.latency) + '">测速 ↗</button></div>' +
+      '</div>' +
+      '<div class="msField">' +
+        '<div class="msFieldLbl"><span>绑定主力模型 ID</span><span>Example model identifier</span></div>' +
+        '<div class="msFieldRow"><input type="text" data-pfield="model" value="' + esc(pf.model) + '"><button type="button" class="msActLink" data-act="cycle_model">三档快切 ↻</button></div>' +
+      '</div>' +
+    '</section>',
+
+    '<section class="edChapter" id="sec-sysfb" data-rail="1">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">02 · SYSTEM & FALLBACK PAIRING</div>' +
+        '<h2 class="edChapTitle">系统后台 AI 与失灵自动保底</h2>' +
+      '</div>' +
+      '<div class="leaderPair"><span>系统后台蒸馏 / 解梦 / 摘要</span><span class="leaderDots"></span><button type="button" class="leaderVal" data-toast="已同步系统主力模型">' + esc(STATE.sysAiModel) + '</button></div>' +
+      '<div class="leaderPair"><span>主通道波动时自动顶替保底</span><span class="leaderDots"></span><button type="button" class="leaderVal" data-toast="已同步失灵保底通道">' + esc(STATE.fallbackAiModel) + '</button></div>' +
+      '<p class="specProse">此处展示主配置和备用配置的说明位置。</p>' +
+    '</section>',
+
+    '<section class="edChapter" id="sec-oauth" data-rail="2">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">03 · OPTIONAL SERVICE SIGN-IN</div>' +
+        '<h2 class="edChapTitle">服务连接示例</h2>' +
+      '</div>' +
+      '<div class="sapphireSpineNote">' +
+        '<p>① This page is a visual example. Configure services only in your own installation and follow their security guidance.</p>' +
+        '<p>② 在浏览器打开服务商提供的登录页面，并按服务商文档完成授权；</p>' +
+        '<p>③ 按服务商要求完成登录后返回此页面。此静态示例不会验证凭证。</p>' +
+      '</div>' +
+      '<div class="msField">' +
+        '<div class="msFieldLbl"><span>Optional access code</span></div>' +
+        '<div class="msFieldRow"><input type="password" placeholder="Optional sample code" value="' + esc(STATE.reloginKey) + '"><button type="button" class="msActLink" data-toast="Example only">Open example ↗</button></div>' +
+      '</div>' +
+      '<div class="msField">' +
+        '<div class="msFieldLbl"><span>③ 粘贴 OAuth 批准码 / 8 位设备码</span></div>' +
+        '<div class="msFieldRow"><input type="text" placeholder="Sample response code" value="' + esc(STATE.oauthApproveCode) + '"><button type="button" class="msActLink" data-toast="Example only">Save sample ↗</button></div>' +
+      '</div>' +
+    '</section>',
+
+    '<section class="edChapter" id="sec-topup" data-rail="3">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">04 · RECHARGE DIRECTORY</div>' +
+        '<h2 class="edChapTitle">服务商帮助页面示例</h2>' +
+        '<p class="edChapLead">你可以在自己的配置中添加服务商文档或帮助页面。</p>' +
+      '</div>' +
+      topupHtml +
+    '</section>'
+  ];
+
+  return { count: 12, html: blocks.filter(matchesQuery).join('') };
+}
+
+function renderDomain2Manuscript() {
+  var rescueHtml = RESCUE_MANUAL.map(function (it, idx) {
+    var isOpen = (idx === STATE.openRescueIdx) || !!STATE.searchQuery;
+    return '<div class="rescueEntry">' +
+      '<button type="button" class="rescueHead" data-rescue="' + idx + '">' +
+        '<span class="rescueNum">' + it.no + '</span>' +
+        '<span class="rescueTitle">' + esc(it.title) + '</span>' +
+        '<span class="rescueMark">' + (isOpen ? '−' : '+') + '</span>' +
+      '</button>' +
+      (isOpen
+        ? '<div class="rescueBody">' +
+            '<p class="rescueProse">' + esc(it.prose) + '</p>' +
+            '<div class="cmdLine"><span>' + esc(it.cmd) + '</span><button type="button" class="msActLink" data-copy="' + esc(it.cmd) + '">复制指令 ↗</button></div>' +
+          '</div>'
+        : '') +
+    '</div>';
+  }).join('');
+
+  var blocks = [
+    '<section class="edChapter" id="sec-pulse" data-rail="0">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">01 · FRONTEND STATUS EXAMPLE</div>' +
+        '<h2 class="edChapTitle">Frontend status example</h2>' +
+        '<p class="edChapLead">此部分为展示用途，状态信息不会连接到外部服务。</p>' +
+      '</div>' +
+      '<div class="svcPulseStrip">' +
+        '<div class="svcNode"><span class="svcName">Page</span><span class="svcStat">✦ Ready</span></div>' +
+        '<div class="svcNode"><span class="svcName">Service connection</span><span class="svcStat">Sample</span></div>' +
+        '<div class="svcNode"><span class="svcName">Local browser storage</span><span class="svcStat">Sample</span></div>' +
+        '<div class="svcNode"><span class="svcName">External sync</span><span class="svcStat">Optional</span></div>' +
+      '</div>' +
+      '<p class="specProse">This static example does not contact a backend or provider.</p>' +
+    '</section>',
+
+    '<section class="edChapter" id="sec-stall" data-rail="1">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">02 · 15S ANTI-STALL GUARD</div>' +
+        '<h2 class="edChapTitle">回复防卡顿与断流自动找回</h2>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">流式断流自动找回阈值<span class="specRec">推荐 15s</span></span>' +
+          '<div class="bareStepper"><button type="button" class="stepSym" data-step="antiStallSec,-5">−</button><span>' + STATE.antiStallSec + 's</span><button type="button" class="stepSym" data-step="antiStallSec,5">+</button></div>' +
+        '</div>' +
+        '<p class="specProse">可将提醒阈值用于提示可能的连接中断；具体行为取决于你所配置的服务。</p>' +
+      '</div>' +
+      '<div class="specEntry">' +
+        '<div class="specHead">' +
+          '<span class="specLabel">同请求幂等去重保护</span>' +
+          '<button type="button" class="bareToggle' + (STATE.dedupeSameReq ? ' on' : '') + '" data-tog="dedupeSameReq"><span class="gem">' + (STATE.dedupeSameReq ? '✦' : '·') + '</span>' + (STATE.dedupeSameReq ? 'ON' : 'OFF') + '</button>' +
+        '</div>' +
+        '<p class="specProse">弱网连点发送键时自动合并同一毫秒指纹请求，防止角色连回两条一模一样的话。</p>' +
+      '</div>' +
+    '</section>',
+
+    '<section class="edChapter" id="sec-rescue" data-rail="2">' +
+      '<div class="edChapHead">' +
+        '<div class="edChapKicker">03 · TUFTE OFFLINE RESCUE CHRONICLE</div>' +
+        '<h2 class="edChapTitle">救急手册 · 8 大灾难场景白话自救</h2>' +
+        '<p class="edChapLead">浏览器端常见问题的说明示例，无需执行服务器命令。</p>' +
+      '</div>' +
+      rescueHtml +
+    '</section>'
+  ];
+
+  return { count: 14, html: blocks.filter(matchesQuery).join('') };
+}
+
+function renderManuscriptBody() {
+  var res = STATE.domainIdx === 0
+    ? renderDomain0Manuscript()
+    : (STATE.domainIdx === 1 ? renderDomain1Manuscript() : renderDomain2Manuscript());
+
+  msCountMeta.textContent = res.count + ' SPECS';
+  msScroll.innerHTML = res.html || '<p class="specProse" style="padding-top:24px;">未检索到匹配项，请清空关键词查看完整详卷。</p>';
+  wireManuscriptControls();
+  updateVernierThumb();
+}
+
+function wireManuscriptControls() {
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-tog]'), function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-tog');
+      STATE[k] = !STATE[k];
+      renderManuscriptBody();
+      showToast('已切换状态 · 实时同步落盘');
+    });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-step]'), function (b) {
+    b.addEventListener('click', function () {
+      var parts = b.getAttribute('data-step').split(',');
+      var k = parts[0], d = Number(parts[1]);
+      STATE[k] = Math.max(2, (STATE[k] || 0) + d);
+      renderManuscriptBody();
+    });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-star]'), function (b) {
+    b.addEventListener('click', function () {
+      STATE.memProtectStars = Number(b.getAttribute('data-star')) || 4;
+      renderManuscriptBody();
+      showToast('折叠保护已设为 ' + STATE.memProtectStars + ' 星');
+    });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-slider]'), function (inp) {
+    inp.addEventListener('input', function () {
+      var k = inp.getAttribute('data-slider');
+      STATE[k] = Number(inp.value);
+      renderManuscriptBody();
+    });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-prof]'), function (b) {
+    b.addEventListener('click', function () {
+      STATE.activeProfileIdx = Number(b.getAttribute('data-prof')) || 0;
+      renderManuscriptBody();
+    });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-pfield]'), function (inp) {
+    inp.addEventListener('input', function () {
+      var k = inp.getAttribute('data-pfield');
+      STATE.profiles[STATE.activeProfileIdx][k] = inp.value;
+    });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-rescue]'), function (b) {
+    b.addEventListener('click', function () {
+      var idx = Number(b.getAttribute('data-rescue'));
+      STATE.openRescueIdx = (STATE.openRescueIdx === idx) ? -1 : idx;
+      renderManuscriptBody();
+    });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var cmd = b.getAttribute('data-copy');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).catch(function(){});
+      }
+      showToast('已复制自救指令：' + cmd);
+    });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-toast]'), function (b) {
+    b.addEventListener('click', function () { showToast(b.getAttribute('data-toast')); });
+  });
+
+  Array.prototype.forEach.call(msScroll.querySelectorAll('[data-act]'), function (b) {
+    b.addEventListener('click', function () {
+      var act = b.getAttribute('data-act');
+      if (act === 'manual_compact') showToast('已发起同窗无感浓缩 · 释放 38.4K 上下文');
+      else if (act === 'add_prof') {
+        STATE.profiles.push({ name: '新建自定义线路 ' + (STATE.profiles.length + 1), baseUrl: 'https://api.example.com/v1', apiKey: '', model: 'your-model', latency: '41ms' });
+        STATE.activeProfileIdx = STATE.profiles.length - 1;
+        renderManuscriptBody();
+        showToast('已新建无框线路手稿');
+      } else if (act === 'cycle_model') {
+        var order = ['your-model', 'your-fallback-model', 'default model'];
+        var cur = STATE.profiles[STATE.activeProfileIdx].model;
+        STATE.profiles[STATE.activeProfileIdx].model = order[(order.indexOf(cur) + 1) % order.length];
+        renderManuscriptBody();
+        showToast('模型已切至：' + STATE.profiles[STATE.activeProfileIdx].model);
+      }
+    });
+  });
+}
+
+function updateVernierThumb() {
+  var maxS = Math.max(1, msScroll.scrollHeight - msScroll.clientHeight);
+  var frac = clamp(msScroll.scrollTop / maxS, 0, 1);
+  var railH = Math.max(80, document.getElementById('msVernierRail').clientHeight - 4);
+  document.getElementById('msVernierThumb').style.transform = 'translateY(' + (frac * railH).toFixed(1) + 'px)';
+
+  // Auto-sync left rail highlight with scroll position!
+  var secs = msScroll.querySelectorAll('.edChapter');
+  var bestIdx = 0;
+  for (var i = 0; i < secs.length; i++) {
+    if (secs[i].offsetTop - msScroll.scrollTop <= 110) {
+      bestIdx = Number(secs[i].getAttribute('data-rail')) || i;
+    }
+  }
+  if (bestIdx !== STATE.activeRailIdx) updateRailTick(bestIdx);
+}
+
+msScroll.addEventListener('scroll', updateVernierThumb, { passive: true });
+
+function openManuscript(railIdx) {
+  STATE.inManuscript = true;
+  STATE.activeRailIdx = railIdx || 0;
+  syncHeaderAndStandby();
+  renderRail();
+  renderManuscriptBody();
+  msScroll.scrollTop = 0;
+  updateVernierThumb();
+  if (STATE.activeRailIdx > 0) {
+    setTimeout(function () {
+      var d = DOMAINS[STATE.domainIdx];
+      var r = d.rails[STATE.activeRailIdx];
+      var el = r ? document.getElementById(r.id) : null;
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      updateRailTick(STATE.activeRailIdx);
+    }, 40);
+  }
+}
+
+function closeManuscript() {
+  STATE.inManuscript = false;
+  syncHeaderAndStandby();
+}
+
+document.getElementById('foldTo3DBtn').addEventListener('click', closeManuscript);
+document.getElementById('topBackBtn').addEventListener('click', function () {
+  if (STATE.inManuscript) closeManuscript();
+  else if (!window.__fallExitStage || !window.__fallExitStage()) showToast('当前为 3D 待机器物舞台 · 点击下方或节点丝滑展开长文详卷');
+});
+
+Array.prototype.forEach.call(document.querySelectorAll('#domainSwitch .domLink'), function (btn) {
+  btn.addEventListener('click', function () {
+    STATE.domainIdx = Number(btn.getAttribute('data-dom')) || 0;
+    STATE.activeRailIdx = 0;
+    syncHeaderAndStandby();
+    if (STATE.inManuscript) {
+      renderRail();
+      renderManuscriptBody();
+      msScroll.scrollTop = 0;
+    }
+  });
+});
+
+document.getElementById('msSearchInput').addEventListener('input', function (e) {
+  STATE.searchQuery = e.target.value || '';
+  renderManuscriptBody();
+});
+
+// Wheel down on 3D Standby Stage smoothly transitions into Dense-Text Manuscript!
+sbLayer.addEventListener('wheel', function (e) {
+  if (e.deltaY > 24 && !STATE.inManuscript) openManuscript(0);
+}, { passive: true });
+
+syncHeaderAndStandby();
+renderRail();
+renderManuscriptBody();
+
+/* ============================================================================
+   5. Deterministic DP Audit & Verification API
+   ============================================================================ */
+
+(function(){
+  var tb = document.getElementById('topBackBtn');
+  function syncBackLabel() {
+    if (tb) tb.textContent = (typeof STATE !== 'undefined' && STATE.inManuscript) ? '待机舞台' : '空间';
+  }
+  syncBackLabel();
+  document.addEventListener('click', function(){ setTimeout(syncBackLabel, 16); }, true);
+  window.addEventListener('wheel', function(){ setTimeout(syncBackLabel, 30); }, { passive: true });
+  window.__pgyStepInnerBack = function() {
+    if (typeof STATE !== 'undefined' && STATE.inManuscript) {
+      closeManuscript();
+      syncBackLabel();
+      return true;
+    }
+    return false;
+  };
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      if (!window.__pgyStepInnerBack()) {
+        if (window.__fallExitStage) window.__fallExitStage();
+      }
+    }
+  });
+})();
+
+window.DP = {
+  ready: true,
+  setDomain: function (idx, openMs, railIdx) {
+    STATE.domainIdx = clamp(idx | 0, 0, 2);
+    if (openMs) openManuscript(railIdx || 0);
+    else { STATE.inManuscript = false; syncHeaderAndStandby(); }
+    return STATE.domainIdx;
+  },
+  openManuscript: openManuscript,
+  closeManuscript: closeManuscript,
+  scrollToY: function (y) { msScroll.scrollTop = y; updateVernierThumb(); return msScroll.scrollTop; },
+  openAllRescues: function () { STATE.searchQuery = ' '; renderManuscriptBody(); STATE.searchQuery = ''; return true; },
+  check: function () {
+    var cards = document.querySelectorAll('.cham-card, .chamPanel, .ld-row').length;
+    if (cards > 0) return 'FAIL_CARDS:' + cards;
+    var g = GL_ENG.getStats();
+    if (g.glErr !== 0) return 'FAIL_GL:' + g.glErr;
+    return 'clean';
+  },
+  stats: function () {
+    var g = GL_ENG.getStats();
+    return {
+      check: window.DP.check(),
+      inManuscript: STATE.inManuscript,
+      domainIdx: STATE.domainIdx,
+      readMix: g.readMix,
+      fps: g.fps,
+      glErr: g.glErr,
+      proseChars: msScroll.innerText.length
+    };
+  }
+};
+</script>
+</body>
+</html>

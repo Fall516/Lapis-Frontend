@@ -1,0 +1,30 @@
+/* 织光手记 only: let the woven wallpaper carry the texture; chrome stays matte. */
+html.skin-linen .v4-ink { color: var(--color-brown); }
+html.skin-linen .v4-sub, html.skin-linen .v4-faint { color: var(--color-brown-light); }
+html.skin-linen .v4-hairline { background: var(--color-tile-border); }
+/* 六一五〇批：织光不再往页面根容器贴照片。整张壁纸只允许 PersistentMainBackgrounds
+   按整块物理画布取样一次（index.css 顶部铁律）；旧规则等于多出一张按容器几何独立
+   cover 的同一张照片——打开输入框/键盘把容器压矮时它会重裁（用户0910 复报的
+   「点开输入框背景图又缩放」），回前台重绘也要多背一张 400KB 级底图。
+   页面壁纸仍由主题方案 pageBackgrounds/chatBackground 提供，观感零变化。 */
+html.skin-linen :is(.page-card, .stat-card, .space-card, .glass-card, .glass-v4) { background-image: none; }
+html.skin-linen .v4-avatar-ring { box-shadow: 0 0 0 2px var(--color-tile-border); }
+html.skin-linen .nav-orb-core { box-shadow: none; background-image: none; }
+html.skin-linen .nav-orb-core::after { display: none; }
+html.skin-linen .nav-orb-star { width: 27px; height: 27px; color: var(--color-brown-light); filter: none; }
+/* Match all five navigation glyphs at 1.85px, independent of the larger centre button. */
+html.skin-linen .bottom-nav-safe svg[class*="lucide-linen-"] path { stroke-width: 1.85px; vector-effect: non-scaling-stroke; }
+html.skin-linen .lucide-linen-button { opacity: .70; }
+html.skin-linen .compact-nav-orb { background-image: none; box-shadow: 0 3px 10px rgb(40 33 24 / .13); }
+html.skin-linen .compact-nav-orb-ring { border-color: var(--color-orb-ring); }
+html.skin-linen .compact-nav-orb-core { background: transparent; box-shadow: none; border: 1.2px solid var(--color-orb-inner-ring); border-radius: 48% 52% 49% 51%; transform: rotate(76deg) scaleY(.9); opacity: .66; }
+html.skin-linen .compact-nav-orb-core::before,
+html.skin-linen .compact-nav-orb-core::after { content: ''; position: absolute; top: 43%; width: 2.4px; height: 2.4px; border: 0; border-radius: 50%; background: var(--color-orb-inner-ring); }
+html.skin-linen .compact-nav-orb-core::before { left: 29%; }
+html.skin-linen .compact-nav-orb-core::after { right: 29%; }
+html.skin-linen :is(.shooting-star, .animate-star-twinkle.star-decor, .ambient-motion-layer, .grain-overlay) { display: none; }
+.lock-screen--linen { --lock-bg:#DFDBD3; --lock-ink:#655C4E; --lock-glass:rgba(244,241,235,.84); --lock-line:rgba(141,126,104,.3); }
+.lock-screen--linen .lock-scene { background-image:url('/theme-assets/korean-dot-day-v4.svg'); }
+.dark .lock-screen--linen { --lock-bg:#302D28; --lock-ink:#D8CBB6; --lock-glass:rgba(69,64,57,.86); --lock-line:rgba(197,179,147,.3); }
+.dark .lock-screen--linen .lock-scene { background-image:url('/theme-assets/korean-dot-night-v5.svg'); }
+.lock-screen--linen :is(.lock-aurora, .lock-particles, .lock-emblem-core) { display:none; }

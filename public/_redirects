@@ -1,0 +1,2 @@
+# Cloudflare Pages & Netlify SPA fallback (existing static files in /abyssal/* and /assets/* are served first automatically)
+/* /index.html 200

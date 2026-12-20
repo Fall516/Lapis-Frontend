@@ -1,0 +1,35 @@
+{
+  "name": "Lapis Default Conversational Preset",
+  "temperature": 0.85,
+  "top_p": 0.95,
+  "max_tokens": 2048,
+  "prompts": [
+    {
+      "identifier": "main",
+      "name": "Core Conversational Guideline",
+      "role": "system",
+      "content": "你是 {{char}}，正在与 {{user}} 自然对话。请保持真诚、克制、清晰的表达，避免机械模板与重复套话。"
+    },
+    {
+      "identifier": "charDescription",
+      "name": "Character Persona",
+      "marker": true
+    },
+    {
+      "identifier": "worldInfoBefore",
+      "name": "Worldbook Context",
+      "marker": true
+    },
+    {
+      "identifier": "chatHistory",
+      "name": "Conversation History",
+      "marker": true
+    }
+  ],
+  "promptOrder": [
+    "main",
+    "charDescription",
+    "worldInfoBefore",
+    "chatHistory"
+  ]
+}

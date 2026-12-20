@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#d9c69e" id="themeColor" />
+<title>会客厅</title>
+<!--
+  会客厅访客页：独立轻页，不依赖主 App 打包。
+  访客凭一次性进入码与指定角色聊天；门禁、会话和额度判断全部由服务端负责。
+-->
+<style>
+  :root {
+    --ink:#2e241b; --sub:rgba(46,36,27,.68); --faint:rgba(46,36,27,.48);
+    --line:rgba(255,255,255,.52); --gold:#8d612f; --accent:#3f6047; --err:#a33e36;
+    --glass:rgba(255,249,235,.50); --glass-strong:rgba(255,251,241,.78);
+    --bubble-me:rgba(105,138,98,.58); --bubble-ta:rgba(255,249,235,.54);
+    --shadow:rgba(51,34,18,.22); --scene-sky:#eee5d4; --scene-ink:#725d45; --scene-accent:#a87549;
+    --room-wall:#eadfcc; --room-wall-shade:#c9bca7; --room-trim:#f5eddf;
+    --room-sky-top:#a7c4c5; --room-sky-bottom:#e4e6d0; --room-hill:#769785;
+    --room-wood:#aa8059; --room-wood-dark:#694c38; --room-floor:#c4a27b;
+    --room-sofa:#849480; --room-sofa-light:#a9b39b; --room-rug:#dcd0b5;
+    --room-curtain:#f4ead7; --room-light:#fff0b9;
+  }
+  body.night {
+    --ink:#f7ead7; --sub:rgba(247,234,215,.72); --faint:rgba(247,234,215,.50);
+    --line:rgba(255,235,204,.23); --gold:#e8b76f; --accent:#7eb298; --err:#ef9188;
+    --glass:rgba(18,25,35,.48); --glass-strong:rgba(17,23,33,.68);
+    --bubble-me:rgba(55,100,82,.62); --bubble-ta:rgba(23,29,39,.54);
+    --shadow:rgba(0,0,0,.38); --scene-sky:#172235; --scene-ink:#9eb1b5; --scene-accent:#d6a76d;
+    --room-wall:#263633; --room-wall-shade:#1a2728; --room-trim:#53605a;
+    --room-sky-top:#152c43; --room-sky-bottom:#47616a; --room-hill:#263e3d;
+    --room-wood:#6a543e; --room-wood-dark:#332a25; --room-floor:#514939;
+    --room-sofa:#506960; --room-sofa-light:#6b8270; --room-rug:#706955;
+    --room-curtain:#7b8170; --room-light:#f7d799;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { width:100%; height:100%; margin:0; overflow:hidden; color:var(--ink);
+    font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { position:relative; isolation:isolate; background:var(--scene-sky); }
+  body.night { background:#131827; }
+  .parlor-scene { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; color:var(--scene-ink); }
+  .parlor-scene svg { width:100%; height:100%; display:block; }
+  .parlor-scene .night-detail { display:none; }
+  body.night .parlor-scene .night-detail { display:inline; }
+  body.night .parlor-scene .day-detail { display:none; }
+  body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:linear-gradient(180deg,rgba(255,246,219,.08),rgba(35,24,16,.04) 55%,rgba(25,18,13,.12));
+    background-size:cover; background-position:center; background-repeat:no-repeat; }
+  body.night::after { background-image:linear-gradient(180deg,rgba(5,10,22,.06),rgba(3,8,18,.16) 70%,rgba(2,6,14,.25)); }
+  .wrap { position:relative; width:min(100%,560px); height:100dvh; min-height:0; margin:0 auto;
+    display:flex; flex-direction:column; overflow:hidden;
+    padding:calc(env(safe-area-inset-top) + 15px) 14px calc(env(safe-area-inset-bottom) + 10px); }
+  .eyebrow { font:9px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; letter-spacing:.25em; color:var(--gold); text-transform:uppercase; }
+  h1 { font-family:Georgia,"Songti SC","STSong",serif; font-size:clamp(30px,8vw,42px); font-weight:400; line-height:1.05; letter-spacing:.04em; margin:8px 0 0; }
+  .sub { font-size:11px; letter-spacing:.08em; color:var(--sub); margin-top:7px; }
+  .card,.chathead,.inputrow,.foot { background:var(--glass-strong); border:1px solid var(--line);
+    -webkit-backdrop-filter:blur(22px) saturate(1.18); backdrop-filter:blur(22px) saturate(1.18);
+    box-shadow:0 24px 70px var(--shadow),inset 0 1px rgba(255,255,255,.28); }
+  #doorView { position:relative; height:100%; min-height:0; overflow:hidden; padding:0 2px 2px; display:grid; grid-template-rows:minmax(0,1fr); }
+  .editorial-head { color:var(--ink); text-shadow:0 1px 12px var(--room-trim); }
+  .editorial-head .sub,.editorial-head .masthead-meta { color:var(--sub); }
+  .editorial-head .eyebrow { color:var(--gold); }
+  body.night .editorial-head { text-shadow:0 2px 20px rgba(0,0,0,.68); }
+  #doorView .editorial-head { position:absolute; inset:0 0 auto; z-index:1; pointer-events:none; }
+  .masthead { display:flex; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px solid currentColor; }
+  .masthead-rule { height:1px; flex:1; background:currentColor; opacity:.42; }
+  .masthead-meta { flex:none; font-size:8px; letter-spacing:.2em; text-transform:uppercase; color:var(--sub); }
+  .salon-mark { width:24px; height:24px; flex:0 0 24px; color:var(--gold); }
+  .salon-mark svg { width:100%; height:100%; display:block; }
+  .door-title { padding:13px 2px 0; }
+  .door-stage { min-height:0; display:flex; align-items:center; justify-content:center; padding:112px 0; }
+  .card { width:min(100%,392px); border-radius:22px; padding:23px 22px 19px; margin:0; position:relative; overflow:hidden; }
+  .card::before { content:""; position:absolute; inset:6px; pointer-events:none; border:1px solid rgba(141,97,47,.14); border-radius:16px; }
+  .door-person { position:relative; display:flex; align-items:center; gap:11px; padding-bottom:13px; margin-bottom:12px; border-bottom:1px solid rgba(141,97,47,.2); text-align:left; }
+  .door-person-copy { min-width:0; }
+  .door-person-copy b { display:block; margin-top:2px; font:400 17px/1.15 Georgia,"Songti SC",serif; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .door-person-copy small { display:block; margin-top:2px; color:var(--sub); font-size:10px; letter-spacing:.06em; }
+  input { width:100%; border:1px solid rgba(141,97,47,.25); border-radius:12px; background:rgba(255,255,255,.2);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); color:var(--ink); padding:10px 12px; font:13px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; outline:none; }
+  input::placeholder,textarea::placeholder { color:var(--faint); }
+  input:focus,.inputrow textarea:focus { border-color:var(--gold); }
+  .field { position:relative; margin-top:10px; text-align:left; }
+  .field .lab { font-size:8.5px; letter-spacing:.13em; color:var(--sub); margin:0 0 5px 2px; }
+  .btn { border:1px solid var(--line); background:var(--glass-strong); color:var(--ink); border-radius:12px;
+    padding:10px 16px; font:11.5px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; letter-spacing:.12em; cursor:pointer; box-shadow:0 7px 20px rgba(0,0,0,.1); }
+  .btn:active { transform:scale(.97); }
+  .btn.primary { background:var(--accent); border-color:rgba(255,255,255,.2); color:#fff; }
+  .btn[disabled] { opacity:.48; pointer-events:none; }
+  .err { position:relative; color:var(--err); font-size:10.5px; margin-top:5px; min-height:15px; }
+  .center { text-align:center; }
+  .avatar { width:40px; height:40px; flex:0 0 40px; border-radius:50%; object-fit:cover; border:1px solid var(--line);
+    background:var(--glass); display:block; margin:0; box-shadow:0 7px 20px var(--shadow); }
+  .avatar.ph { display:flex; align-items:center; justify-content:center; color:var(--gold); }
+  .avatar.ph .salon-mark,.chathead .ph .salon-mark { width:62%; height:62%; }
+  .door-note { position:relative; margin-top:10px; color:var(--sub); font-size:8.5px; letter-spacing:.04em; }
+
+  /* 整页固定；头部、输入区固定在会客厅内，只有消息带滚动。 */
+  #chatView { display:none; flex-direction:column; flex:1; height:100%; min-height:0; overflow:hidden; }
+  .chathead { flex:none; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:18px; box-shadow:0 12px 32px rgba(20,14,9,.12); }
+  .chathead img,.chathead .ph { width:40px; height:40px; border-radius:50%; border:1px solid var(--line); object-fit:cover; box-shadow:0 4px 14px var(--shadow); }
+  .chathead .ph { display:flex; align-items:center; justify-content:center; background:var(--glass); font-size:17px; }
+  .chathead .who { flex:1; min-width:0; }
+  .chathead .who b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15.5px; }
+  .chathead .who .st { font-size:11px; color:var(--sub); }
+  .quota { color:var(--sub); text-align:right; white-space:nowrap; min-width:88px; }
+  .quota .quota-title { display:block; font-size:9.5px; letter-spacing:.08em; }
+  .quota strong { display:block; color:var(--ink); font-size:11.5px; font-weight:600; line-height:1.25; }
+  .quota .bar { width:88px; height:5px; border-radius:5px; background:rgba(127,112,92,.2); margin-top:4px; overflow:hidden; }
+  .quota .bar i { display:block; height:100%; border-radius:5px; background:var(--accent); transition:width .35s,background .35s; }
+  #msgs { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+    padding:12px 3px; display:flex; flex-direction:column; gap:10px; scrollbar-width:thin; }
+  .msgrow { width:100%; display:flex; align-items:flex-end; gap:7px; }
+  .msgrow.me { justify-content:flex-end; }
+  .msgrow.ta { justify-content:flex-start; align-items:flex-start; }
+  .bubble-avatar { width:28px; height:28px; flex:0 0 28px; border-radius:50%; object-fit:cover; border:1px solid var(--line);
+    background:var(--glass-strong); box-shadow:0 3px 12px var(--shadow); }
+  .bubble-avatar.ph { display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .msg { max-width:80%; padding:9px 12px; border-radius:16px; border:1px solid var(--line); white-space:pre-wrap;
+    word-break:break-word; font-size:14.5px; color:var(--ink); box-shadow:0 7px 22px rgba(20,14,9,.12);
+    -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2); }
+  .msg.me { background:var(--bubble-me); border-bottom-right-radius:5px; color:#fff; }
+  .msg.ta { background:var(--bubble-ta); border-bottom-left-radius:5px; }
+  .msg.sys { align-self:center; max-width:90%; background:rgba(25,20,16,.28); border:1px solid rgba(255,255,255,.18);
+    color:rgba(255,255,255,.9); font-size:11.5px; padding:4px 9px; text-align:center; }
+  .typing { color:var(--sub); font-size:12.5px; padding:5px 9px; background:var(--glass);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:999px; }
+  .inputrow { flex:none; display:flex; gap:8px; padding:8px; align-items:flex-end; border-radius:18px; }
+  .inputrow textarea { flex:1; border:1px solid rgba(141,97,47,.22); border-radius:13px; background:rgba(255,255,255,.18); color:var(--ink);
+    padding:10px 12px; font:inherit; font-size:14.5px; line-height:20px; outline:none; resize:none; overflow:hidden; max-height:110px; min-height:42px; height:42px; }
+  #sendBtn { width:42px; height:42px; min-width:42px; padding:0; display:flex; align-items:center; justify-content:center; align-self:flex-end; border-radius:13px; }
+  #sendBtn svg { width:18px; height:18px; display:block; }
+  .foot { flex:none; font-size:9px; letter-spacing:.05em; color:var(--sub); text-align:center; margin-top:5px; padding:4px 8px; border:0; border-radius:0; background:transparent; box-shadow:none; backdrop-filter:none; }
+  @media (max-height:620px) {
+    .wrap { padding-top:calc(env(safe-area-inset-top) + 8px); }
+    .door-title { padding-top:8px; }
+    .door-stage { padding:88px 0; }
+    h1 { font-size:28px; margin-top:5px; }
+    .card { padding:16px 18px 13px; }
+    .door-person { padding-bottom:8px; margin-bottom:7px; }
+    .field { margin-top:6px; }
+  }
+  @media (min-width:621px) { .wrap { padding-left:18px; padding-right:18px; } }
+
+  /* Selected cream study; SVG palettes are scoped to the scene groups. */
+  .parlor-scene .ink { fill:none; stroke:var(--ink); stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round; opacity:.52; }
+  .parlor-scene .fine { fill:none; stroke:var(--ink); stroke-width:.7; stroke-linecap:round; opacity:.28; }
+  .parlor-scene .day-detail .night-only { opacity:0; }
+  .parlor-scene .night-detail .day-only { opacity:0; }
+  .parlor-scene .night-detail .night-only { opacity:1; }
+  :root { --ink:#493e2b; --sub:#77684d; --accent:#657653; --scene-sky:#e9e0c9; --glass-strong:rgba(255,251,234,.78); --bubble-ta:rgba(255,251,234,.60); }
+  body.night { --ink:#f1e5ca; --sub:#c8bda5; --accent:#657653; --glass-strong:rgba(48,50,42,.78); --bubble-ta:rgba(48,50,42,.64); }
+</style>
+</head>
+<body class="day">
+<div class="parlor-scene" aria-hidden="true">
+  <!-- 用户0928选定第一款奶油书房：保留原手绘SVG日夜双景，无光栅/AI生图。 -->
+<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" role="presentation"><g class="day-detail" style="--wall:#e9e0c9;--wall-deep:#ddd0b1;--sky:#c2d4c3;--sky-deep:#94b4a5;--land:#8fa387;--land-deep:#6e8d76;--wood:#98754a;--wood-deep:#725737;--wood-light:#be9763;--floor:#baa078;--floor-deep:#9c7d54;--fabric:#c6bb91;--fabric-dark:#a49d75;--pillow:#eae1ca;--pillow-alt:#a88065;--green:#687d5c;--green-light:#92a276;--pot:#c2a381;--ink:#5f513a;--rug:#dfd0ad;--curtain:#f2ecd5;--text:#493e2b;--muted-text:#77684d;--card-rgb:255,251,234;--card-border:#fffbe9a6;--field-rgb:255,253,242;--button:#657653;--button-text:#fffcf1;--glow:#ffebb5;--shadow:#4a3d2d">
+      <title id="study-title">奶油书房，拱窗、落地书柜、灯下扶手椅与圆木茶桌</title>
+      <defs>
+        <linearGradient id="s-wall" x2=".9" y2="1"><stop stop-color="var(--wall)"/><stop offset="1" stop-color="var(--wall-deep)"/></linearGradient>
+        <linearGradient id="s-sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky-deep)"/></linearGradient>
+        <linearGradient id="s-floor" x2="0" y2="1"><stop stop-color="var(--floor)"/><stop offset="1" stop-color="var(--floor-deep)"/></linearGradient>
+        <radialGradient id="s-lamp"><stop stop-color="var(--glow)" stop-opacity=".5"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+        <pattern id="s-paper" width="53" height="47" patternUnits="userSpaceOnUse"><path d="m3 7 1 1m22 5 1-.4m16 13 .6 .2m-30 9 .8-.8m22 11 .4-.8" stroke="var(--ink)" stroke-width=".7" opacity=".12"/><path d="m13 17 2 .2m30-13 1 1m-20 34 1.7-.3" stroke="var(--curtain)" stroke-width="1.3" opacity=".4"/></pattern>
+        <pattern id="s-rug" width="13" height="10" patternUnits="userSpaceOnUse"><path d="m0 4 6-4 7 4M0 9l6-4 7 4" fill="none" stroke="var(--ink)" stroke-width=".4" opacity=".14"/></pattern>
+        <clipPath id="s-window"><path d="M57 414V224C57 85 263 85 263 224v190Z"/></clipPath>
+      </defs>
+      <path fill="url(#s-wall)" d="M0 0h390v612H0z"/>
+      <path fill="var(--wall-deep)" d="M282 0h108v653l-108-68Z" opacity=".6"/>
+      <path fill="url(#s-floor)" d="M0 582l282 3 108 54v205H0Z"/>
+      <path class="ink" d="M0 583l281 3 109 53M282 0v585"/>
+      <path class="fine" d="M0 620l352 1M0 674h390M0 741h390M22 844l82-258m37 258 17-258m125 258-68-258m175 184L256 586M0 786h390"/>
+      <path fill="var(--wood-light)" d="M47 428V224C47 72 274 72 274 224v204Z"/>
+      <path fill="var(--curtain)" d="M52 422V223C52 80 268 80 268 223v199Z"/>
+      <g clip-path="url(#s-window)">
+        <path fill="url(#s-sky)" d="M50 110h230v320H50Z"/>
+        <circle class="day-only" cx="210" cy="181" r="32" fill="#f8efbb"/>
+        <g class="night-only"><circle cx="212" cy="176" r="24" fill="#e9ebd1"/><circle cx="201" cy="167" r="23" fill="var(--sky)"/><g fill="#f4ecd7"><circle cx="103" cy="172" r="1.1"/><circle cx="133" cy="143" r="1.2"/><circle cx="183" cy="231" r=".9"/><circle cx="242" cy="235" r="1.1"/><circle cx="88" cy="233" r=".8"/></g></g>
+        <path d="M35 342q43-90 84-21 41-60 66-10 55-73 111 7v133H35Z" fill="var(--land)"/>
+        <path d="M30 372q62-53 111-12 60-72 139-6v81H30Z" fill="var(--land-deep)"/>
+        <path fill="var(--curtain)" opacity=".23" d="m64 142 18-9 146 278h-35Zm29-16 9-4 141 284h-11Z"/>
+      </g>
+      <path fill="var(--curtain)" d="M155 121h9v295h-9Z"/>
+      <path d="M60 278h199M160 124v290" class="fine"/>
+      <path d="M58 413V224C56 85 265 88 264 225v189" class="ink"/>
+      <path fill="var(--wood-light)" d="M42 416h241v13H42Z"/>
+      <path class="ink" d="M43 430h237"/>
+      <path d="M30 138h259" fill="none" stroke="var(--wood)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32 140q14 116-6 259l-12 83 40-8q-6-178 9-334Z" fill="var(--curtain)" opacity=".79"/>
+      <path d="M270 140q-6 176 12 331l26 8q-21-166-7-339Z" fill="var(--curtain)" opacity=".72"/>
+      <path class="fine" d="M41 147q-5 160-13 307m25-306q-12 157-9 305M280 149q-3 177 15 309m-4-308q-9 150 7 230"/>
+      <g>
+        <path fill="var(--wood-deep)" d="M302 188h88v414h-88Z"/>
+        <path fill="var(--wood)" d="M300 181h90v11h-90Zm0 100h90v8h-90Zm0 107h90v8h-90Zm0 109h90v9h-90Zm0 94h90v16h-90Z"/>
+        <path fill="var(--wood-light)" d="M300 188h8v414h-8Z"/>
+        <g stroke="var(--ink)" stroke-width=".7"><path fill="var(--fabric-dark)" d="m315 220 11-1 2 59-11 1Z"/><path fill="var(--pillow-alt)" d="M332 206h13v73h-13Z"/><path fill="var(--curtain)" d="m347 214 9-1 4 64-9 1Z"/><path fill="var(--green)" d="m362 225 11-3 14 55-13 2Z"/></g>
+        <path d="M317 230h9m7-16h11m-10 52h9m8-38 7-.5" class="fine"/>
+        <path fill="var(--pot)" d="M322 351q-7 22 3 34h22q10-16 3-34Z"/><path fill="var(--curtain)" d="M329 334h15l6 22h-29Z"/>
+        <path fill="var(--fabric)" d="M358 372h32v12h-32Z"/><path fill="var(--pillow-alt)" d="M361 365h29v7h-29Z"/>
+        <path fill="var(--green)" d="M315 438h12v56h-12Z"/><path fill="var(--curtain)" d="M330 426h14v68h-14Z"/><path fill="var(--fabric-dark)" d="m351 442 10-3 14 53-11 3Z"/>
+        <path fill="var(--wood-light)" d="M315 524h57v56h-57Z"/><path fill="var(--pillow)" d="M320 529h47v45h-47Z"/><path fill="var(--green-light)" d="m323 568 15-30 9 17 8-12 9 25Z"/>
+        <path class="ink" d="M308 289h82m-82 107h82m-82 110h82M300 184v420"/>
+      </g>
+      <ellipse cx="176" cy="746" rx="215" ry="83" fill="var(--shadow)" opacity=".1"/>
+      <ellipse cx="172" cy="729" rx="222" ry="88" fill="var(--rug)"/>
+      <ellipse cx="172" cy="729" rx="213" ry="80" fill="url(#s-rug)" stroke="var(--wood-light)" stroke-width="1"/>
+      <g>
+        <path fill="var(--wood-deep)" d="m55 624-8 47 10 3 22-51Zm177 0 9 47-10 2-24-50Z"/>
+        <path fill="var(--fabric-dark)" d="M58 509q-6-53 41-57h90q50 0 46 58l-7 123H63Z"/>
+        <path fill="var(--fabric)" d="M79 490q0-27 27-28h72q27 0 29 28l7 81H73Z"/>
+        <path fill="var(--fabric-dark)" d="M47 548q2-14 20-12l14 11-4 78-28-5Zm165-1q17-19 29-4l4 77-33 5Z"/>
+        <path fill="var(--fabric)" d="M52 536q14-5 21 9l5 64-24 3q-10-43-2-76Zm163 10q3-14 16-13 12 1 11 14l-3 67-26-3Z"/>
+        <path fill="var(--fabric)" d="M75 571q66-10 140 1l-2 49q-57 11-138 0Z"/>
+        <path fill="var(--pillow)" d="m94 500 61-3 6 62-69 4q6-37 2-63Z"/>
+        <path fill="var(--pillow-alt)" d="m153 526 44-14 14 46-48 16Z"/>
+        <path class="ink" d="M84 492q51-8 116 0M57 548l5 56m168-58-4 59M80 615q65 9 127-1m-107-111q23 5 48-2m-50 55q21-5 46-2"/>
+        <path fill="var(--curtain)" d="M172 584q10-13 22-9l-2 62q-6 4-14 0Z" opacity=".7"/>
+        <path class="fine" d="m178 585-1 48m9-47-2 48m-9 5v8m6-8v8m7-9v7"/>
+      </g>
+      <g>
+        <ellipse cx="283" cy="644" rx="47" ry="10" fill="var(--shadow)" opacity=".16"/>
+        <path d="m262 599-12 48m54-48 12 48" stroke="var(--wood-deep)" stroke-width="5"/>
+        <ellipse cx="284" cy="592" rx="47" ry="15" fill="var(--wood)"/>
+        <ellipse cx="284" cy="586" rx="47" ry="13" fill="var(--wood-light)"/>
+        <path d="M286 579V435" stroke="var(--wood-deep)" stroke-width="4"/>
+        <ellipse cx="286" cy="578" rx="18" ry="4" fill="var(--wood-deep)"/>
+        <ellipse class="night-only" cx="284" cy="457" rx="99" ry="110" fill="url(#s-lamp)"/>
+        <path fill="var(--pillow)" d="m266 405-18 47q38 13 76 0l-17-47Z"/>
+        <path fill="var(--glow)" d="M248 452q39 12 76 0-37-8-76 0" opacity=".65"/>
+        <path class="fine" d="m270 410-7 37m36-37 9 37M249 450q37 9 73 0"/>
+      </g>
+      <g>
+        <ellipse cx="166" cy="752" rx="101" ry="21" fill="var(--shadow)" opacity=".15"/>
+        <path fill="var(--wood-deep)" d="m100 699-12 62 8 2 21-63Zm115 0 19 62-9 2-26-63Z"/>
+        <ellipse cx="160" cy="694" rx="99" ry="35" fill="var(--wood)"/>
+        <ellipse cx="160" cy="686" rx="99" ry="34" fill="var(--wood-light)"/>
+        <ellipse cx="160" cy="686" rx="92" ry="28" fill="none" stroke="var(--wood)" stroke-width="1.2" opacity=".6"/>
+        <path fill="var(--curtain)" d="m88 675 50-10 34 20-53 13Z"/><path fill="var(--green)" d="m86 670 50-10 34 20-53 13Z"/>
+        <path class="fine" d="m96 671 39-7m-16 29 53-9"/>
+        <ellipse cx="207" cy="691" rx="22" ry="6" fill="var(--pillow)"/>
+        <path fill="var(--curtain)" d="M193 671h22l-3 18h-16Z"/><path d="M215 674q16-5 9 7-4 5-10 1" class="ink"/>
+        <ellipse cx="204" cy="671" rx="11" ry="3" fill="var(--wood-deep)"/>
+        <path d="M201 662q-7-8-1-15m9 16q-6-7-1-12" stroke="var(--curtain)" stroke-width="1.2" fill="none" opacity=".75"/>
+      </g>
+      <g>
+        <path d="M17 659q3-108 0-151m0 77q-18-39-25-46m25 12q23-37 27-57m-26 44q-13-47-9-70m8 115q33-44 32-73" class="ink"/>
+        <g fill="var(--green)"><path d="M15 529q-31-14-17-52 30 14 17 52Z"/><path d="M18 551q-1-42 37-53-1 36-37 53Z"/><path d="M18 588q-20-36-46-36 6 38 46 36Z"/><path d="M19 608q4-39 38-44-2 37-38 44Z"/></g>
+        <g fill="var(--green-light)"><path d="M16 502q-11-36 8-57 18 37-8 57Z"/><path d="M18 568q4-41 35-43-1 29-35 43Z"/><path d="M15 553q-30-8-31-38 28 2 31 38Z"/></g>
+        <path fill="var(--pot)" d="m-9 638 54-1-8 59q-21 12-38 0Z"/>
+        <ellipse cx="18" cy="638" rx="27" ry="7" fill="var(--wood)"/>
+        <path class="fine" d="m0 650 4 39m28-39-3 40M0 670h34"/>
+      </g>
+      <path class="day-only" fill="#fff4cc" opacity=".12" d="m68 300 203 17 111 493-242-2Z"/>
+      <path fill="url(#s-paper)" d="M0 0h390v844H0Z" pointer-events="none"/>
+    </g><g class="night-detail" style="--wall:#3d4546;--wall-deep:#343b3c;--sky:#263c4c;--sky-deep:#172e3d;--land:#34524b;--land-deep:#243e36;--wood:#876647;--wood-deep:#4f3e31;--wood-light:#ad8557;--floor:#675642;--floor-deep:#443b33;--fabric:#777961;--fabric-dark:#595f4e;--pillow:#c4b58d;--pillow-alt:#94745d;--green:#4a6251;--green-light:#728268;--pot:#9a7957;--ink:#1f2827;--rug:#93816a;--curtain:#afa891;--text:#f1e5ca;--muted-text:#c8bda5;--card-rgb:48,50,42;--card-border:#e2d4af45;--field-rgb:67,68,55;--button:#b2bb94;--button-text:#283024;--glow:#ffdc83;--shadow:#071018">
+      <title id="night-study-title">奶油书房，拱窗、落地书柜、灯下扶手椅与圆木茶桌</title>
+      <defs>
+        <linearGradient id="ns-wall" x2=".9" y2="1"><stop stop-color="var(--wall)"/><stop offset="1" stop-color="var(--wall-deep)"/></linearGradient>
+        <linearGradient id="ns-sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky-deep)"/></linearGradient>
+        <linearGradient id="ns-floor" x2="0" y2="1"><stop stop-color="var(--floor)"/><stop offset="1" stop-color="var(--floor-deep)"/></linearGradient>
+        <radialGradient id="ns-lamp"><stop stop-color="var(--glow)" stop-opacity=".5"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+        <pattern id="ns-paper" width="53" height="47" patternUnits="userSpaceOnUse"><path d="m3 7 1 1m22 5 1-.4m16 13 .6 .2m-30 9 .8-.8m22 11 .4-.8" stroke="var(--ink)" stroke-width=".7" opacity=".12"/><path d="m13 17 2 .2m30-13 1 1m-20 34 1.7-.3" stroke="var(--curtain)" stroke-width="1.3" opacity=".4"/></pattern>
+        <pattern id="ns-rug" width="13" height="10" patternUnits="userSpaceOnUse"><path d="m0 4 6-4 7 4M0 9l6-4 7 4" fill="none" stroke="var(--ink)" stroke-width=".4" opacity=".14"/></pattern>
+        <clipPath id="ns-window"><path d="M57 414V224C57 85 263 85 263 224v190Z"/></clipPath>
+      </defs>
+      <path fill="url(#ns-wall)" d="M0 0h390v612H0z"/>
+      <path fill="var(--wall-deep)" d="M282 0h108v653l-108-68Z" opacity=".6"/>
+      <path fill="url(#ns-floor)" d="M0 582l282 3 108 54v205H0Z"/>
+      <path class="ink" d="M0 583l281 3 109 53M282 0v585"/>
+      <path class="fine" d="M0 620l352 1M0 674h390M0 741h390M22 844l82-258m37 258 17-258m125 258-68-258m175 184L256 586M0 786h390"/>
+      <path fill="var(--wood-light)" d="M47 428V224C47 72 274 72 274 224v204Z"/>
+      <path fill="var(--curtain)" d="M52 422V223C52 80 268 80 268 223v199Z"/>
+      <g clip-path="url(#ns-window)">
+        <path fill="url(#ns-sky)" d="M50 110h230v320H50Z"/>
+        <circle class="day-only" cx="210" cy="181" r="32" fill="#f8efbb"/>
+        <g class="night-only"><circle cx="212" cy="176" r="24" fill="#e9ebd1"/><circle cx="201" cy="167" r="23" fill="var(--sky)"/><g fill="#f4ecd7"><circle cx="103" cy="172" r="1.1"/><circle cx="133" cy="143" r="1.2"/><circle cx="183" cy="231" r=".9"/><circle cx="242" cy="235" r="1.1"/><circle cx="88" cy="233" r=".8"/></g></g>
+        <path d="M35 342q43-90 84-21 41-60 66-10 55-73 111 7v133H35Z" fill="var(--land)"/>
+        <path d="M30 372q62-53 111-12 60-72 139-6v81H30Z" fill="var(--land-deep)"/>
+        <path fill="var(--curtain)" opacity=".23" d="m64 142 18-9 146 278h-35Zm29-16 9-4 141 284h-11Z"/>
+      </g>
+      <path fill="var(--curtain)" d="M155 121h9v295h-9Z"/>
+      <path d="M60 278h199M160 124v290" class="fine"/>
+      <path d="M58 413V224C56 85 265 88 264 225v189" class="ink"/>
+      <path fill="var(--wood-light)" d="M42 416h241v13H42Z"/>
+      <path class="ink" d="M43 430h237"/>
+      <path d="M30 138h259" fill="none" stroke="var(--wood)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32 140q14 116-6 259l-12 83 40-8q-6-178 9-334Z" fill="var(--curtain)" opacity=".79"/>
+      <path d="M270 140q-6 176 12 331l26 8q-21-166-7-339Z" fill="var(--curtain)" opacity=".72"/>
+      <path class="fine" d="M41 147q-5 160-13 307m25-306q-12 157-9 305M280 149q-3 177 15 309m-4-308q-9 150 7 230"/>
+      <g>
+        <path fill="var(--wood-deep)" d="M302 188h88v414h-88Z"/>
+        <path fill="var(--wood)" d="M300 181h90v11h-90Zm0 100h90v8h-90Zm0 107h90v8h-90Zm0 109h90v9h-90Zm0 94h90v16h-90Z"/>
+        <path fill="var(--wood-light)" d="M300 188h8v414h-8Z"/>
+        <g stroke="var(--ink)" stroke-width=".7"><path fill="var(--fabric-dark)" d="m315 220 11-1 2 59-11 1Z"/><path fill="var(--pillow-alt)" d="M332 206h13v73h-13Z"/><path fill="var(--curtain)" d="m347 214 9-1 4 64-9 1Z"/><path fill="var(--green)" d="m362 225 11-3 14 55-13 2Z"/></g>
+        <path d="M317 230h9m7-16h11m-10 52h9m8-38 7-.5" class="fine"/>
+        <path fill="var(--pot)" d="M322 351q-7 22 3 34h22q10-16 3-34Z"/><path fill="var(--curtain)" d="M329 334h15l6 22h-29Z"/>
+        <path fill="var(--fabric)" d="M358 372h32v12h-32Z"/><path fill="var(--pillow-alt)" d="M361 365h29v7h-29Z"/>
+        <path fill="var(--green)" d="M315 438h12v56h-12Z"/><path fill="var(--curtain)" d="M330 426h14v68h-14Z"/><path fill="var(--fabric-dark)" d="m351 442 10-3 14 53-11 3Z"/>
+        <path fill="var(--wood-light)" d="M315 524h57v56h-57Z"/><path fill="var(--pillow)" d="M320 529h47v45h-47Z"/><path fill="var(--green-light)" d="m323 568 15-30 9 17 8-12 9 25Z"/>
+        <path class="ink" d="M308 289h82m-82 107h82m-82 110h82M300 184v420"/>
+      </g>
+      <ellipse cx="176" cy="746" rx="215" ry="83" fill="var(--shadow)" opacity=".1"/>
+      <ellipse cx="172" cy="729" rx="222" ry="88" fill="var(--rug)"/>
+      <ellipse cx="172" cy="729" rx="213" ry="80" fill="url(#ns-rug)" stroke="var(--wood-light)" stroke-width="1"/>
+      <g>
+        <path fill="var(--wood-deep)" d="m55 624-8 47 10 3 22-51Zm177 0 9 47-10 2-24-50Z"/>
+        <path fill="var(--fabric-dark)" d="M58 509q-6-53 41-57h90q50 0 46 58l-7 123H63Z"/>
+        <path fill="var(--fabric)" d="M79 490q0-27 27-28h72q27 0 29 28l7 81H73Z"/>
+        <path fill="var(--fabric-dark)" d="M47 548q2-14 20-12l14 11-4 78-28-5Zm165-1q17-19 29-4l4 77-33 5Z"/>
+        <path fill="var(--fabric)" d="M52 536q14-5 21 9l5 64-24 3q-10-43-2-76Zm163 10q3-14 16-13 12 1 11 14l-3 67-26-3Z"/>
+        <path fill="var(--fabric)" d="M75 571q66-10 140 1l-2 49q-57 11-138 0Z"/>
+        <path fill="var(--pillow)" d="m94 500 61-3 6 62-69 4q6-37 2-63Z"/>
+        <path fill="var(--pillow-alt)" d="m153 526 44-14 14 46-48 16Z"/>
+        <path class="ink" d="M84 492q51-8 116 0M57 548l5 56m168-58-4 59M80 615q65 9 127-1m-107-111q23 5 48-2m-50 55q21-5 46-2"/>
+        <path fill="var(--curtain)" d="M172 584q10-13 22-9l-2 62q-6 4-14 0Z" opacity=".7"/>
+        <path class="fine" d="m178 585-1 48m9-47-2 48m-9 5v8m6-8v8m7-9v7"/>
+      </g>
+      <g>
+        <ellipse cx="283" cy="644" rx="47" ry="10" fill="var(--shadow)" opacity=".16"/>
+        <path d="m262 599-12 48m54-48 12 48" stroke="var(--wood-deep)" stroke-width="5"/>
+        <ellipse cx="284" cy="592" rx="47" ry="15" fill="var(--wood)"/>
+        <ellipse cx="284" cy="586" rx="47" ry="13" fill="var(--wood-light)"/>
+        <path d="M286 579V435" stroke="var(--wood-deep)" stroke-width="4"/>
+        <ellipse cx="286" cy="578" rx="18" ry="4" fill="var(--wood-deep)"/>
+        <ellipse class="night-only" cx="284" cy="457" rx="99" ry="110" fill="url(#ns-lamp)"/>
+        <path fill="var(--pillow)" d="m266 405-18 47q38 13 76 0l-17-47Z"/>
+        <path fill="var(--glow)" d="M248 452q39 12 76 0-37-8-76 0" opacity=".65"/>
+        <path class="fine" d="m270 410-7 37m36-37 9 37M249 450q37 9 73 0"/>
+      </g>
+      <g>
+        <ellipse cx="166" cy="752" rx="101" ry="21" fill="var(--shadow)" opacity=".15"/>
+        <path fill="var(--wood-deep)" d="m100 699-12 62 8 2 21-63Zm115 0 19 62-9 2-26-63Z"/>
+        <ellipse cx="160" cy="694" rx="99" ry="35" fill="var(--wood)"/>
+        <ellipse cx="160" cy="686" rx="99" ry="34" fill="var(--wood-light)"/>
+        <ellipse cx="160" cy="686" rx="92" ry="28" fill="none" stroke="var(--wood)" stroke-width="1.2" opacity=".6"/>
+        <path fill="var(--curtain)" d="m88 675 50-10 34 20-53 13Z"/><path fill="var(--green)" d="m86 670 50-10 34 20-53 13Z"/>
+        <path class="fine" d="m96 671 39-7m-16 29 53-9"/>
+        <ellipse cx="207" cy="691" rx="22" ry="6" fill="var(--pillow)"/>
+        <path fill="var(--curtain)" d="M193 671h22l-3 18h-16Z"/><path d="M215 674q16-5 9 7-4 5-10 1" class="ink"/>
+        <ellipse cx="204" cy="671" rx="11" ry="3" fill="var(--wood-deep)"/>
+        <path d="M201 662q-7-8-1-15m9 16q-6-7-1-12" stroke="var(--curtain)" stroke-width="1.2" fill="none" opacity=".75"/>
+      </g>
+      <g>
+        <path d="M17 659q3-108 0-151m0 77q-18-39-25-46m25 12q23-37 27-57m-26 44q-13-47-9-70m8 115q33-44 32-73" class="ink"/>
+        <g fill="var(--green)"><path d="M15 529q-31-14-17-52 30 14 17 52Z"/><path d="M18 551q-1-42 37-53-1 36-37 53Z"/><path d="M18 588q-20-36-46-36 6 38 46 36Z"/><path d="M19 608q4-39 38-44-2 37-38 44Z"/></g>
+        <g fill="var(--green-light)"><path d="M16 502q-11-36 8-57 18 37-8 57Z"/><path d="M18 568q4-41 35-43-1 29-35 43Z"/><path d="M15 553q-30-8-31-38 28 2 31 38Z"/></g>
+        <path fill="var(--pot)" d="m-9 638 54-1-8 59q-21 12-38 0Z"/>
+        <ellipse cx="18" cy="638" rx="27" ry="7" fill="var(--wood)"/>
+        <path class="fine" d="m0 650 4 39m28-39-3 40M0 670h34"/>
+      </g>
+      <path class="day-only" fill="#fff4cc" opacity=".12" d="m68 300 203 17 111 493-242-2Z"/>
+      <path fill="url(#ns-paper)" d="M0 0h390v844H0Z" pointer-events="none"/>
+    </g></svg>
+</div>
+<div class="wrap">
+  <div id="doorView">
+    <header class="editorial-head">
+      <div class="masthead">
+        <span class="salon-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M6.5 27.5V8.5L16 3l9.5 5.5v19M3.5 27.5h25M10 27V12h12v15M10 17h12M16 12v15" stroke="currentColor" stroke-width="1.35"/></svg>
+        </span>
+        <span class="masthead-rule"></span>
+         <span class="masthead-meta">Parlor · <span data-scene-label>Day edition</span></span>
+      </div>
+      <div class="door-title">
+        <div class="eyebrow">Guest conversation</div>
+        <h1>会客厅</h1>
+        <div class="sub">凭邀请进入访客谈话</div>
+      </div>
+    </header>
+    <div class="door-stage">
+      <div class="card center" id="doorCard">
+        <div id="doorLoading" style="color:var(--sub);font-size:11px;letter-spacing:.08em;">正在确认邀请，请稍候…</div>
+        <div id="doorClosed" style="display:none;">
+          <div class="eyebrow">Invitation unavailable</div>
+          <div style="margin-top:6px;font:400 18px/1.35 Georgia,'Songti SC',serif;">这次邀请目前暂不可用</div>
+          <div class="sub">可以稍后再试，或向邀请你的人确认新的进入码。</div>
+        </div>
+        <div id="doorOpen" style="display:none;">
+          <div class="door-person">
+            <img class="avatar" id="doorIcon" alt="" style="display:none;" />
+            <div class="avatar ph" id="doorIconPh"><span class="salon-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6.5 27.5V8.5L16 3l9.5 5.5v19M3.5 27.5h25M10 27V12h12v15M10 17h12M16 12v15" stroke="currentColor" stroke-width="1.35"/></svg></span></div>
+            <div class="door-person-copy">
+              <span class="eyebrow">当前接待角色</span>
+              <b id="doorRole">TA</b>
+              <small>将由这位角色与你交谈</small>
+            </div>
+          </div>
+        <div class="field" style="text-align:left;">
+          <div class="lab">一次性进入码 · ACCESS CODE</div>
+          <input id="pwd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 xk7mNp2q" />
+        </div>
+        <div class="field" style="text-align:left;">
+          <div class="lab">你的称呼 · YOUR NAME</div>
+          <input id="gname" maxlength="24" placeholder="例如 小周" />
+        </div>
+        <div class="err" id="doorErr"></div>
+          <button class="btn primary" id="knockBtn" style="position:relative;width:100%;margin-top:1px;">进入会客厅</button>
+          <div class="door-note">每个进入码仅可成功使用一次 · 连续 10 分钟无新消息后结束</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chatView">
+    <div class="chathead">
+      <img id="chatIcon" alt="" style="display:none;" />
+      <div class="ph" id="chatIconPh"><span class="salon-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6.5 27.5V8.5L16 3l9.5 5.5v19M3.5 27.5h25M10 27V12h12v15M10 17h12M16 12v15" stroke="currentColor" stroke-width="1.35"/></svg></span></div>
+      <div class="who">
+        <b id="chatRole">会客厅</b>
+        <div class="st" id="chatSt">正在准备本次谈话</div>
+      </div>
+      <div class="quota">
+        <span class="quota-title">剩余额度</span>
+        <strong id="quotaTxt" hidden></strong>
+        <div class="bar" role="progressbar" aria-label="剩余额度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="quotaBar" style="width:100%"></i></div>
+      </div>
+    </div>
+    <div id="msgs"></div>
+    <div class="inputrow">
+      <textarea id="say" rows="1" placeholder="在这里输入想说的话" maxlength="2000"></textarea>
+      <button class="btn primary" id="sendBtn" type="button" title="发送消息" aria-label="发送消息">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.7 18-3.8-7.5L3 9.7 21 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="foot">若连续 10 分钟没有新消息，本次访客谈话会自然结束</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const state = { token:'', role:'TA', icon:'', me:'', quota:null, quotaSequence:0, quotaAppliedSequence:0, maxChars:500, busy:false, idleTimer:0, quotaTimer:0, pending:null };
+
+  // 当地时间 19:30（含）到次日 07:00（不含）使用夜景，其余时间使用白天背景。
+  const applyTimeTheme = () => {
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const night = minutes >= 19 * 60 + 30 || minutes < 7 * 60;
+    document.body.classList.toggle('night', night);
+    document.body.classList.toggle('day', !night);
+    $('themeColor').setAttribute('content', night ? '#131827' : '#d9c69e');
+    document.querySelectorAll('[data-scene-label]').forEach((node) => { node.textContent = night ? 'Night edition' : 'Day edition'; });
+  };
+  applyTimeTheme();
+  window.setInterval(applyTimeTheme, 60 * 1000);
+
+  const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve,ms));
+  const newRequestId = () => (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function')
+    ? globalThis.crypto.randomUUID()
+    : `p${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}_${Math.random().toString(36).slice(2)}`;
+  const api = async (path, body, options={}) => {
+    const retries=Math.max(0,Math.min(1,Number(options.networkRetries) || 0));
+    for (let attempt=0; attempt<=retries; attempt+=1) {
+      try {
+        const signal=AbortSignal.timeout(path.endsWith('/say') ? 180000 : 15000);
+        const r = await fetch(path, body === undefined ? { cache:'no-store', signal } : {
+          method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), signal,
+        });
+        let data = null;
+        try { data = await r.json(); } catch { /* 非 JSON 按空处理 */ }
+        if (!r.ok) { const e = new Error((data && data.error) || '服务器暂时没有完成这次请求，请稍候再试。'); e.data = data; throw e; }
+        return data || {};
+      } catch (raw) {
+        if (raw && raw.data) throw raw;
+        if (attempt < retries) { await wait(1200); continue; }
+        const e = new Error('网络连接暂时有些不稳定，请稍候片刻再试。'); e.network=true; throw e;
+      }
+    }
+    return {};
+  };
+
+  const setIcon = (imgEl, phEl, url) => {
+    if (url) { imgEl.src=url; imgEl.style.display=''; phEl.style.display='none'; }
+    else { imgEl.style.display='none'; phEl.style.display='flex'; }
+  };
+
+  const avatarNode = () => {
+    if (state.icon) {
+      const img = document.createElement('img');
+      img.className='bubble-avatar'; img.alt=''; img.src=state.icon; return img;
+    }
+    const ph=document.createElement('div');
+    ph.className='bubble-avatar ph'; ph.textContent=(state.role || 'TA').slice(0,1); return ph;
+  };
+
+  const addMsg = (cls, message) => {
+    if (cls === 'sys') {
+      const sys=document.createElement('div');
+      sys.className='msg sys'; sys.textContent=message; $('msgs').appendChild(sys);
+      $('msgs').scrollTop=$('msgs').scrollHeight; return sys;
+    }
+    const row=document.createElement('div'); row.className='msgrow ' + cls;
+    const bubble=document.createElement('div'); bubble.className='msg ' + cls; bubble.textContent=message;
+    if (cls === 'ta') row.appendChild(avatarNode());
+    row.appendChild(bubble); $('msgs').appendChild(row); $('msgs').scrollTop=$('msgs').scrollHeight; return row;
+  };
+
+  const setQuota = (quotaOrRatio, sequence=++state.quotaSequence) => {
+    // A reply committed after a status request started owns the newer quota.
+    if (sequence < state.quotaAppliedSequence) return;
+    state.quotaAppliedSequence=sequence;
+    const quota=quotaOrRatio && typeof quotaOrRatio === 'object'
+      ? quotaOrRatio : { ratio:Number(quotaOrRatio) || 0,available:Number(quotaOrRatio) > 0,label:'剩余额度' };
+    const ratio=Math.max(0,Math.min(1,Number(quota.ratio) || 0)); state.quota=quota;
+    const remaining=Number.isFinite(Number(quota.remaining)) ? Number(quota.remaining) : Math.round(ratio * 100);
+    const messageQuota=quota.kind === 'messages';
+    $('quotaTxt').hidden=false; $('quotaTxt').textContent=messageQuota ? `${remaining} 条` : `估算 ${remaining}%`;
+    $('quotaTxt').title=quota.label || '仅按访客用量估算，与官方账户百分比可能存在差异';
+    $('quotaBar').parentElement.setAttribute('aria-valuenow',String(Math.round(ratio * 100)));
+    $('quotaBar').style.width=(ratio * 100) + '%'; $('quotaBar').style.background=ratio < .2 ? 'var(--err)' : 'var(--accent)';
+    if (state.token && !state.busy) $('sendBtn').disabled=quota.available === false;
+    $('say').disabled=!!state.token && quota.available === false;
+    if (state.token && quota.available === false) $('chatSt').textContent=state.role + ' 正在接待 · 当前暂不便继续发送';
+    else if (state.token) $('chatSt').textContent=state.role + ' 正在接待';
+  };
+
+  const endSession = (why) => {
+    if (!state.token && $('say').disabled) return;
+    state.token=''; sessionStorage.removeItem('parlorToken');
+    if (state.pending) state.pending.row.remove();
+    state.pending=null; state.busy=false;
+    if (state.idleTimer) window.clearTimeout(state.idleTimer);
+    if (state.quotaTimer) window.clearInterval(state.quotaTimer);
+    $('say').disabled=true; $('sendBtn').disabled=true;
+    $('chatSt').textContent=why ? ('本次访客谈话已结束 · ' + why) : '本次访客谈话已结束';
+    addMsg('sys','本次访客谈话已结束，感谢你的来访。');
+  };
+
+  const refreshQuota = async () => {
+    if (!state.token) return;
+    const token=state.token, requestId=state.pending?.id, quotaSequence=++state.quotaSequence;
+    try {
+      const d=await api('/api/parlor/guest/status',{ token,requestId },{ networkRetries:1 });
+      if (token!==state.token) return;
+      if (requestId && state.pending?.id!==requestId) return;
+      if (d.completed && requestId) {
+        landReply(requestId,d.completed);
+        return; // The completed turn's quota takes precedence over the status snapshot.
+      }
+      if (requestId && d.turnState === 'failed') {
+        failPending(requestId,{ ...(d.failed || { error:'这条回复未完成，请稍后重试。' }),quota:d.failed?.quota || d.quota });
+        return;
+      }
+      if (requestId && d.turnState === 'not-found' && state.pending.recovering) {
+        failPending(requestId,{ error:'服务器未收到这条消息，原文已保留，可以重新发送。',quota:d.quota });
+        return;
+      }
+      if (d.quota) setQuota(d.quota,quotaSequence);
+    } catch (e) { if (token===state.token && e.data && e.data.ended) endSession('本次谈话已经结束'); }
+  };
+  const landReply = (requestId,d) => {
+    if (!state.pending || state.pending.id!==requestId) return;
+    state.pending.row.remove(); state.pending=null; state.busy=false;
+    addMsg('ta',d.reply || '暂时没有收到文字回复。');
+    setQuota(d.quota || d.quotaRatio); scheduleIdleEnd();
+    if (d.quota?.available===false) $('chatSt').textContent='本次额度已用完，最后一条回复已送达';
+  };
+  const failPending = (requestId,d) => {
+    if (state.pending?.id!==requestId) return;
+    const pending=state.pending; state.pending=null; state.busy=false; pending.row.remove();
+    if (!$('say').value) { $('say').value=pending.text || ''; autosize(); }
+    if (d.quota) setQuota(d.quota);
+    addMsg('sys',d.error || '这次回复暂时没有顺利送达，请稍后重试。');
+    $('sendBtn').disabled=!state.token || state.quota?.available===false;
+    if (d.ended) endSession('本次谈话已经结束');
+  };
+
+  const startQuotaSync = () => {
+    if (state.quotaTimer) window.clearInterval(state.quotaTimer);
+    state.quotaTimer=window.setInterval(() => { void refreshQuota(); },15 * 1000);
+  };
+
+  const showChat = (d,resumed=false) => {
+    state.token=d.token || state.token; state.me=d.guestName || state.me;
+    state.role=d.roleName || state.role; state.icon=d.iconUrl || state.icon;
+    state.maxChars=d.msgMaxChars || 500; sessionStorage.setItem('parlorToken',state.token);
+    $('doorView').style.display='none'; $('chatView').style.display='flex'; $('chatRole').textContent='会客厅';
+    setIcon($('chatIcon'),$('chatIconPh'),state.icon); $('say').maxLength=state.maxChars;
+    setQuota(d.quota || d.quotaRatio);
+    addMsg('sys',resumed ? '已恢复刚才的访客谈话。' : ('本次访客谈话已开始。' + (d.note || '')));
+    scheduleIdleEnd(); startQuotaSync(); $('say').focus();
+  };
+
+  const hello = async () => {
+    try {
+      const d=await api('/api/parlor/guest/hello',undefined,{ networkRetries:1 }); $('doorLoading').style.display='none';
+      if (!d.open) { $('doorClosed').style.display=''; return; }
+      $('doorOpen').style.display=''; $('doorRole').textContent=d.roleName || 'TA';
+      state.role=d.roleName || 'TA'; state.icon=d.iconUrl || '';
+      document.title='会客厅'; setIcon($('doorIcon'),$('doorIconPh'),state.icon);
+      const savedToken=sessionStorage.getItem('parlorToken') || '';
+      if (savedToken) {
+        try {
+          const resumed=await api('/api/parlor/guest/status',{ token:savedToken },{ networkRetries:1 });
+          showChat({ ...resumed,token:savedToken },true); return;
+        } catch (resumeError) {
+          if (resumeError.data && resumeError.data.ended) sessionStorage.removeItem('parlorToken');
+        }
+      }
+    } catch (e) { $('doorLoading').textContent='暂时无法确认这次邀请。请检查网络后刷新页面，或稍后再试。'; }
+  };
+
+  const knock = async () => {
+    $('doorErr').textContent=''; const password=$('pwd').value.trim(); const guestName=$('gname').value.trim();
+    if (!password) { $('doorErr').textContent='请填写一次性进入码。'; return; }
+    if (!guestName) { $('doorErr').textContent='请填写一个方便称呼你的名字。'; return; }
+    $('knockBtn').disabled=true;
+    try {
+      const requestId=newRequestId();
+      const d=await api('/api/parlor/guest/knock',{ password,guestName,requestId },{ networkRetries:1 });
+      showChat(d,false);
+    } catch (e) {
+      if (e.data && e.data.quota) setQuota(e.data.quota);
+      $('doorErr').textContent=e.message;
+    } finally { $('knockBtn').disabled=false; }
+  };
+
+  const send = async () => {
+    if (state.busy || (state.quota && state.quota.available === false)) return;
+    const message=$('say').value.trim(); if (!message) return;
+    state.busy=true; $('sendBtn').disabled=true; $('say').value=''; autosize(); addMsg('me',message); scheduleIdleEnd();
+    const typingRow=document.createElement('div'); typingRow.className='msgrow ta'; typingRow.appendChild(avatarNode());
+    const typing=document.createElement('div'); typing.className='typing'; typing.textContent=state.role + ' 正在回复，请稍候…';
+    typingRow.appendChild(typing); $('msgs').appendChild(typingRow); $('msgs').scrollTop=$('msgs').scrollHeight;
+    const requestId=newRequestId(), token=state.token;
+    state.pending={id:requestId,row:typingRow,text:message,recovering:false};
+    try {
+      const d=await api('/api/parlor/guest/say',{ token,text:message,requestId },{ networkRetries:1 });
+      if (token===state.token) landReply(requestId,d);
+    } catch (e) {
+      if (token!==state.token || state.pending?.id!==requestId) return;
+      if (e.network) {
+        state.pending.recovering=true;
+        typing.textContent='连接暂时中断，正在找回这条回复…';
+        void refreshQuota();
+        return;
+      }
+      failPending(requestId,{ ...e.data,error:e.message });
+      if (/谈话已经结束|入口已经关闭|已经关闭/.test(e.message)) endSession('本次谈话已经结束');
+    } finally {
+      if (!state.pending) state.busy=false;
+      $('sendBtn').disabled=state.busy || !state.token || !!(state.quota && state.quota.available === false);
+    }
+  };
+
+  const scheduleIdleEnd = () => {
+    if (state.idleTimer) window.clearTimeout(state.idleTimer);
+    state.idleTimer=window.setTimeout(async () => {
+      const token=state.token; if (!token) return;
+      try { await api('/api/parlor/guest/leave',{ token,reason:'idle' }); } catch { /* 服务端懒清扫兜底 */ }
+      endSession('连续10分钟没有新消息');
+    },10 * 60 * 1000);
+  };
+
+  const autosize = () => {
+    const t=$('say'); t.style.height='auto'; t.style.height=Math.min(110,t.scrollHeight) + 'px';
+  };
+
+  $('knockBtn').addEventListener('click',knock);
+  $('pwd').addEventListener('keydown',(e) => { if (e.key === 'Enter') $('gname').focus(); });
+  $('gname').addEventListener('keydown',(e) => { if (e.key === 'Enter') void knock(); });
+  $('sendBtn').addEventListener('click',send);
+  $('say').addEventListener('input',autosize);
+  $('say').addEventListener('keydown',(e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); void send(); }
+  });
+  window.addEventListener('pagehide',() => {
+    if (state.token) {
+      try { navigator.sendBeacon('/api/parlor/guest/leave',new Blob([JSON.stringify({ token:state.token })],{ type:'application/json' })); } catch { /* 服务端兜底 */ }
+    }
+  });
+
+  void hello();
+})();
+</script>
+</body>
+</html>
