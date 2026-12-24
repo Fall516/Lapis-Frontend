@@ -1114,10 +1114,19 @@ const FARM_PIXEL_SCHEME: ThemeScheme = {
 // 方案卡列表只留完整方案（带壁纸/图标换装的整套换装，如极地记录；经典默认是找回老观感的
 // 入口，保留）。十套改挂下方「纯配色」色板一键换色：数据正本 utils/builtinSchemesExtra.ts
 // 未动，应用仍走 applyScheme 同一管线（无图字段+无 complete=「只写自带键」，用户壁纸底图纹丝不动）。
-// 经典旧版前端仅保留两套内置主题方案：默认「月白波点」+「极地记录」
-const _UNUSED_BUILTIN_SCHEMES = [MINT_FROST_SCHEME, BOTANICAL_QUIET_SCHEME, CLASSIC_DEFAULT_SCHEME, CELESTIAL_GARDEN_SCHEME, FARM_PIXEL_SCHEME, LINEN_NOTES_SCHEME, STARLINE_SCHEME];
-void _UNUSED_BUILTIN_SCHEMES;
-const BUILT_IN_THEME_SCHEMES: ThemeScheme[] = [KOREAN_DOT_SCHEME, POLAR_RECORD_SCHEME];
+// Keep every complete built-in theme available. Pure palettes remain in their
+// dedicated strip below, while these schemes retain their wallpapers and identity.
+const BUILT_IN_THEME_SCHEMES: ThemeScheme[] = [
+  MINT_FROST_SCHEME,
+  BOTANICAL_QUIET_SCHEME,
+  CELESTIAL_GARDEN_SCHEME,
+  POLAR_RECORD_SCHEME,
+  FARM_PIXEL_SCHEME,
+  LINEN_NOTES_SCHEME,
+  KOREAN_DOT_SCHEME,
+  STARLINE_SCHEME,
+  CLASSIC_DEFAULT_SCHEME,
+];
 
 // 方案存 IndexedDB（2026-07-11 从 localStorage 搬家）：localStorage 全站才 ~5MB 还和聊天设置共用，
 // 一套方案带几张底图就"存不下"；IndexedDB 配额 GB 级，随便存。老用户第一次读时自动把旧数据搬过去。
@@ -2188,7 +2197,7 @@ function UnifiedThemeEditor() {
                   <div className="text-[10px] text-brown-light/40 pt-1">纯配色 · 一键换色</div>
                   <MiniExpl text="只换全套颜色（白天/夜晚两副面孔一起换），不动你的壁纸、底图和顶底栏图。想留住喜欢的颜色，换好后用上面「存当前」存成自己的方案即可。" />
                   <div className="grid grid-cols-5 gap-1.5">
-                    {([] as typeof DAY_NIGHT_FIXED_EXTRA_BUILTIN_SCHEMES).map((p) => (
+                    {DAY_NIGHT_FIXED_EXTRA_BUILTIN_SCHEMES.map((p) => (
                       <button
                         key={p.id}
                         data-testid={`apply-palette-${p.id}`}
