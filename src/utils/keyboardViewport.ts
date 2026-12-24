@@ -446,14 +446,17 @@ export function resolveComposerScreenInset(input: ComposerScreenInsetInput): num
  *
  * 八二五〇回滚证据：ih=vh=439、vt=373 时黑匣子的 gap=-373 来自把 fixed 元素的
  * getBoundingClientRect 坐标与 visualViewport.offsetTop 再相加，不能据此反推 CSS bottom。
- * iOS 的 fixed 元素此时已经跟随可见视口；若再返回 -373，真机就会把整块 composer
- * 沉到键盘下面（用户升级后“输入框直接没了”）。所以收缩世界仍坚持唯一安全终点 0：
- * 壳底就是键盘顶沿，不使用 offsetTop 做第二次补偿；overlay 世界继续使用屏幕公式并
- * 钳在 0 以上。这个函数从此不得向 CSS bottom 交付负值。
+ * iOS 的 fixed 元素随可见视口变化。完整收缩时壳底已到键盘顶沿，inset 为 0；
+ * 部分收缩时仍需补 layoutHeight - visualHeight，避免恢复后的首帧把 composer 留在键盘下。
+ * 不使用 offsetTop 做第二次补偿；overlay 世界继续使用屏幕公式。此函数不会向 CSS bottom
+ * 交付负值。
  */
 export function resolveVisibleComposerInset(input: ComposerScreenInsetInput & { shrunkWorld: boolean }): number {
-  if (input.shrunkWorld) return 0;
-  return Math.max(0, resolveComposerScreenInset(input));
+  // During partial shrink the fixed composer still needs the remaining
+  // layout-to-visual gap. Full shrink naturally resolves to zero.
+  return input.shrunkWorld
+    ? Math.max(0, Math.round(input.layoutHeight || 0) - Math.round(input.visualHeight || 0))
+    : Math.max(0, resolveComposerScreenInset(input));
 }
 
 /** 开态几何是否可信：vh 不低于基线 45%（三〇四〇谎言帧的补集）。混合帧（vt+vh>ih）仍可信——那正是 screen inset 公式要接住的形态。 */
